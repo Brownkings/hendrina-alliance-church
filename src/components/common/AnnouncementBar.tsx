@@ -1,0 +1,42 @@
+import React from 'react';
+import { ArrowRight } from 'lucide-react';
+import { useChurch } from '../../context/ChurchContext';
+
+interface AnnouncementBarProps {
+  onPlanVisit: () => void;
+}
+
+export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ onPlanVisit }) => {
+  const { featureFlags } = useChurch();
+
+  if (!featureFlags.showAnnouncementBar) {
+    return null;
+  }
+
+  return (
+    <div className="bg-alliance-900 text-white text-xs sm:text-sm py-2 px-4 border-b border-alliance-800">
+      <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
+        <div className="flex items-center gap-2.5">
+          {featureFlags.enableLiveStreamBanner && (
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-crimson-700 text-white text-[11px] font-semibold uppercase tracking-wide">
+              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+              Live Online
+            </span>
+          )}
+          <span className="font-medium text-slate-100 text-center sm:text-left">
+            {featureFlags.announcementText}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          onClick={onPlanVisit}
+          className="inline-flex items-center gap-1 text-alliance-200 hover:text-white font-semibold underline underline-offset-2 transition-colors"
+        >
+          <span>{featureFlags.announcementLinkText}</span>
+          <ArrowRight className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  );
+};

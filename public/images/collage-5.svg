@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="600" height="600">
+  <defs>
+    <linearGradient id="cardGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1F2937" />
+      <stop offset="100%" stop-color="#111827" />
+    </linearGradient>
+    <linearGradient id="goldAccent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <rect width="600" height="600" fill="url(#cardGrad)"/>
+  
+  <!-- Decorative Pattern -->
+  <g stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1.5">
+    <circle cx="300" cy="240" r="160" fill="none"/>
+    <circle cx="300" cy="240" r="120" fill="none"/>
+    <circle cx="300" cy="240" r="80" fill="none"/>
+  </g>
+
+  <!-- Center Graphic Icon -->
+  <g transform="translate(300, 240) scale(1.8)">
+    <path d="M -35,-20 L 0,-10 L 35,-20 L 35,25 L 0,35 L -35,25 Z" fill="#F59E0B" opacity="0.3"/><path d="M 0,-10 L 0,35" stroke="#F59E0B" stroke-width="4"/><path d="M -30,-15 L 0,-6 L 30,-15 L 30,22 L 0,30 L -30,22 Z" stroke="#FFFFFF" stroke-width="3" fill="none"/>
+  </g>
+
+  <!-- Card Overlay -->
+  <rect y="440" width="600" height="160" fill="#0A1128" fill-opacity="0.85"/>
+  <rect y="438" width="600" height="3" fill="url(#goldAccent)"/>
+
+  <!-- Text -->
+  <text x="40" y="500" font-family="'Montserrat', sans-serif" font-size="28" font-weight="700" fill="#FFFFFF">
+    The Living Word
+  </text>
+  <text x="40" y="535" font-family="'Inter', sans-serif" font-size="16" font-weight="500" fill="#CBD5E1">
+    Transformative, practical biblical teaching
+  </text>
+</svg>
