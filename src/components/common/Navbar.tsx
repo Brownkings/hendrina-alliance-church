@@ -1,7 +1,10 @@
 import React, { useState, useEffect } from 'react';
-import { Menu, X, Heart, ChevronRight, Phone } from 'lucide-react';
+import { Menu, X, Heart, ChevronRight, Phone, Copy, Check, Sparkles } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
+import { AssembledLink } from '../ui/AssembledLink';
+import { SplitButton } from '../ui/SplitButton';
+import { DirectionalButton } from '../ui/DirectionalButton';
 
 interface NavbarProps {
   currentPage: string;
@@ -9,9 +12,10 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
-  const { featureFlags, openGive, getImageBySlot } = useChurch();
+  const { featureFlags, openGive, openPrayer, getImageBySlot } = useChurch();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [copiedToast, setCopiedToast] = useState(false);
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
 
@@ -38,6 +42,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     onNavigate(id);
     setIsMobileMenuOpen(false);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleCopyEFT = () => {
+    const bankingText = `Hendrina Alliance Church\nBank: First National Bank (FNB)\nAccount Number: 62894109241\nBranch Code: 250655\nAccount Type: Cheque / Current`;
+    navigator.clipboard?.writeText(bankingText).catch(() => {});
+    setCopiedToast(true);
+    setTimeout(() => setCopiedToast(false), 2600);
   };
 
   return (
@@ -77,41 +88,64 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               </span>
             </button>
 
-            {/* Desktop Navigation Links — Crimson underline active state matching Old Site */}
-            <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+            {/* Desktop Navigation Links — Assembled Underline */}
+            <nav className="hidden md:flex items-center gap-2 lg:gap-4">
               {navLinks.map(link => {
                 const isActive = currentPage === link.id;
                 return (
-                  <button
+                  <AssembledLink
                     key={link.id}
-                    type="button"
+                    active={isActive}
+                    underlineColor="crimson"
                     onClick={() => handleLinkClick(link.id)}
-                    className={`relative px-2.5 lg:px-3 py-2 text-xs lg:text-sm whitespace-nowrap transition-colors ${
+                    className={`px-1 py-1.5 text-xs lg:text-sm whitespace-nowrap ${
                       isActive
                         ? 'text-alliance-700 font-semibold'
                         : 'text-slate-600 hover:text-alliance-700 font-medium'
                     }`}
                   >
                     {link.label}
-                    {isActive && (
-                      <span className="absolute bottom-0.5 left-2.5 right-2.5 h-0.5 bg-[#b91c1c] rounded-full" />
-                    )}
-                  </button>
+                  </AssembledLink>
                 );
               })}
             </nav>
 
-            {/* Right Action */}
+            {/* Right Split Button Action (Von Restorff + Tesler's Law) */}
             {featureFlags.enableOnlineGiving && (
               <div className="hidden md:flex items-center gap-2 flex-shrink-0">
-                <button
-                  type="button"
-                  onClick={openGive}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-alliance-600 hover:bg-alliance-700 text-white text-xs lg:text-sm font-semibold shadow-sm transition-all whitespace-nowrap"
-                >
-                  <Heart className="w-4 h-4" />
-                  <span>Give</span>
-                </button>
+                <SplitButton
+                  variant="alliance"
+                  size="sm"
+                  align="right"
+                  ariaLabel="More giving options"
+                  label={
+                    <>
+                      <Heart className="w-4 h-4" />
+                      <span>Give</span>
+                    </>
+                  }
+                  onPrimaryClick={openGive}
+                  items={[
+                    {
+                      label: 'Give Online',
+                      description: 'Tithes & offerings (ZAR)',
+                      icon: <Heart className="w-4 h-4" />,
+                      onClick: openGive
+                    },
+                    {
+                      label: 'Copy EFT Banking Details',
+                      description: 'FNB Cheque • 62894109241',
+                      icon: <Copy className="w-4 h-4" />,
+                      onClick: handleCopyEFT
+                    },
+                    {
+                      label: 'Request Prayer',
+                      description: 'Confidential pastoral team',
+                      icon: <Sparkles className="w-4 h-4" />,
+                      onClick: openPrayer
+                    }
+                  ]}
+                />
               </div>
             )}
 
@@ -127,6 +161,14 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
           </div>
         </div>
       </header>
+
+      {/* EFT Copy Confirmation Toast */}
+      {copiedToast && (
+        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-alliance-900 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
+          <Check className="w-4 h-4 text-emerald-400" />
+          <span>EFT banking details copied!</span>
+        </div>
+      )}
 
       {/* Mobile Slide-Out Drawer */}
       {isMobileMenuOpen && (
@@ -170,17 +212,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               </div>
 
               {featureFlags.enableOnlineGiving && (
-                <button
-                  type="button"
+                <DirectionalButton
+                  variant="alliance"
+                  size="md"
+                  className="w-full"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
                     openGive();
                   }}
-                  className="w-full py-3 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm flex items-center justify-center gap-2 shadow-sm transition-colors"
                 >
                   <Heart className="w-4 h-4" />
                   <span>Give Online</span>
-                </button>
+                </DirectionalButton>
               )}
             </div>
 

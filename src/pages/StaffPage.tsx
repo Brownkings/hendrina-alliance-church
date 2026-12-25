@@ -14,6 +14,10 @@ import {
 } from 'lucide-react';
 import { useChurch } from '../context/ChurchContext';
 import { CHURCH_CONTACT } from '../data/initialData';
+import { RevealCard } from '../components/ui/RevealCard';
+import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
+import { AssembledLink } from '../components/ui/AssembledLink';
+import { DirectionalButton } from '../components/ui/DirectionalButton';
 
 interface StaffPageProps {
   onNavigate?: (page: string) => void;
@@ -82,7 +86,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       {/* Senior Pastor Spotlight */}
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-cream-50 rounded-2xl p-8 sm:p-10 border border-cream-200 shadow-soft">
+          <RevealCard className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-cream-50 rounded-2xl p-8 sm:p-10 border border-cream-200 shadow-soft">
             <div className="lg:col-span-4 flex justify-center">
               <div className="w-56 h-56 rounded-2xl bg-alliance-100 text-alliance-700 flex items-center justify-center border border-alliance-200 shadow-inner">
                 <User className="w-24 h-24 stroke-[1.3]" />
@@ -115,7 +119,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
                 )}
               </div>
             </div>
-          </div>
+          </RevealCard>
         </div>
       </section>
 
@@ -127,57 +131,57 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {pastoralTeam.map(member => {
+            {pastoralTeam.map((member, idx) => {
               const tab = getCardTab(member.id);
               return (
-                <div
-                  key={member.id}
-                  onClick={() => openStaffModal(member)}
-                  className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card transition-all cursor-pointer flex flex-col"
-                >
-                  <div className="w-20 h-20 rounded-full bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-4">
-                    <User className="w-10 h-10 stroke-[1.5]" />
-                  </div>
-                  <div className="text-center mb-4">
-                    <h3 className="text-xl font-bold text-alliance-900">{member.name}</h3>
-                    <p className="text-xs font-semibold text-crimson-700 mt-1">{member.role}</p>
-                  </div>
+                <RevealCard key={member.id} delayMs={idx * 90}>
+                  <div
+                    onClick={() => openStaffModal(member)}
+                    className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card transition-all cursor-pointer flex flex-col"
+                  >
+                    <div className="w-20 h-20 rounded-full bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-4">
+                      <User className="w-10 h-10 stroke-[1.5]" />
+                    </div>
+                    <div className="text-center mb-4">
+                      <h3 className="text-xl font-bold text-alliance-900">{member.name}</h3>
+                      <p className="text-xs font-semibold text-crimson-700 mt-1">{member.role}</p>
+                    </div>
 
-                  {/* Summary / About / Contact Tabs */}
-                  <div className="flex justify-center border-b border-slate-100 gap-4 text-xs font-semibold mb-3">
-                    {(['summary', 'about', 'contact'] as const).map(t => (
-                      <button
-                        key={t}
-                        type="button"
-                        onClick={e => setCardTab(member.id, t, e)}
-                        className={`pb-2 capitalize border-b-2 transition-colors ${
-                          tab === t
-                            ? 'border-alliance-600 text-alliance-600'
-                            : 'border-transparent text-slate-500 hover:text-alliance-800'
-                        }`}
-                      >
-                        {t}
-                      </button>
-                    ))}
-                  </div>
+                    {/* Summary / About / Contact Tabs with Assembled Underline */}
+                    <div className="flex justify-center border-b border-slate-100 gap-5 text-xs font-semibold mb-3">
+                      {(['summary', 'about', 'contact'] as const).map(t => (
+                        <AssembledLink
+                          key={t}
+                          active={tab === t}
+                          underlineColor="crimson"
+                          onClick={e => setCardTab(member.id, t, e)}
+                          className={`pb-2 capitalize ${
+                            tab === t ? 'text-alliance-800' : 'text-slate-500 hover:text-alliance-800'
+                          }`}
+                        >
+                          {t}
+                        </AssembledLink>
+                      ))}
+                    </div>
 
-                  <div className="text-sm text-slate-600 text-center min-h-[72px] flex-1">
-                    {tab === 'summary' && <p className="leading-relaxed">{member.summary}</p>}
-                    {tab === 'about' && <p className="leading-relaxed">{member.about}</p>}
-                    {tab === 'contact' && (
-                      <div className="space-y-1.5 text-xs">
-                        <p className="flex items-center justify-center gap-1.5 text-alliance-700 font-medium">
-                          <Mail className="w-3.5 h-3.5" />
-                          {member.email}
-                        </p>
-                        <p className="flex items-center justify-center gap-1.5 text-slate-700">
-                          <Phone className="w-3.5 h-3.5" />
-                          {member.phone}
-                        </p>
-                      </div>
-                    )}
+                    <div className="text-sm text-slate-600 text-center min-h-[72px] flex-1">
+                      {tab === 'summary' && <p className="leading-relaxed">{member.summary}</p>}
+                      {tab === 'about' && <p className="leading-relaxed">{member.about}</p>}
+                      {tab === 'contact' && (
+                        <div className="space-y-1.5 text-xs">
+                          <p className="flex items-center justify-center gap-1.5 text-alliance-700 font-medium">
+                            <Mail className="w-3.5 h-3.5" />
+                            {member.email}
+                          </p>
+                          <p className="flex items-center justify-center gap-1.5 text-slate-700">
+                            <Phone className="w-3.5 h-3.5" />
+                            {member.phone}
+                          </p>
+                        </div>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </RevealCard>
               );
             })}
           </div>
@@ -195,18 +199,17 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {elders.map(elder => (
-              <div
-                key={elder.id}
-                className="bg-cream-50 rounded-2xl p-6 border border-cream-200 text-center space-y-2"
-              >
-                <div className="w-16 h-16 rounded-full bg-white text-alliance-600 flex items-center justify-center mx-auto shadow-sm mb-3">
-                  <User className="w-8 h-8 stroke-[1.5]" />
+            {elders.map((elder, idx) => (
+              <RevealCard key={elder.id} delayMs={idx * 70}>
+                <div className="h-full bg-cream-50 rounded-2xl p-6 border border-cream-200 text-center space-y-2 hover:border-alliance-300 transition-colors">
+                  <div className="w-16 h-16 rounded-full bg-white text-alliance-600 flex items-center justify-center mx-auto shadow-sm mb-3">
+                    <User className="w-8 h-8 stroke-[1.5]" />
+                  </div>
+                  <h3 className="text-lg font-bold text-alliance-900">{elder.name}</h3>
+                  <p className="text-xs font-semibold text-crimson-700">{elder.title}</p>
+                  <p className="text-slate-600 text-xs leading-relaxed pt-1">{elder.bio}</p>
                 </div>
-                <h3 className="text-lg font-bold text-alliance-900">{elder.name}</h3>
-                <p className="text-xs font-semibold text-crimson-700">{elder.title}</p>
-                <p className="text-slate-600 text-xs leading-relaxed pt-1">{elder.bio}</p>
-              </div>
+              </RevealCard>
             ))}
           </div>
         </div>
@@ -220,18 +223,17 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {ministryLeaders.map(item => (
-              <div
-                key={item.id}
-                className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft space-y-3"
-              >
-                <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
-                  {getMinistryIcon(item.iconName)}
+            {ministryLeaders.map((item, idx) => (
+              <RevealCard key={item.id} delayMs={idx * 65}>
+                <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft space-y-3">
+                  <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    {getMinistryIcon(item.iconName)}
+                  </div>
+                  <h3 className="text-xl font-bold text-alliance-900">{item.ministry}</h3>
+                  <p className="text-xs font-semibold text-alliance-600">Led by: {item.leader}</p>
+                  <p className="text-slate-600 text-sm leading-relaxed">{item.description}</p>
                 </div>
-                <h3 className="text-xl font-bold text-alliance-900">{item.ministry}</h3>
-                <p className="text-xs font-semibold text-alliance-600">Led by: {item.leader}</p>
-                <p className="text-slate-600 text-sm leading-relaxed">{item.description}</p>
-              </div>
+              </RevealCard>
             ))}
           </div>
         </div>
@@ -241,7 +243,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <RevealCard className="lg:col-span-6 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">
                 Our Leadership Commitment
               </h2>
@@ -265,17 +267,20 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
                   </li>
                 ))}
               </ul>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden shadow-card border border-slate-100">
+            <RevealCard delayMs={120} className="lg:col-span-6">
+              <ViewfinderFrame
+                label="PRAYER & WORD"
+                className="rounded-2xl shadow-card border border-slate-100"
+              >
                 <img
                   src={prayerHandsImage}
                   alt="Prayer Hands beside open Bible"
-                  className="w-full h-[380px] object-cover"
+                  className="w-full h-[380px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-              </div>
-            </div>
+              </ViewfinderFrame>
+            </RevealCard>
           </div>
         </div>
       </section>
@@ -291,46 +296,48 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
           </p>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
-              <h3 className="text-lg font-bold text-alliance-900">Schedule a Meeting</h3>
-              <p className="text-sm text-slate-600">
-                To schedule a meeting with Prophet Masuku or any of our pastoral staff, contact the church office.
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate?.('contact')}
-                className="px-5 py-2.5 rounded-xl border border-alliance-600 text-alliance-600 hover:bg-alliance-600 hover:text-white text-xs font-semibold transition-colors"
-              >
-                Contact Office
-              </button>
-            </div>
+            <RevealCard delayMs={0}>
+              <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
+                <h3 className="text-lg font-bold text-alliance-900">Schedule a Meeting</h3>
+                <p className="text-sm text-slate-600">
+                  To schedule a meeting with Prophet Masuku or any of our pastoral staff, contact the church office.
+                </p>
+                <DirectionalButton
+                  variant="outline-alliance"
+                  size="sm"
+                  onClick={() => onNavigate?.('contact')}
+                >
+                  Contact Office
+                </DirectionalButton>
+              </div>
+            </RevealCard>
 
-            <div className="bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
-              <h3 className="text-lg font-bold text-alliance-900">Prayer Requests</h3>
-              <p className="text-sm text-slate-600">
-                Our pastors and elders are available to pray with you and provide spiritual support during difficult times.
-              </p>
-              <button
-                type="button"
-                onClick={openPrayer}
-                className="px-5 py-2.5 rounded-xl border border-alliance-600 text-alliance-600 hover:bg-alliance-600 hover:text-white text-xs font-semibold transition-colors"
-              >
-                Send Prayer Request
-              </button>
-            </div>
+            <RevealCard delayMs={90}>
+              <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
+                <h3 className="text-lg font-bold text-alliance-900">Prayer Requests</h3>
+                <p className="text-sm text-slate-600">
+                  Our pastors and elders are available to pray with you and provide spiritual support during difficult times.
+                </p>
+                <DirectionalButton variant="outline-alliance" size="sm" onClick={openPrayer}>
+                  Send Prayer Request
+                </DirectionalButton>
+              </div>
+            </RevealCard>
 
-            <div className="bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
-              <h3 className="text-lg font-bold text-alliance-900">Leadership Questions</h3>
-              <p className="text-sm text-slate-600">
-                If you have questions about church governance or would like to learn about serving in leadership.
-              </p>
-              <a
-                href={`mailto:${CHURCH_CONTACT.eldersEmail}`}
-                className="inline-block px-5 py-2.5 rounded-xl border border-alliance-600 text-alliance-600 hover:bg-alliance-600 hover:text-white text-xs font-semibold transition-colors"
-              >
-                Contact Elders
-              </a>
-            </div>
+            <RevealCard delayMs={180}>
+              <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3">
+                <h3 className="text-lg font-bold text-alliance-900">Leadership Questions</h3>
+                <p className="text-sm text-slate-600">
+                  If you have questions about church governance or would like to learn about serving in leadership.
+                </p>
+                <a
+                  href={`mailto:${CHURCH_CONTACT.eldersEmail}`}
+                  className="inline-block px-4 py-2 rounded-lg border border-alliance-600 text-alliance-700 hover:bg-alliance-600 hover:text-white text-xs font-semibold transition-colors"
+                >
+                  Contact Elders
+                </a>
+              </div>
+            </RevealCard>
           </div>
         </div>
       </section>

@@ -136,8 +136,13 @@ interface ChurchContextType {
   hasPermission: (permission: Permission) => boolean;
 
   isPlanVisitOpen: boolean;
-  openPlanVisit: () => void;
+  planVisitPresetService: string;
+  openPlanVisit: (presetService?: string) => void;
   closePlanVisit: () => void;
+
+  sermonNotesAnswers: Record<string, Record<string, string>>;
+  setSermonNoteAnswer: (sermonId: string, noteId: string, value: string) => void;
+  resetSermonNotes: (sermonId: string) => void;
 
   isGiveOpen: boolean;
   openGive: () => void;
@@ -166,7 +171,8 @@ const KEYS = {
   staff: 'hac_v4_staff',
   prayers: 'hac_v4_prayers',
   messages: 'hac_v4_messages',
-  audit: 'hac_v4_audit'
+  audit: 'hac_v4_audit',
+  sermonNotes: 'hac_v4_sermon_notes'
 };
 
 export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -209,6 +215,10 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
 
   const [isPlanVisitOpen, setIsPlanVisitOpen] = useState(false);
+  const [planVisitPresetService, setPlanVisitPresetService] = useState('9am');
+  const [sermonNotesAnswers, setSermonNotesAnswers] = useState<
+    Record<string, Record<string, string>>
+  >(() => loadStored(KEYS.sermonNotes, {}));
   const [isGiveOpen, setIsGiveOpen] = useState(false);
   const [isPrayerOpen, setIsPrayerOpen] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
@@ -252,6 +262,28 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     localStorage.setItem(KEYS.audit, JSON.stringify(auditLogs));
   }, [auditLogs]);
+
+  useEffect(() => {
+    localStorage.setItem(KEYS.sermonNotes, JSON.stringify(sermonNotesAnswers));
+  }, [sermonNotesAnswers]);
+
+  const setSermonNoteAnswer = (sermonId: string, noteId: string, value: string) => {
+    setSermonNotesAnswers(prev => ({
+      ...prev,
+      [sermonId]: {
+        ...(prev[sermonId] || {}),
+        [noteId]: value
+      }
+    }));
+  };
+
+  const resetSermonNotes = (sermonId: string) => {
+    setSermonNotesAnswers(prev => {
+      const next = { ...prev };
+      delete next[sermonId];
+      return next;
+    });
+  };
 
   const logAction = (action: string, details: string) => {
     const newLog: AuditLog = {
@@ -558,8 +590,15 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         logAction,
         hasPermission,
         isPlanVisitOpen,
-        openPlanVisit: () => setIsPlanVisitOpen(true),
+        planVisitPresetService,
+        openPlanVisit: (presetService?: string) => {
+          if (presetService) setPlanVisitPresetService(presetService);
+          setIsPlanVisitOpen(true);
+        },
         closePlanVisit: () => setIsPlanVisitOpen(false),
+        sermonNotesAnswers,
+        setSermonNoteAnswer,
+        resetSermonNotes,
         isGiveOpen,
         openGive: () => setIsGiveOpen(true),
         closeGive: () => setIsGiveOpen(false),

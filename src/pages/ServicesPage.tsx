@@ -1,6 +1,9 @@
-import React, { useState } from 'react';
-import { User, Layers, Sparkles, CheckCircle, Check } from 'lucide-react';
+import React from 'react';
+import { User, Layers, Sparkles, Check } from 'lucide-react';
 import { useChurch } from '../context/ChurchContext';
+import { RevealCard } from '../components/ui/RevealCard';
+import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
+import { RoadToTicketFlow } from '../components/common/RoadToTicketFlow';
 
 interface ServicesPageProps {
   onNavigate: (page: string) => void;
@@ -9,20 +12,6 @@ interface ServicesPageProps {
 export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   const { getImageBySlot, openGive, openPrayer } = useChurch();
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
-
-  const [visitForm, setVisitForm] = useState({
-    name: '',
-    email: '',
-    service: '9am',
-    children: '0',
-    questions: ''
-  });
-  const [visitSubmitted, setVisitSubmitted] = useState(false);
-
-  const handleVisitSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setVisitSubmitted(true);
-  };
 
   return (
     <div className="bg-white min-h-screen">
@@ -84,29 +73,28 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 ]
               }
             ].map((service, idx) => (
-              <div
-                key={idx}
-                className="bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col"
-              >
-                <div className="bg-alliance-600 text-white px-6 py-5 text-center">
-                  <span className="text-xs font-semibold uppercase tracking-widest text-alliance-200 block">
-                    {service.day}
-                  </span>
-                  <span className="text-3xl font-bold mt-1 block">{service.time}</span>
+              <RevealCard key={idx} delayMs={idx * 90}>
+                <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
+                  <div className={`${idx === 1 ? 'bg-[#b91c1c]' : 'bg-alliance-600'} text-white px-6 py-5 text-center`}>
+                    <span className="text-xs font-semibold uppercase tracking-widest text-white/80 block">
+                      {service.day}
+                    </span>
+                    <span className="text-3xl font-bold mt-1 block">{service.time}</span>
+                  </div>
+                  <div className="p-7 flex-1 space-y-4">
+                    <h3 className="text-xl font-bold text-alliance-900">{service.title}</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">{service.desc}</p>
+                    <ul className="space-y-2 pt-2">
+                      {service.items.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
+                          <Check className="w-4 h-4 text-alliance-600 flex-shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
                 </div>
-                <div className="p-7 flex-1 space-y-4">
-                  <h3 className="text-xl font-bold text-alliance-900">{service.title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">{service.desc}</p>
-                  <ul className="space-y-2 pt-2">
-                    {service.items.map((item, i) => (
-                      <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
-                        <Check className="w-4 h-4 text-alliance-600 flex-shrink-0 mt-0.5" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              </RevealCard>
             ))}
           </div>
         </div>
@@ -116,7 +104,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-6">
+            <RevealCard className="lg:col-span-6 space-y-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">What to Expect</h2>
               <div className="space-y-5">
                 {[
@@ -143,17 +131,17 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                   </div>
                 ))}
               </div>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden shadow-card border border-slate-100">
+            <RevealCard delayMs={120} className="lg:col-span-6">
+              <ViewfinderFrame label="WHAT TO EXPECT" className="rounded-2xl shadow-card border border-slate-100">
                 <img
                   src={communityImage}
                   alt="Church Worship Service"
-                  className="w-full h-[400px] object-cover"
+                  className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
-              </div>
-            </div>
+              </ViewfinderFrame>
+            </RevealCard>
           </div>
         </div>
       </section>
@@ -166,35 +154,41 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                <User className="w-8 h-8" />
+            <RevealCard delayMs={0}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
+                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
+                  <User className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Nursery (0-3 years)</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  Safe, loving care for your little ones with trained volunteers during all services.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Nursery (0-3 years)</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Safe, loving care for your little ones with trained volunteers during all services.
-              </p>
-            </div>
+            </RevealCard>
 
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                <Layers className="w-8 h-8" />
+            <RevealCard delayMs={90}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
+                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
+                  <Layers className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Children's Church (4-12 years)</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  Age-appropriate Bible lessons, songs, and activities that make learning about God fun.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Children's Church (4-12 years)</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Age-appropriate Bible lessons, songs, and activities that make learning about God fun.
-              </p>
-            </div>
+            </RevealCard>
 
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                <Sparkles className="w-8 h-8" />
+            <RevealCard delayMs={180}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
+                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
+                  <Sparkles className="w-8 h-8" />
+                </div>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Youth Group (13-18 years)</h3>
+                <p className="text-slate-600 text-sm leading-relaxed">
+                  Engaging programs that help teens grow in faith while building lasting friendships.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Youth Group (13-18 years)</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
-                Engaging programs that help teens grow in faith while building lasting friendships.
-              </p>
-            </div>
+            </RevealCard>
           </div>
         </div>
       </section>
@@ -229,18 +223,16 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 desc: "Dedicated times for corporate prayer, intercession, and seeking God's guidance."
               }
             ].map((card, i) => (
-              <div
-                key={i}
-                className="rounded-2xl p-6 bg-cream-50 border border-cream-200 space-y-2"
-              >
-                <h3 className="text-lg font-bold text-alliance-900">{card.title}</h3>
-                <p className="text-xs font-semibold text-crimson-700">{card.when}</p>
-                <p className="text-slate-600 text-sm leading-relaxed pt-1">{card.desc}</p>
-              </div>
+              <RevealCard key={i} delayMs={i * 70}>
+                <div className="h-full rounded-2xl p-6 bg-cream-50 border border-cream-200 space-y-2">
+                  <h3 className="text-lg font-bold text-alliance-900">{card.title}</h3>
+                  <p className="text-xs font-semibold text-crimson-700">{card.when}</p>
+                  <p className="text-slate-600 text-sm leading-relaxed pt-1">{card.desc}</p>
+                </div>
+              </RevealCard>
             ))}
           </div>
 
-          {/* Core Next Steps Quick Actions */}
           <div className="mt-14 pt-10 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
@@ -267,7 +259,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
         </div>
       </section>
 
-      {/* Plan Your Visit Inline Form */}
+      {/* Plan Your Visit — Road to Ticket Flow */}
       <section className="py-20 bg-cream-50 border-t border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
@@ -290,102 +282,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="bg-white rounded-2xl p-8 border border-slate-200/80 shadow-card">
-                <h3 className="text-2xl font-bold text-alliance-900 mb-6">
-                  Let Us Know You're Coming
+              <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-card">
+                <h3 className="text-2xl font-bold text-alliance-900 mb-5">
+                  Get Your Sunday Welcome Pass
                 </h3>
-
-                {visitSubmitted ? (
-                  <div className="text-center py-8 space-y-3">
-                    <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                      <CheckCircle className="w-8 h-8" />
-                    </div>
-                    <h4 className="text-xl font-bold text-alliance-900">Thank You, {visitForm.name}!</h4>
-                    <p className="text-slate-600 text-sm">
-                      We look forward to welcoming you this week at Hendrina Alliance Church.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setVisitSubmitted(false)}
-                      className="text-sm font-semibold text-alliance-600 hover:underline pt-2"
-                    >
-                      Submit another response
-                    </button>
-                  </div>
-                ) : (
-                  <form onSubmit={handleVisitSubmit} className="space-y-4">
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Name *</label>
-                        <input
-                          type="text"
-                          required
-                          value={visitForm.name}
-                          onChange={e => setVisitForm({ ...visitForm, name: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Email *</label>
-                        <input
-                          type="email"
-                          required
-                          value={visitForm.email}
-                          onChange={e => setVisitForm({ ...visitForm, email: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Preferred Service</label>
-                        <select
-                          value={visitForm.service}
-                          onChange={e => setVisitForm({ ...visitForm, service: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                        >
-                          <option value="9am">Sunday 9:00 AM</option>
-                          <option value="11am">Sunday 11:00 AM</option>
-                          <option value="wednesday">Wednesday 7:00 PM</option>
-                        </select>
-                      </div>
-                      <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">Number of Children</label>
-                        <select
-                          value={visitForm.children}
-                          onChange={e => setVisitForm({ ...visitForm, children: e.target.value })}
-                          className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                        >
-                          <option value="0">None</option>
-                          <option value="1">1</option>
-                          <option value="2">2</option>
-                          <option value="3">3</option>
-                          <option value="4+">4+</option>
-                        </select>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
-                        Questions or Special Needs
-                      </label>
-                      <textarea
-                        rows={3}
-                        value={visitForm.questions}
-                        onChange={e => setVisitForm({ ...visitForm, questions: e.target.value })}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                      />
-                    </div>
-
-                    <button
-                      type="submit"
-                      className="w-full sm:w-auto px-8 py-3 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-colors"
-                    >
-                      Submit
-                    </button>
-                  </form>
-                )}
+                <RoadToTicketFlow notchBgClass="bg-white" />
               </div>
             </div>
           </div>

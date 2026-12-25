@@ -48,3 +48,178 @@
   background-position: center;
   background-repeat: no-repeat;
 }
+
+/* ============================================================================
+   UI/UX Motion System (Spinning Stamp, Swelling Ring, Directional Fill,
+   Assembled Underline, Drawn Focus Line)
+   ============================================================================ */
+
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.stamp-spin {
+  animation: spin-slow 18s linear infinite;
+  transform-origin: center;
+}
+
+.stamp-wrap:hover .stamp-spin {
+  animation-play-state: paused;
+}
+
+@keyframes swell-ring {
+  0% {
+    transform: scale(0.92);
+    opacity: 0.65;
+  }
+  100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+.swell-ring-pulse {
+  animation: swell-ring 2.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.swell-ring-hover-target .swell-ring-on-hover {
+  opacity: 0;
+}
+
+.swell-ring-hover-target:hover .swell-ring-on-hover,
+.swell-ring-hover-target:focus-visible .swell-ring-on-hover {
+  animation: swell-ring 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+/* Directional Fill Button */
+.directional-btn {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.directional-btn::before {
+  content: '';
+  position: absolute;
+  left: var(--mx, 50%);
+  top: var(--my, 50%);
+  width: 260%;
+  aspect-ratio: 1 / 1;
+  border-radius: 9999px;
+  background: var(--fill-color, rgba(255, 255, 255, 0.2));
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.directional-btn:hover::before,
+.directional-btn:focus-visible::before {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+.directional-btn > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Assembled Underline (two mirrored segments closing from outer edges) */
+.assembled-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.assembled-link::before,
+.assembled-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  width: 0;
+  border-radius: 9999px;
+  background-color: var(--underline-color, #b91c1c);
+  transition: width 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.assembled-link::before {
+  left: 0;
+}
+
+.assembled-link::after {
+  right: 0;
+}
+
+.assembled-link:hover::before,
+.assembled-link:hover::after,
+.assembled-link:focus-visible::before,
+.assembled-link:focus-visible::after,
+.assembled-link[data-active='true']::before,
+.assembled-link[data-active='true']::after {
+  width: 50.5%;
+}
+
+/* Drawn Focus Line */
+.drawn-line-track {
+  position: relative;
+}
+
+.drawn-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--focus-color, #15438b);
+  transform: scaleX(0);
+  transform-origin: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  border-radius: 9999px;
+}
+
+.drawn-line-track:focus-within .drawn-line {
+  transform: scaleX(1);
+}
+
+/* Perforated Ticket Cutout Helpers */
+.ticket-notch-left,
+.ticket-notch-right {
+  position: absolute;
+  top: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 9999px;
+  transform: translateY(-50%);
+  z-index: 2;
+}
+
+.ticket-notch-left {
+  left: -12px;
+}
+
+.ticket-notch-right {
+  right: -12px;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .stamp-spin,
+  .swell-ring-pulse,
+  .swell-ring-hover-target:hover .swell-ring-on-hover {
+    animation: none !important;
+  }
+
+  .directional-btn::before,
+  .assembled-link::before,
+  .assembled-link::after,
+  .drawn-line {
+    transition-duration: 0.01ms !important;
+  }
+}

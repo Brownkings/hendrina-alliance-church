@@ -11,6 +11,9 @@ import {
   ChevronDown
 } from 'lucide-react';
 import { useChurch } from '../context/ChurchContext';
+import { RevealCard } from '../components/ui/RevealCard';
+import { SpinningStamp } from '../components/ui/SpinningStamp';
+import { DirectionalButton } from '../components/ui/DirectionalButton';
 
 interface AboutPageProps {
   onPlanVisit: () => void;
@@ -20,7 +23,7 @@ interface AboutPageProps {
 export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate }) => {
   const { values, beliefs, featureFlags, getImageBySlot } = useChurch();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
-  const [openBeliefId, setOpenBeliefId] = useState<string | null>(null);
+  const [openBeliefId, setOpenBeliefId] = useState<string | null>(beliefs[0]?.id || null);
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
   const visionPosterUrl = getImageBySlot('Vision Poster', '/images/vision-poster.png');
@@ -61,25 +64,34 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <RevealCard className="lg:col-span-6 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Our Mission</h2>
               <p className="text-xl font-semibold text-alliance-600 leading-relaxed border-l-4 border-crimson-600 pl-5">
                 To know Christ and make Him known through worship, discipleship, fellowship, and service to our community and the world.
               </p>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[60ch]">
                 At Hendrina Alliance Church, we are committed to being a beacon of hope and love in our community. We believe in the transformative power of God's love and strive to share that love with everyone we meet.
               </p>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-6 flex justify-center">
-              <div className="max-w-sm w-full rounded-2xl overflow-hidden bg-cream-50 border border-cream-200 shadow-card p-3">
-                <img
-                  src={visionPosterUrl}
-                  alt="Follow Jesus, Find Freedom, Discover Purpose, Make a Difference and Share the same"
-                  className="w-full h-auto rounded-xl object-contain"
-                />
+            <RevealCard delayMs={120} className="lg:col-span-6 flex justify-center">
+              <div className="relative max-w-sm w-full">
+                <div className="rounded-2xl overflow-hidden bg-cream-50 border border-cream-200 shadow-card p-3">
+                  <img
+                    src={visionPosterUrl}
+                    alt="Follow Jesus, Find Freedom, Discover Purpose, Make a Difference and Share the same"
+                    className="w-full h-auto rounded-xl object-contain"
+                  />
+                </div>
+                <div className="hidden sm:block absolute -top-6 -right-6">
+                  <SpinningStamp
+                    tone="crimson"
+                    size="sm"
+                    text="FAITH • HOPE • LOVE • HENDRINA • "
+                  />
+                </div>
               </div>
-            </div>
+            </RevealCard>
           </div>
         </div>
       </section>
@@ -135,17 +147,16 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
-              {values.map(val => (
-                <div
-                  key={val.id}
-                  className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center"
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                    {getValueIcon(val.iconName)}
+              {values.map((val, idx) => (
+                <RevealCard key={val.id} delayMs={idx * 70}>
+                  <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center">
+                    <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
+                      {getValueIcon(val.iconName)}
+                    </div>
+                    <h3 className="text-xl font-bold text-alliance-900 mb-2">{val.title}</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">{val.description}</p>
                   </div>
-                  <h3 className="text-xl font-bold text-alliance-900 mb-2">{val.title}</h3>
-                  <p className="text-slate-600 text-sm leading-relaxed">{val.description}</p>
-                </div>
+                </RevealCard>
               ))}
             </div>
           )}
@@ -156,20 +167,20 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-5">
+            <RevealCard className="lg:col-span-7 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Our History</h2>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[65ch]">
                 Hendrina Alliance Church was founded with a vision to create a place where people could encounter God's love and grow in their faith together. From our humble beginnings, we have been committed to serving our community and spreading the gospel of Jesus Christ.
               </p>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[65ch]">
                 Over the years, we have grown not just in numbers, but in our understanding of what it means to be the body of Christ. We have weathered challenges and celebrated victories, always maintaining our focus on our core mission of loving God and loving people.
               </p>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[65ch]">
                 Today, we continue to build on this foundation, embracing new opportunities to serve and reach out to our community while staying true to the biblical principles that have guided us from the beginning.
               </p>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-5 flex justify-center">
+            <RevealCard delayMs={120} className="lg:col-span-5 flex justify-center">
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-10 flex flex-col items-center text-center max-w-xs w-full">
                 <img
                   src={logoUrl}
@@ -179,12 +190,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                 <p className="text-sm font-bold text-alliance-900">The Alliance Church of South Africa</p>
                 <p className="text-xs text-slate-500 mt-1">Hendrina • KwaZamokuhle</p>
               </div>
-            </div>
+            </RevealCard>
           </div>
         </div>
       </section>
 
-      {/* What We Believe */}
+      {/* What We Believe (Progressive Disclosure Accordions) */}
       <section className="py-20 bg-cream-50 border-t border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -195,41 +206,48 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {beliefs.map(b => {
+            {beliefs.map((b, idx) => {
               const isOpen = openBeliefId === b.id;
               return (
-                <div
-                  key={b.id}
-                  onClick={() => setOpenBeliefId(isOpen ? null : b.id)}
-                  className={`bg-white rounded-2xl p-6 border transition-all cursor-pointer shadow-soft ${
-                    isOpen ? 'border-alliance-500 ring-2 ring-alliance-100' : 'border-slate-200/70 hover:border-alliance-300'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-3 mb-2">
-                    <h3 className="text-xl font-bold text-alliance-900">{b.title}</h3>
-                    <ChevronDown
-                      className={`w-5 h-5 text-alliance-600 flex-shrink-0 transition-transform ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </div>
-                  <p className="text-slate-600 text-sm leading-relaxed">{b.summary}</p>
-                  {isOpen && (
-                    <div className="mt-4 pt-4 border-t border-slate-100 space-y-2">
-                      <p className="text-slate-600 text-xs leading-relaxed">{b.fullExplanation}</p>
-                      <div className="flex flex-wrap gap-1.5 pt-1">
-                        {b.scriptureReferences.map((ref, i) => (
-                          <span
-                            key={i}
-                            className="px-2.5 py-1 rounded-md bg-alliance-50 text-alliance-700 text-[11px] font-semibold"
-                          >
-                            {ref}
-                          </span>
-                        ))}
-                      </div>
+                <RevealCard key={b.id} delayMs={idx * 60}>
+                  <div
+                    onClick={() => setOpenBeliefId(isOpen ? null : b.id)}
+                    className={`h-full rounded-2xl p-6 border transition-all cursor-pointer shadow-soft ${
+                      isOpen
+                        ? 'bg-alliance-600 border-alliance-600 text-white shadow-card'
+                        : 'bg-white border-slate-200/70 hover:border-alliance-300'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-3 mb-2">
+                      <h3 className={`text-xl font-bold ${isOpen ? 'text-white' : 'text-alliance-900'}`}>
+                        {b.title}
+                      </h3>
+                      <ChevronDown
+                        className={`w-5 h-5 flex-shrink-0 transition-transform ${
+                          isOpen ? 'rotate-180 text-white' : 'text-alliance-600'
+                        }`}
+                      />
                     </div>
-                  )}
-                </div>
+                    <p className={`text-sm leading-relaxed ${isOpen ? 'text-white/90' : 'text-slate-600'}`}>
+                      {b.summary}
+                    </p>
+                    {isOpen && (
+                      <div className="mt-4 pt-4 border-t border-white/20 space-y-2">
+                        <p className="text-white/85 text-xs leading-relaxed">{b.fullExplanation}</p>
+                        <div className="flex flex-wrap gap-1.5 pt-1">
+                          {b.scriptureReferences.map((ref, i) => (
+                            <span
+                              key={i}
+                              className="px-2.5 py-1 rounded-md bg-white/15 text-white text-[11px] font-semibold"
+                            >
+                              {ref}
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                </RevealCard>
               );
             })}
           </div>
@@ -244,20 +262,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
             We invite you to become part of our community and discover the joy of living in relationship with God and others.
           </p>
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={onPlanVisit}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-alliance-800 hover:bg-alliance-50 font-semibold text-sm shadow-md transition-all"
-            >
+            <DirectionalButton variant="white" size="lg" className="w-full sm:w-auto" onClick={onPlanVisit}>
               Visit Us This Sunday
-            </button>
-            <button
-              type="button"
+            </DirectionalButton>
+            <DirectionalButton
+              variant="outline-white"
+              size="lg"
+              className="w-full sm:w-auto"
               onClick={() => onNavigate('contact')}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-transparent hover:bg-white/10 text-white border border-white/60 font-semibold text-sm transition-all"
             >
               Contact Us
-            </button>
+            </DirectionalButton>
           </div>
         </div>
       </section>

@@ -1,12 +1,23 @@
 import React, { useState } from 'react';
 import { X, Send, Shield, CheckCircle } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { DrawnInput, ResizingTextarea } from '../ui/FormFields';
+import { DirectionalButton } from '../ui/DirectionalButton';
+
+const CATEGORIES = [
+  'Health & Healing',
+  'Family & Marriage',
+  'Financial & Jobs',
+  'Spiritual Growth',
+  'Praise & Thanksgiving',
+  'Other'
+] as const;
 
 export const PrayerRequestModal: React.FC = () => {
   const { isPrayerOpen, closePrayer, submitPrayerRequest } = useChurch();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [category, setCategory] = useState<'Health & Healing' | 'Family & Marriage' | 'Spiritual Growth' | 'Financial & Jobs' | 'Praise & Thanksgiving' | 'Other'>('Health & Healing');
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Health & Healing');
   const [requestText, setRequestText] = useState('');
   const [isConfidential, setIsConfidential] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -46,6 +57,7 @@ export const PrayerRequestModal: React.FC = () => {
           <button
             type="button"
             onClick={handleClose}
+            aria-label="Close Prayer modal"
             className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
           >
             <X className="w-5 h-5" />
@@ -66,78 +78,68 @@ export const PrayerRequestModal: React.FC = () => {
               <div className="w-16 h-16 rounded-full bg-alliance-100 text-alliance-600 flex items-center justify-center mx-auto">
                 <CheckCircle className="w-10 h-10" />
               </div>
-              <h4 className="text-2xl font-bold text-alliance-900">Prayer Request Received</h4>
+              <h4 className="text-2xl font-bold text-alliance-900">We Are Praying With You</h4>
               <p className="text-slate-600 text-sm max-w-sm mx-auto">
-                Our pastoral team and prayer warriors are standing in faith with you.
+                Our pastoral team has received your request and is standing in faith with you.
               </p>
-              <button
-                type="button"
-                onClick={handleClose}
-                className="mt-2 px-6 py-2.5 rounded-xl bg-alliance-600 text-white font-semibold text-sm hover:bg-alliance-700 transition-colors"
-              >
+              <p className="text-xs italic text-slate-400">
+                "The prayer of a righteous person is powerful and effective." — James 5:16
+              </p>
+              <DirectionalButton variant="alliance" size="md" onClick={handleClose}>
                 Close
-              </button>
+              </DirectionalButton>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Your Name (Optional)
-                </label>
-                <input
-                  type="text"
-                  placeholder="Leave blank to remain anonymous"
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <DrawnInput
+                  id="pr-name"
+                  label="Your Name (Optional)"
+                  placeholder="Or stay anonymous"
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
                 />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Email (Optional)
-                  </label>
-                  <input
-                    type="email"
-                    placeholder="For follow up"
-                    value={email}
-                    onChange={e => setEmail(e.target.value)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Category
-                  </label>
-                  <select
-                    value={category}
-                    onChange={e => setCategory(e.target.value as any)}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                  >
-                    <option>Health &amp; Healing</option>
-                    <option>Family &amp; Marriage</option>
-                    <option>Financial &amp; Jobs</option>
-                    <option>Spiritual Growth</option>
-                    <option>Praise &amp; Thanksgiving</option>
-                    <option>Other</option>
-                  </select>
-                </div>
+                <DrawnInput
+                  id="pr-email"
+                  label="Email (Optional)"
+                  type="email"
+                  placeholder="For follow up"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
+                />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Prayer Request *
-                </label>
-                <textarea
-                  required
-                  rows={4}
-                  placeholder="Share what is on your heart..."
-                  value={requestText}
-                  onChange={e => setRequestText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                />
+                <span className="block text-xs font-semibold text-slate-700 mb-2">
+                  Category
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {CATEGORIES.map(cat => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setCategory(cat)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                        category === cat
+                          ? 'bg-alliance-600 border-alliance-600 text-white shadow-sm'
+                          : 'bg-cream-50 border-cream-200 text-slate-600 hover:border-alliance-300'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              <ResizingTextarea
+                id="pr-request"
+                label="Prayer Request *"
+                required
+                minRows={3}
+                placeholder="Share what is on your heart..."
+                value={requestText}
+                onChange={e => setRequestText(e.target.value)}
+              />
 
               <div className="p-3.5 rounded-xl bg-cream-50 border border-cream-200 flex items-start gap-3">
                 <input
@@ -164,13 +166,10 @@ export const PrayerRequestModal: React.FC = () => {
                 >
                   Cancel
                 </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center gap-2"
-                >
+                <DirectionalButton type="submit" variant="alliance" size="md">
                   <Send className="w-4 h-4" />
                   <span>Submit Request</span>
-                </button>
+                </DirectionalButton>
               </div>
             </form>
           )}

@@ -13,6 +13,12 @@ import {
 import { useChurch } from '../context/ChurchContext';
 import { HeroRenderer } from '../components/heroes/HeroRenderer';
 import { CHURCH_CONTACT } from '../data/initialData';
+import { RevealCard } from '../components/ui/RevealCard';
+import { SwellingRing } from '../components/ui/SwellingRing';
+import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
+import { SpinningStamp } from '../components/ui/SpinningStamp';
+import { AssembledLink } from '../components/ui/AssembledLink';
+import { DirectionalButton } from '../components/ui/DirectionalButton';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -32,150 +38,198 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
   const upcomingEvents = events.slice(0, 3);
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
 
+  const visionSteps = [
+    { step: '01', label: 'Follow Jesus', tone: 'alliance' as const },
+    { step: '02', label: 'Find Freedom', tone: 'light' as const },
+    { step: '03', label: 'Discover Purpose', tone: 'light' as const },
+    { step: '04', label: 'Make a Difference', tone: 'crimson' as const }
+  ];
+
   return (
     <div className="bg-white">
       {/* 1. Hero Section */}
       <HeroRenderer
-        onPlanVisit={() => onNavigate('services')}
+        onPlanVisit={() => openPlanVisit('9am')}
         onWatchSermon={() => onNavigate('sermons')}
       />
 
-      {/* 2. Quick Info 3-Card Section (Matches Old Site index.html) */}
+      {/* 2. Quick Info 3-Card Section (Pareto + Law of Proximity + Common Region + Card Slide-In) */}
       <section className="py-16 bg-cream-50 border-b border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            {/* Service Times */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mb-5">
-                <Clock className="w-8 h-8" />
+            <RevealCard delayMs={0}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
+                <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
+                  <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <Clock className="w-8 h-8" />
+                  </div>
+                </SwellingRing>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Service Times</h3>
+                <p className="text-slate-600 text-sm leading-relaxed mb-5">
+                  Sunday: {CHURCH_CONTACT.sundayMorning} &amp; {CHURCH_CONTACT.sundayContemporary}
+                  <br />
+                  Wednesday: 6:00 PM
+                </p>
+                <AssembledLink
+                  underlineColor="alliance"
+                  onClick={() => onNavigate('services')}
+                  className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 gap-1 mt-auto"
+                >
+                  <span>View Details</span>
+                  <ArrowRight className="w-4 h-4" />
+                </AssembledLink>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Service Times</h3>
-              <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                Sunday: {CHURCH_CONTACT.sundayMorning} &amp; {CHURCH_CONTACT.sundayContemporary}
-                <br />
-                Wednesday: 6:00 PM
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('services')}
-                className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 inline-flex items-center gap-1 transition-colors mt-auto"
-              >
-                <span>View Details</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            </RevealCard>
 
-            {/* Location */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mb-5">
-                <MapPin className="w-8 h-8" />
+            <RevealCard delayMs={90}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
+                <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
+                  <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <MapPin className="w-8 h-8" />
+                  </div>
+                </SwellingRing>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Location</h3>
+                <p className="text-slate-600 text-sm leading-relaxed mb-5">
+                  {CHURCH_CONTACT.street}
+                  <br />
+                  1098 KwaZamokuhle, Mpumalanga
+                </p>
+                <AssembledLink
+                  underlineColor="alliance"
+                  onClick={() => onNavigate('contact')}
+                  className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 gap-1 mt-auto"
+                >
+                  <span>Get Directions</span>
+                  <ArrowRight className="w-4 h-4" />
+                </AssembledLink>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Location</h3>
-              <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                {CHURCH_CONTACT.street}
-                <br />
-                1098 KwaZamokuhle, Mpumalanga
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 inline-flex items-center gap-1 transition-colors mt-auto"
-              >
-                <span>Get Directions</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            </RevealCard>
 
-            {/* Contact */}
-            <div className="bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
-              <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mb-5">
-                <Phone className="w-8 h-8" />
+            <RevealCard delayMs={180}>
+              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
+                <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
+                  <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <Phone className="w-8 h-8" />
+                  </div>
+                </SwellingRing>
+                <h3 className="text-xl font-bold text-alliance-900 mb-2">Contact</h3>
+                <p className="text-slate-600 text-sm leading-relaxed mb-5">
+                  Phone: {CHURCH_CONTACT.phone}
+                  <br />
+                  Email: {CHURCH_CONTACT.email}
+                </p>
+                <AssembledLink
+                  underlineColor="alliance"
+                  onClick={() => onNavigate('contact')}
+                  className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 gap-1 mt-auto"
+                >
+                  <span>Contact Us</span>
+                  <ArrowRight className="w-4 h-4" />
+                </AssembledLink>
               </div>
-              <h3 className="text-xl font-bold text-alliance-900 mb-2">Contact</h3>
-              <p className="text-slate-600 text-sm leading-relaxed mb-5">
-                Phone: {CHURCH_CONTACT.phone}
-                <br />
-                Email: {CHURCH_CONTACT.email}
-              </p>
-              <button
-                type="button"
-                onClick={() => onNavigate('contact')}
-                className="text-sm font-semibold text-alliance-600 hover:text-alliance-800 inline-flex items-center gap-1 transition-colors mt-auto"
-              >
-                <span>Contact Us</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
+            </RevealCard>
           </div>
         </div>
       </section>
 
-      {/* 3. Welcome to Our Church Family + Vision Statement */}
+      {/* 3. Welcome to Our Church Family + Uniformly Connected Vision Pathway */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-6 space-y-5">
+            <RevealCard className="lg:col-span-6 space-y-5">
               <span className="inline-block text-xs font-bold uppercase tracking-widest text-crimson-600">
                 Welcome Home
               </span>
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 tracking-tight leading-tight">
                 Welcome to Our Church Family
               </h2>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[60ch]">
                 At Hendrina Alliance Church, we believe that everyone has a place in God's family. Whether you're seeking spiritual growth, community connection, or simply exploring faith, we welcome you with open arms.
               </p>
-              <p className="text-slate-600 text-base leading-relaxed">
+              <p className="text-slate-600 text-base leading-relaxed max-w-[60ch]">
                 Our mission is to love God, love people, and serve our community with the hope and grace of Jesus Christ. We invite you to join us on this journey of faith and discover the joy of belonging to a caring church family.
               </p>
               <div className="pt-2">
-                <button
-                  type="button"
+                <DirectionalButton
+                  variant="alliance"
+                  size="md"
                   onClick={() => onNavigate('about')}
-                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-all"
                 >
                   <span>Learn About Our Mission</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </DirectionalButton>
               </div>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden shadow-card border border-slate-100">
-                <img
-                  src={communityImage}
-                  alt="Community Gathering at Hendrina Alliance Church"
-                  className="w-full h-[360px] object-cover"
-                />
+            <RevealCard delayMs={120} className="lg:col-span-6 relative">
+              <div className="relative">
+                <ViewfinderFrame
+                  label="OUR FAMILY"
+                  onClick={() => onNavigate('about')}
+                  className="rounded-2xl shadow-card border border-slate-100"
+                >
+                  <img
+                    src={communityImage}
+                    alt="Community Gathering at Hendrina Alliance Church"
+                    className="w-full h-[360px] object-cover transition-transform duration-700 group-hover:scale-105"
+                  />
+                </ViewfinderFrame>
+
+                {/* Spinning Church Stamp Seal */}
+                <div className="hidden sm:block absolute -bottom-8 -right-6 z-20">
+                  <SpinningStamp
+                    tone="alliance"
+                    size="md"
+                    text="HENDRINA ALLIANCE • WELCOME HOME • "
+                  />
+                </div>
               </div>
-            </div>
+            </RevealCard>
           </div>
 
-          {/* Vision Ribbon inspired by Assets/Pasted image.png */}
-          <div className="mt-16 rounded-2xl bg-cream-50 border border-cream-200 px-6 py-8 sm:px-10 text-center">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-crimson-700 mb-4">
-              Hendrina Alliance Church Vision
+          {/* Uniformly Connected 4-Stage Vision Pathway */}
+          <RevealCard delayMs={140} className="mt-20 rounded-2xl bg-cream-50 border border-cream-200 px-6 py-9 sm:px-10">
+            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-crimson-700 text-center mb-7">
+              Hendrina Alliance Church Vision • Our Pathway
             </p>
-            <div className="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3 text-base sm:text-xl font-bold text-alliance-600">
-              <span className="px-4 py-1.5 rounded-full bg-alliance-600 text-white text-sm sm:text-base font-semibold">
-                Follow Jesus
-              </span>
-              <span className="text-slate-300">•</span>
-              <span>Find Freedom</span>
-              <span className="text-slate-300">•</span>
-              <span>Discover Purpose</span>
-              <span className="text-slate-300">•</span>
-              <span className="px-4 py-1.5 rounded-full bg-crimson-700 text-white text-sm sm:text-base font-semibold">
-                Make a Difference
-              </span>
-              <span className="text-slate-500 font-medium text-sm sm:text-base">
-                and <strong className="text-alliance-700">Share</strong> the same
-              </span>
+
+            <div className="relative max-w-4xl mx-auto">
+              {/* Connecting track line on desktop (Uniform Connectedness) */}
+              <div
+                aria-hidden="true"
+                className="hidden md:block absolute top-6 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-alliance-600 via-alliance-300 to-[#b91c1c]"
+              />
+
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 relative z-10">
+                {visionSteps.map(item => (
+                  <div key={item.step} className="flex flex-col items-center text-center">
+                    <div
+                      className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm shadow-sm mb-3 border-4 border-cream-50 ${
+                        item.tone === 'alliance'
+                          ? 'bg-alliance-600 text-white'
+                          : item.tone === 'crimson'
+                          ? 'bg-[#b91c1c] text-white'
+                          : 'bg-white text-alliance-700 ring-2 ring-alliance-200'
+                      }`}
+                    >
+                      {item.step}
+                    </div>
+                    <span className="text-sm sm:text-base font-bold text-alliance-900">
+                      {item.label}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+
+            <p className="text-center text-xs sm:text-sm text-slate-500 mt-6 font-medium">
+              ...and <strong className="text-alliance-700">Share</strong> the same with Hendrina &amp; beyond.
+            </p>
+          </RevealCard>
         </div>
       </section>
 
-      {/* 4. Upcoming Events (Matches Old Site 3-Card Date Block Grid) */}
+      {/* 4. Upcoming Events (Von Restorff "Next Up" + Card Slide-In) */}
       <section className="py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
@@ -188,61 +242,80 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-10">
-            {upcomingEvents.map(ev => (
-              <div
-                key={ev.id}
-                onClick={() => onNavigate('events')}
-                className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card transition-all cursor-pointer flex gap-5 group"
-              >
-                <div className="w-16 h-20 rounded-xl bg-alliance-600 text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm">
-                  <span className="text-2xl font-bold leading-none">{ev.day || '01'}</span>
-                  <span className="text-[11px] font-semibold uppercase tracking-wider mt-1 text-alliance-100">
-                    {ev.month || 'JUL'}
-                  </span>
+            {upcomingEvents.map((ev, idx) => (
+              <RevealCard key={ev.id} delayMs={idx * 90}>
+                <div
+                  onClick={() => onNavigate('events')}
+                  className={`h-full bg-white rounded-2xl p-6 border shadow-soft hover:shadow-card transition-all cursor-pointer flex gap-5 group relative ${
+                    idx === 0 ? 'border-alliance-300 ring-1 ring-alliance-100' : 'border-slate-200/70'
+                  }`}
+                >
+                  {idx === 0 && (
+                    <span className="absolute -top-2.5 right-4 px-2.5 py-0.5 rounded-full bg-[#b91c1c] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                      Next Up
+                    </span>
+                  )}
+
+                  <div
+                    className={`w-16 h-20 rounded-xl text-white flex flex-col items-center justify-center flex-shrink-0 shadow-sm ${
+                      idx === 0 ? 'bg-[#b91c1c]' : 'bg-alliance-600'
+                    }`}
+                  >
+                    <span className="text-2xl font-bold leading-none">{ev.day || '01'}</span>
+                    <span className="text-[11px] font-semibold uppercase tracking-wider mt-1 text-white/90">
+                      {ev.month || 'JUL'}
+                    </span>
+                  </div>
+                  <div className="flex flex-col">
+                    <h3 className="text-lg font-bold text-alliance-900 group-hover:text-alliance-600 transition-colors mb-1.5 leading-snug">
+                      {ev.title}
+                    </h3>
+                    <p className="text-slate-600 text-sm leading-relaxed mb-3 line-clamp-2">
+                      {ev.summary}
+                    </p>
+                    <span className="text-xs font-semibold text-crimson-700 mt-auto">
+                      {ev.time}
+                    </span>
+                  </div>
                 </div>
-                <div className="flex flex-col">
-                  <h3 className="text-lg font-bold text-alliance-900 group-hover:text-alliance-600 transition-colors mb-1.5 leading-snug">
-                    {ev.title}
-                  </h3>
-                  <p className="text-slate-600 text-sm leading-relaxed mb-3 line-clamp-2">
-                    {ev.summary}
-                  </p>
-                  <span className="text-xs font-semibold text-crimson-700 mt-auto">
-                    {ev.time}
-                  </span>
-                </div>
-              </div>
+              </RevealCard>
             ))}
           </div>
 
           <div className="text-center">
-            <button
-              type="button"
+            <DirectionalButton
+              variant="outline-alliance"
+              size="md"
               onClick={() => onNavigate('events')}
-              className="px-7 py-3 rounded-xl bg-white border border-alliance-600 text-alliance-600 hover:bg-alliance-600 hover:text-white font-semibold text-sm transition-all"
             >
               View All Events
-            </button>
+            </DirectionalButton>
           </div>
         </div>
       </section>
 
-      {/* 5. Featured Sermon & Next Steps (Preserves modern interactive features cleanly) */}
+      {/* 5. Featured Sermon & Next Steps */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-cream-50 border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-soft">
-            <div className="lg:col-span-6 relative group cursor-pointer" onClick={() => onNavigate('sermons')}>
+          <RevealCard className="rounded-2xl bg-cream-50 border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-soft">
+            <ViewfinderFrame
+              label="WATCH SERMON"
+              onClick={() => onNavigate('sermons')}
+              className="lg:col-span-6 cursor-pointer"
+            >
               <img
                 src={featuredSermon.thumbnail}
                 alt={featuredSermon.title}
                 className="w-full h-[280px] sm:h-[340px] object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-alliance-950/35 group-hover:bg-alliance-950/25 transition-colors flex items-center justify-center">
-                <div className="w-16 h-16 rounded-full bg-white text-alliance-700 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
-                  <Play className="w-7 h-7 ml-1 fill-alliance-700" />
-                </div>
+                <SwellingRing color="white" mode="always" rounded="full">
+                  <div className="w-16 h-16 rounded-full bg-white text-alliance-700 flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
+                    <Play className="w-7 h-7 ml-1 fill-alliance-700" />
+                  </div>
+                </SwellingRing>
               </div>
-            </div>
+            </ViewfinderFrame>
 
             <div className="lg:col-span-6 p-8 sm:p-10 space-y-4">
               <span className="text-xs font-bold uppercase tracking-widest text-alliance-600">
@@ -254,14 +327,14 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               <p className="text-sm font-medium text-crimson-700">
                 {featuredSermon.speaker} • {featuredSermon.scripture}
               </p>
-              <p className="text-slate-600 text-sm leading-relaxed">
+              <p className="text-slate-600 text-sm leading-relaxed max-w-[55ch]">
                 {featuredSermon.summary}
               </p>
               <div className="pt-2">
-                <button
-                  type="button"
+                <DirectionalButton
+                  variant="alliance"
+                  size="md"
                   onClick={() => onNavigate('sermons')}
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-all"
                 >
                   <Play className="w-4 h-4" />
                   <span>
@@ -269,75 +342,86 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                       ? 'Watch & Fill Sermon Notes'
                       : 'Watch Latest Sermon'}
                   </span>
-                </button>
+                </DirectionalButton>
               </div>
             </div>
-          </div>
+          </RevealCard>
 
           {/* Subtle Next Steps Quick Bar */}
           <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <button
-              type="button"
-              onClick={() => onNavigate('services')}
-              className="p-5 rounded-xl bg-white border border-slate-200 hover:border-alliance-300 hover:bg-alliance-50/40 transition-all text-left flex items-center gap-3.5 group"
-            >
-              <div className="w-10 h-10 rounded-lg bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
-                <Users className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-alliance-900 text-sm group-hover:text-alliance-600">Connect</p>
-                <p className="text-xs text-slate-500">Join a service or group</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={openPrayer}
-              className="p-5 rounded-xl bg-white border border-slate-200 hover:border-alliance-300 hover:bg-alliance-50/40 transition-all text-left flex items-center gap-3.5 group"
-            >
-              <div className="w-10 h-10 rounded-lg bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-alliance-900 text-sm group-hover:text-alliance-600">Pray</p>
-                <p className="text-xs text-slate-500">Share a prayer request</p>
-              </div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onNavigate('contact')}
-              className="p-5 rounded-xl bg-white border border-slate-200 hover:border-alliance-300 hover:bg-alliance-50/40 transition-all text-left flex items-center gap-3.5 group"
-            >
-              <div className="w-10 h-10 rounded-lg bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
-                <Mail className="w-5 h-5" />
-              </div>
-              <div>
-                <p className="font-bold text-alliance-900 text-sm group-hover:text-alliance-600">Contact</p>
-                <p className="text-xs text-slate-500">Reach our church office</p>
-              </div>
-            </button>
-
-            {featureFlags.enableOnlineGiving && (
-              <button
-                type="button"
-                onClick={openGive}
-                className="p-5 rounded-xl bg-white border border-slate-200 hover:border-crimson-200 hover:bg-crimson-50/40 transition-all text-left flex items-center gap-3.5 group"
-              >
-                <div className="w-10 h-10 rounded-lg bg-crimson-50 text-crimson-700 flex items-center justify-center flex-shrink-0">
-                  <Heart className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="font-bold text-alliance-900 text-sm group-hover:text-crimson-700">Give</p>
-                  <p className="text-xs text-slate-500">Tithes &amp; offerings</p>
-                </div>
-              </button>
-            )}
+            {[
+              {
+                label: 'Connect',
+                desc: 'Join a service or group',
+                icon: <Users className="w-5 h-5" />,
+                tone: 'alliance',
+                action: () => onNavigate('services')
+              },
+              {
+                label: 'Pray',
+                desc: 'Share a prayer request',
+                icon: <Sparkles className="w-5 h-5" />,
+                tone: 'alliance',
+                action: openPrayer
+              },
+              {
+                label: 'Contact',
+                desc: 'Reach our church office',
+                icon: <Mail className="w-5 h-5" />,
+                tone: 'alliance',
+                action: () => onNavigate('contact')
+              },
+              ...(featureFlags.enableOnlineGiving
+                ? [
+                    {
+                      label: 'Give',
+                      desc: 'Tithes & offerings',
+                      icon: <Heart className="w-5 h-5" />,
+                      tone: 'crimson',
+                      action: openGive
+                    }
+                  ]
+                : [])
+            ].map((item, idx) => (
+              <RevealCard key={item.label} delayMs={idx * 70}>
+                <button
+                  type="button"
+                  onClick={item.action}
+                  className={`w-full p-5 rounded-xl bg-white border transition-all text-left flex items-center gap-3.5 group hover:-translate-y-0.5 hover:shadow-soft ${
+                    item.tone === 'crimson'
+                      ? 'border-slate-200 hover:border-crimson-200 hover:bg-crimson-50/40'
+                      : 'border-slate-200 hover:border-alliance-300 hover:bg-alliance-50/40'
+                  }`}
+                >
+                  <div
+                    className={`w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0 transition-colors ${
+                      item.tone === 'crimson'
+                        ? 'bg-crimson-50 text-crimson-700 group-hover:bg-[#b91c1c] group-hover:text-white'
+                        : 'bg-alliance-50 text-alliance-600 group-hover:bg-alliance-600 group-hover:text-white'
+                    }`}
+                  >
+                    {item.icon}
+                  </div>
+                  <div>
+                    <p
+                      className={`font-bold text-sm ${
+                        item.tone === 'crimson'
+                          ? 'text-alliance-900 group-hover:text-crimson-700'
+                          : 'text-alliance-900 group-hover:text-alliance-600'
+                      }`}
+                    >
+                      {item.label}
+                    </p>
+                    <p className="text-xs text-slate-500">{item.desc}</p>
+                  </div>
+                </button>
+              </RevealCard>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 6. Call to Action Band (Matches Old Site) */}
+      {/* 6. Call to Action Band (Geometric + Directional Fill Buttons) */}
       <section className="py-20 bg-alliance-poly text-white text-center relative overflow-hidden">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 relative z-10">
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm">
@@ -347,20 +431,22 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             We'd love to welcome you to our church family. Come as you are and discover the love of Christ in our community.
           </p>
           <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              type="button"
-              onClick={openPlanVisit}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-alliance-800 hover:bg-alliance-50 font-semibold text-sm shadow-md transition-all"
+            <DirectionalButton
+              variant="white"
+              size="lg"
+              className="w-full sm:w-auto"
+              onClick={() => openPlanVisit('9am')}
             >
               Plan Your Visit
-            </button>
-            <button
-              type="button"
+            </DirectionalButton>
+            <DirectionalButton
+              variant="outline-white"
+              size="lg"
+              className="w-full sm:w-auto"
               onClick={() => onNavigate('contact')}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/75 font-semibold text-sm backdrop-blur-xs transition-all"
             >
               Get in Touch
-            </button>
+            </DirectionalButton>
           </div>
         </div>
       </section>

@@ -1,19 +1,22 @@
 import React from 'react';
+import { Clock, BookOpen, Music } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { SplitButton } from '../ui/SplitButton';
+import { DirectionalButton } from '../ui/DirectionalButton';
 
 interface HeroProps {
   onPlanVisit: () => void;
   onWatchSermon: () => void;
 }
 
-export const HeroFormula1: React.FC<HeroProps> = ({ onPlanVisit }) => {
-  const { featureFlags, openGive, getImageBySlot } = useChurch();
+export const HeroFormula1: React.FC<HeroProps> = () => {
+  const { featureFlags, openGive, openPlanVisit, getImageBySlot } = useChurch();
   const heroImage = getImageBySlot('Hero Background', '/images/hero-worship.jpg');
 
   return (
-    <section className="relative min-h-[78vh] lg:min-h-[84vh] flex items-center justify-center bg-alliance-950 overflow-hidden text-white">
-      {/* Full-Bleed Authentic Old Site Sanctuary Photograph */}
-      <div className="absolute inset-0 z-0">
+    <section className="relative min-h-[78vh] lg:min-h-[84vh] flex items-center justify-center bg-alliance-950 text-white">
+      {/* Full-Bleed Authentic Old Site Sanctuary Photograph — overflow-hidden scoped here so SplitButton popover is never clipped */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <img
           src={heroImage}
           alt="Church Congregation Worship at Hendrina Alliance Church"
@@ -34,30 +37,53 @@ export const HeroFormula1: React.FC<HeroProps> = ({ onPlanVisit }) => {
         </p>
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
-          <button
-            type="button"
-            onClick={onPlanVisit}
-            className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#b91c1c] hover:bg-[#991b1b] text-white font-semibold text-base shadow-lg shadow-black/25 transition-all duration-200 hover:-translate-y-0.5"
-          >
-            Join Us for Worship
-          </button>
+          <SplitButton
+            variant="crimson"
+            size="lg"
+            align="left"
+            ariaLabel="Pick a specific worship service"
+            label="Join Us for Worship"
+            onPrimaryClick={() => openPlanVisit('9am')}
+            items={[
+              {
+                label: 'Sunday 9:00 AM',
+                description: 'Morning Worship • Traditional & Hymns',
+                icon: <Clock className="w-4 h-4 text-alliance-600" />,
+                onClick: () => openPlanVisit('9am')
+              },
+              {
+                label: 'Sunday 11:00 AM',
+                description: 'Contemporary Worship • Coffee & Kids',
+                icon: <Music className="w-4 h-4 text-[#b91c1c]" />,
+                onClick: () => openPlanVisit('11am')
+              },
+              {
+                label: 'Wednesday 7:00 PM',
+                description: 'Midweek Bible Study & Prayer',
+                icon: <BookOpen className="w-4 h-4 text-alliance-600" />,
+                onClick: () => openPlanVisit('wednesday')
+              }
+            ]}
+          />
 
           {featureFlags.enableOnlineGiving ? (
-            <button
-              type="button"
+            <DirectionalButton
+              variant="white"
+              size="lg"
+              className="w-full sm:w-auto min-w-[130px]"
               onClick={openGive}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-alliance-800 font-semibold text-base shadow-lg shadow-black/15 transition-all duration-200 hover:-translate-y-0.5"
             >
               Give
-            </button>
+            </DirectionalButton>
           ) : (
-            <button
-              type="button"
-              onClick={onPlanVisit}
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-alliance-800 font-semibold text-base shadow-lg transition-all duration-200"
+            <DirectionalButton
+              variant="white"
+              size="lg"
+              className="w-full sm:w-auto"
+              onClick={() => openPlanVisit('9am')}
             >
               Plan Your Visit
-            </button>
+            </DirectionalButton>
           )}
         </div>
       </div>

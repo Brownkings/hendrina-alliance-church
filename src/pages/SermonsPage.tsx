@@ -17,23 +17,40 @@ import {
 } from 'lucide-react';
 import { useChurch } from '../context/ChurchContext';
 import { Sermon } from '../types';
+import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
+import { SwellingRing } from '../components/ui/SwellingRing';
+import { ResizingBlankInput, DrawnInput } from '../components/ui/FormFields';
+import { RevealCard } from '../components/ui/RevealCard';
 
 interface SermonsPageProps {
   onPlanVisit: () => void;
 }
 
 export const SermonsPage: React.FC<SermonsPageProps> = () => {
-  const { sermons, featureFlags } = useChurch();
+  const {
+    sermons,
+    featureFlags,
+    sermonNotesAnswers,
+    setSermonNoteAnswer,
+    resetSermonNotes
+  } = useChurch();
+
   const [selectedSermon, setSelectedSermon] = useState<Sermon>(
     sermons.find(s => s.isFeatured) || sermons[0]
   );
   const [mediaMode, setMediaMode] = useState<'video' | 'audio'>('video');
   const [activeTab, setActiveTab] = useState<'info' | 'scripture' | 'speaker' | 'topic'>('info');
-  const [userAnswers, setUserAnswers] = useState<Record<string, string>>({});
   const [showCheck, setShowCheck] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpeaker, setSelectedSpeaker] = useState('All');
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+
+  const userAnswers = sermonNotesAnswers[selectedSermon.id] || {};
+  const totalBlanks = selectedSermon.fillInTheBlankNotes.length;
+  const filledBlanks = selectedSermon.fillInTheBlankNotes.filter(
+    n => (userAnswers[n.id] || '').trim().length > 0
+  ).length;
+  const progressPct = totalBlanks > 0 ? Math.round((filledBlanks / totalBlanks) * 100) : 0;
 
   const speakers: string[] = ['All', ...Array.from(new Set(sermons.map(s => s.speaker)))];
 
@@ -101,24 +118,26 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
 
           {/* Player Body */}
           {mediaMode === 'video' ? (
-            <div className="aspect-video w-full bg-alliance-950 relative">
+            <ViewfinderFrame label="PLAY MESSAGE" className="aspect-video w-full bg-alliance-950 cursor-pointer">
               <img
                 src={selectedSermon.thumbnail}
                 alt={selectedSermon.title}
-                className="w-full h-full object-cover opacity-85"
+                className="w-full h-full object-cover opacity-85 group-hover:scale-102 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-alliance-950/45 flex flex-col items-center justify-center text-center p-6">
-                <div className="w-20 h-20 rounded-full bg-white text-alliance-700 flex items-center justify-center shadow-2xl hover:scale-105 transition-transform cursor-pointer">
-                  <Play className="w-9 h-9 ml-1 fill-alliance-700" />
-                </div>
-                <h2 className="text-xl sm:text-3xl font-bold text-white mt-4">
+                <SwellingRing color="white" mode="always" rounded="full">
+                  <div className="w-20 h-20 rounded-full bg-white text-alliance-700 flex items-center justify-center shadow-2xl group-hover:scale-105 transition-transform">
+                    <Play className="w-9 h-9 ml-1 fill-alliance-700" />
+                  </div>
+                </SwellingRing>
+                <h2 className="text-xl sm:text-3xl font-bold text-white mt-6">
                   {selectedSermon.title}
                 </h2>
                 <p className="text-alliance-100 text-sm font-medium mt-1">
                   {selectedSermon.speaker} • {selectedSermon.scripture}
                 </p>
               </div>
-            </div>
+            </ViewfinderFrame>
           ) : (
             <div className="p-10 text-white bg-gradient-to-br from-alliance-900 to-alliance-800 flex flex-col items-center text-center">
               <div className="w-20 h-20 rounded-2xl bg-white/15 flex items-center justify-center mb-4">
@@ -151,7 +170,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
             </div>
           )}
 
-          {/* Metadata Tabs */}
+          {/* Metadata Tabs (Progressive Disclosure) */}
           <div className="p-6 sm:p-8 border-b border-slate-100">
             <div className="flex border-b border-slate-200 gap-6 mb-6 overflow-x-auto no-scrollbar">
               {(
@@ -170,7 +189,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                     onClick={() => setActiveTab(tab.id)}
                     className={`pb-3 text-sm font-semibold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
                       activeTab === tab.id
-                        ? 'border-alliance-600 text-alliance-600'
+                        ? 'border-[#b91c1c] text-alliance-800'
                         : 'border-transparent text-slate-500 hover:text-slate-900'
                     }`}
                   >
@@ -184,7 +203,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
             {activeTab === 'info' && (
               <div className="space-y-2">
                 <h3 className="text-xl font-bold text-alliance-900">{selectedSermon.title}</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
+                <p className="text-slate-600 text-sm leading-relaxed max-w-[70ch]">
                   {selectedSermon.fullDescription}
                 </p>
               </div>
@@ -223,24 +242,24 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
             )}
           </div>
 
-          {/* Interactive Fill-in-the-Blank Notes */}
+          {/* Interactive Fill-in-the-Blank Notes (Zeigarnik + Goal-Gradient + Resizing Field + Drawn Focus Line) */}
           {featureFlags.enableFillInTheBlankNotes && (
             <div className="p-6 sm:p-8 bg-cream-50">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div>
                   <h3 className="text-xl font-bold text-alliance-900 flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-alliance-600" />
                     <span>Fill-in-the-Blank Sermon Notes</span>
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
-                    Type in the missing words as you listen and check your answers.
+                    Type straight into the blanks — fields expand as you write and save automatically.
                   </p>
                 </div>
                 <div className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCheck(!showCheck)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 ${
+                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
                       showCheck
                         ? 'bg-alliance-600 text-white'
                         : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
@@ -260,7 +279,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      setUserAnswers({});
+                      resetSermonNotes(selectedSermon.id);
                       setShowCheck(false);
                     }}
                     className="p-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
@@ -271,35 +290,52 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                 </div>
               </div>
 
+              {/* Zeigarnik & Goal-Gradient Live Progress Bar */}
+              <div className="mb-5">
+                <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                  <span className={progressPct === 100 ? 'text-emerald-700' : 'text-alliance-800'}>
+                    {progressPct === 100
+                      ? 'All notes complete — well done!'
+                      : `${filledBlanks} of ${totalBlanks} blanks filled`}
+                  </span>
+                  <span className="text-slate-500">{progressPct}%</span>
+                </div>
+                <div className="w-full h-2 bg-white rounded-full overflow-hidden border border-cream-200">
+                  <div
+                    style={{ width: `${progressPct}%` }}
+                    className={`h-full rounded-full transition-all duration-300 ease-out ${
+                      progressPct === 100
+                        ? 'bg-emerald-500'
+                        : 'bg-gradient-to-r from-alliance-600 to-[#b91c1c]'
+                    }`}
+                  />
+                </div>
+              </div>
+
               <div className="bg-white rounded-xl p-6 border border-slate-200/80 space-y-4">
                 {selectedSermon.fillInTheBlankNotes.map(note => {
                   const currentVal = userAnswers[note.id] || '';
                   const isCorrect =
                     currentVal.trim().toLowerCase() === note.blankAnswer.trim().toLowerCase();
+                  const status =
+                    showCheck && currentVal ? (isCorrect ? 'correct' : 'wrong') : 'idle';
                   return (
                     <div
                       key={note.id}
                       className="text-sm sm:text-base text-slate-800 leading-loose flex flex-wrap items-baseline gap-1.5 pb-3 border-b border-slate-100 last:border-none last:pb-0"
                     >
                       <span>{note.prefixText}</span>
-                      <span className="inline-block">
-                        <input
-                          type="text"
-                          placeholder="type here"
+                      <span className="inline-flex flex-col items-center">
+                        <ResizingBlankInput
+                          status={status}
                           value={currentVal}
+                          placeholder="type here"
                           onChange={e =>
-                            setUserAnswers(prev => ({ ...prev, [note.id]: e.target.value }))
+                            setSermonNoteAnswer(selectedSermon.id, note.id, e.target.value)
                           }
-                          className={`px-2.5 py-0.5 text-center font-semibold border-b-2 rounded-t text-sm min-w-[120px] focus:outline-none ${
-                            showCheck && currentVal
-                              ? isCorrect
-                                ? 'border-emerald-500 bg-emerald-50 text-emerald-800'
-                                : 'border-crimson-600 bg-crimson-50 text-crimson-700'
-                              : 'border-alliance-400 bg-alliance-50/40 text-alliance-900 focus:border-alliance-600'
-                          }`}
                         />
                         {showCheck && (
-                          <span className="text-[11px] block text-center text-slate-500">
+                          <span className="text-[11px] text-slate-500 font-medium mt-0.5">
                             ({note.blankAnswer})
                           </span>
                         )}
@@ -314,40 +350,42 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
         </div>
       </section>
 
-      {/* Up Next */}
+      {/* Up Next (Uniform Connectedness) */}
       {upNextInSeries.length > 0 && (
         <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mb-16">
           <h3 className="text-2xl font-bold text-alliance-900 mb-6">
             Up Next in "{selectedSermon.series}"
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {upNextInSeries.map(s => (
-              <div
-                key={s.id}
-                onClick={() => {
-                  setSelectedSermon(s);
-                  window.scrollTo({ top: 180, behavior: 'smooth' });
-                }}
-                className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-soft hover:shadow-card transition-all cursor-pointer group"
-              >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={s.thumbnail}
-                    alt={s.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
+            {upNextInSeries.map((s, idx) => (
+              <RevealCard key={s.id} delayMs={idx * 80}>
+                <div
+                  onClick={() => {
+                    setSelectedSermon(s);
+                    setShowCheck(false);
+                    window.scrollTo({ top: 180, behavior: 'smooth' });
+                  }}
+                  className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-soft hover:shadow-card transition-all cursor-pointer group"
+                >
+                  <ViewfinderFrame label="WATCH NEXT" className="aspect-video">
+                    <img
+                      src={s.thumbnail}
+                      alt={s.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </ViewfinderFrame>
+                  <div className="p-5">
+                    <span className="text-xs font-semibold text-alliance-600">{s.date}</span>
+                    <h4 className="font-bold text-alliance-900 text-lg mt-1 group-hover:text-alliance-600">
+                      {s.title}
+                    </h4>
+                    <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
+                      <span>{s.speaker}</span>
+                      <ChevronRight className="w-3.5 h-3.5 ml-auto" />
+                    </p>
+                  </div>
                 </div>
-                <div className="p-5">
-                  <span className="text-xs font-semibold text-alliance-600">{s.date}</span>
-                  <h4 className="font-bold text-alliance-900 text-lg mt-1 group-hover:text-alliance-600">
-                    {s.title}
-                  </h4>
-                  <p className="text-xs text-slate-500 mt-1 flex items-center gap-1">
-                    <span>{s.speaker}</span>
-                    <ChevronRight className="w-3.5 h-3.5 ml-auto" />
-                  </p>
-                </div>
-              </div>
+              </RevealCard>
             ))}
           </div>
         </section>
@@ -359,20 +397,19 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <h2 className="text-3xl font-bold text-alliance-900">Sermon Archive</h2>
             <div className="flex flex-wrap items-center gap-3">
-              <div className="relative">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                <input
-                  type="text"
+              <div className="relative w-52">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3 z-10 pointer-events-none" />
+                <DrawnInput
                   placeholder="Search sermons..."
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className="pl-9 pr-4 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-alliance-500 focus:outline-none"
+                  className="pl-9"
                 />
               </div>
               <select
                 value={selectedSpeaker}
                 onChange={e => setSelectedSpeaker(e.target.value)}
-                className="px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-alliance-500 focus:outline-none"
+                className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-alliance-500 focus:outline-none"
               >
                 {speakers.map(spk => (
                   <option key={spk} value={spk}>
@@ -384,37 +421,39 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredSermons.map(s => (
-              <div
-                key={s.id}
-                onClick={() => {
-                  setSelectedSermon(s);
-                  window.scrollTo({ top: 180, behavior: 'smooth' });
-                }}
-                className={`bg-cream-50 rounded-2xl overflow-hidden border transition-all cursor-pointer group ${
-                  selectedSermon.id === s.id
-                    ? 'border-alliance-600 ring-2 ring-alliance-100'
-                    : 'border-cream-200 hover:border-alliance-300'
-                }`}
-              >
-                <div className="aspect-video overflow-hidden">
-                  <img
-                    src={s.thumbnail}
-                    alt={s.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                  />
+            {filteredSermons.map((s, idx) => (
+              <RevealCard key={s.id} delayMs={idx * 70}>
+                <div
+                  onClick={() => {
+                    setSelectedSermon(s);
+                    setShowCheck(false);
+                    window.scrollTo({ top: 180, behavior: 'smooth' });
+                  }}
+                  className={`h-full bg-cream-50 rounded-2xl overflow-hidden border transition-all cursor-pointer group ${
+                    selectedSermon.id === s.id
+                      ? 'border-alliance-600 ring-2 ring-alliance-100'
+                      : 'border-cream-200 hover:border-alliance-300'
+                  }`}
+                >
+                  <ViewfinderFrame label="LISTEN" className="aspect-video">
+                    <img
+                      src={s.thumbnail}
+                      alt={s.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </ViewfinderFrame>
+                  <div className="p-5 space-y-2">
+                    <span className="text-xs font-semibold text-crimson-700">{s.series}</span>
+                    <h3 className="text-lg font-bold text-alliance-900 group-hover:text-alliance-600">
+                      {s.title}
+                    </h3>
+                    <p className="text-slate-600 text-xs line-clamp-2">{s.summary}</p>
+                    <p className="text-xs text-slate-500 pt-1">
+                      <strong>{s.speaker}</strong> • {s.scripture}
+                    </p>
+                  </div>
                 </div>
-                <div className="p-5 space-y-2">
-                  <span className="text-xs font-semibold text-crimson-700">{s.series}</span>
-                  <h3 className="text-lg font-bold text-alliance-900 group-hover:text-alliance-600">
-                    {s.title}
-                  </h3>
-                  <p className="text-slate-600 text-xs line-clamp-2">{s.summary}</p>
-                  <p className="text-xs text-slate-500 pt-1">
-                    <strong>{s.speaker}</strong> • {s.scripture}
-                  </p>
-                </div>
-              </div>
+              </RevealCard>
             ))}
           </div>
         </div>

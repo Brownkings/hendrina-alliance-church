@@ -1,6 +1,7 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { SwellingRing } from '../ui/SwellingRing';
 
 interface AnnouncementBarProps {
   onPlanVisit: () => void;
@@ -18,8 +19,10 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ onPlanVisit })
       <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-center sm:justify-between gap-2">
         <div className="flex items-center gap-2.5">
           {featureFlags.enableLiveStreamBanner && (
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-crimson-700 text-white text-[11px] font-semibold uppercase tracking-wide">
-              <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+            <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-crimson-700 text-white text-[11px] font-semibold uppercase tracking-wide">
+              <SwellingRing color="white" mode="always" rounded="full">
+                <span className="w-2 h-2 rounded-full bg-white block" />
+              </SwellingRing>
               Live Online
             </span>
           )}

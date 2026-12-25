@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 import { X, Heart, Building, Check, Copy, Lock, ArrowRight } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { DrawnInput } from '../ui/FormFields';
+import { DirectionalButton } from '../ui/DirectionalButton';
+import { SpinningStamp } from '../ui/SpinningStamp';
 
 export const GiveModal: React.FC = () => {
   const { isGiveOpen, closeGive } = useChurch();
@@ -14,6 +17,13 @@ export const GiveModal: React.FC = () => {
   if (!isGiveOpen) return null;
 
   const presetAmounts = ['100', '250', '500', '1000', '2500'];
+  const funds = [
+    'General Tithes & Offerings',
+    'Community Outreach & Food Distribution',
+    'Church Building & Maintenance',
+    "Youth & Children's Ministry",
+    'Missions'
+  ];
 
   const handleCopyBanking = () => {
     const bankingText = `Hendrina Alliance Church
@@ -22,7 +32,7 @@ Account Number: 62894109241
 Branch Code: 250655
 Account Type: Cheque / Current
 Reference: Your Initials + Surname / Tithe`;
-    navigator.clipboard.writeText(bankingText);
+    navigator.clipboard?.writeText(bankingText).catch(() => {});
     setIsCopied(true);
     setTimeout(() => setIsCopied(false), 2500);
   };
@@ -53,6 +63,7 @@ Reference: Your Initials + Surname / Tithe`;
               setIsSuccess(false);
               closeGive();
             }}
+            aria-label="Close Give modal"
             className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
           >
             <X className="w-5 h-5" />
@@ -75,36 +86,40 @@ Reference: Your Initials + Surname / Tithe`;
         <div className="p-6 sm:p-8">
           {isSuccess ? (
             <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
-                <Check className="w-10 h-10" />
+              <div className="flex justify-center">
+                <SpinningStamp tone="alliance" size="md" text="THANK YOU • GENEROSITY • BLESSING • " />
               </div>
               <h4 className="text-2xl font-bold text-alliance-900">
                 Thank You for Your Generosity!
               </h4>
               <p className="text-slate-600 text-sm max-w-sm mx-auto">
-                Your gift of <strong className="text-alliance-700">R {finalAmount}</strong> towards <em>{fund}</em> helps us serve Hendrina and KwaZamokuhle.
+                Your {frequency} gift of <strong className="text-alliance-700">R {finalAmount}</strong> towards <em>{fund}</em> helps us serve Hendrina and KwaZamokuhle.
               </p>
-              <button
-                type="button"
+              <p className="text-xs italic text-slate-400">
+                "Give, and it will be given to you." — Luke 6:38
+              </p>
+              <DirectionalButton
+                variant="alliance"
+                size="md"
                 onClick={() => {
                   setIsSuccess(false);
                   closeGive();
                 }}
-                className="mt-2 px-6 py-2.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm transition-colors"
               >
-                Close
-              </button>
+                Done
+              </DirectionalButton>
             </div>
           ) : (
             <div className="space-y-5">
-              <div className="flex rounded-xl bg-slate-100 p-1">
+              {/* Frequency Color on Select */}
+              <div className="flex rounded-xl bg-cream-100 p-1">
                 <button
                   type="button"
                   onClick={() => setFrequency('one-time')}
                   className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${
                     frequency === 'one-time'
-                      ? 'bg-white text-alliance-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-alliance-600 text-white shadow-sm'
+                      : 'text-slate-600 hover:text-alliance-900'
                   }`}
                 >
                   One-Time Gift
@@ -114,14 +129,15 @@ Reference: Your Initials + Surname / Tithe`;
                   onClick={() => setFrequency('monthly')}
                   className={`flex-1 py-2 rounded-lg text-xs font-semibold transition-all ${
                     frequency === 'monthly'
-                      ? 'bg-white text-alliance-900 shadow-sm'
-                      : 'text-slate-500 hover:text-slate-900'
+                      ? 'bg-[#b91c1c] text-white shadow-sm'
+                      : 'text-slate-600 hover:text-alliance-900'
                   }`}
                 >
                   Monthly Giving
                 </button>
               </div>
 
+              {/* Preset Amount Color on Select (Default R250) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-2">
                   Select Amount (ZAR)
@@ -131,52 +147,57 @@ Reference: Your Initials + Surname / Tithe`;
                     <button
                       key={preset}
                       type="button"
+                      aria-pressed={amount === preset && !customAmount}
                       onClick={() => {
                         setAmount(preset);
                         setCustomAmount('');
                       }}
-                      className={`py-2.5 rounded-xl border text-sm font-semibold transition-all ${
+                      className={`py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
                         amount === preset && !customAmount
-                          ? 'border-alliance-600 bg-alliance-50 text-alliance-700'
-                          : 'border-slate-200 text-slate-700 hover:border-slate-300'
+                          ? 'border-alliance-600 bg-alliance-600 text-white shadow-sm -translate-y-0.5'
+                          : 'border-cream-200 bg-cream-50 text-slate-700 hover:border-alliance-300'
                       }`}
                     >
                       R{preset}
                     </button>
                   ))}
                 </div>
-                <div className="relative">
-                  <span className="absolute left-3.5 top-2.5 text-slate-400 font-semibold text-sm">R</span>
-                  <input
-                    type="number"
-                    placeholder="Other amount..."
-                    value={customAmount}
-                    onChange={e => {
-                      setCustomAmount(e.target.value);
-                      setAmount('');
-                    }}
-                    className="w-full pl-8 pr-4 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm font-medium"
-                  />
+                <DrawnInput
+                  type="number"
+                  placeholder="Other amount (R)..."
+                  value={customAmount}
+                  onChange={e => {
+                    setCustomAmount(e.target.value);
+                    setAmount('');
+                  }}
+                  className="font-semibold"
+                />
+              </div>
+
+              {/* Fund Designation Color-on-Select Pills */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-2">
+                  Fund Designation
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {funds.map(f => (
+                    <button
+                      key={f}
+                      type="button"
+                      onClick={() => setFund(f)}
+                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                        fund === f
+                          ? 'bg-alliance-600 border-alliance-600 text-white'
+                          : 'bg-cream-50 border-cream-200 text-slate-600 hover:border-alliance-300'
+                      }`}
+                    >
+                      {f}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Fund Designation
-                </label>
-                <select
-                  value={fund}
-                  onChange={e => setFund(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 focus:ring-2 focus:ring-alliance-500 focus:outline-none text-sm"
-                >
-                  <option>General Tithes &amp; Offerings</option>
-                  <option>Community Outreach &amp; Food Distribution</option>
-                  <option>Church Building &amp; Maintenance</option>
-                  <option>Youth &amp; Children's Ministry</option>
-                  <option>Missions</option>
-                </select>
-              </div>
-
+              {/* Direct EFT Banking Details */}
               <div className="p-4 rounded-xl bg-cream-50 border border-cream-200 text-xs text-slate-700 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="font-semibold text-alliance-900 flex items-center gap-1.5">
@@ -210,14 +231,11 @@ Reference: Your Initials + Surname / Tithe`;
               </div>
 
               <form onSubmit={handleGiveSubmit}>
-                <button
-                  type="submit"
-                  className="w-full py-3.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-all flex items-center justify-center gap-2"
-                >
-                  <Lock className="w-4 h-4 text-alliance-200" />
+                <DirectionalButton type="submit" variant="crimson" size="lg" className="w-full">
+                  <Lock className="w-4 h-4 text-white/80" />
                   <span>Give R {finalAmount || '0'} Securely</span>
                   <ArrowRight className="w-4 h-4" />
-                </button>
+                </DirectionalButton>
                 <p className="text-[11px] text-slate-400 text-center mt-2">
                   Demo giving portal — use EFT details above for live transfers.
                 </p>
