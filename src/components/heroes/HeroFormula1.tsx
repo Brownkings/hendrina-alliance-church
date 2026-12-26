@@ -16,7 +16,7 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
 
   return (
     <section className="relative min-h-[78vh] lg:min-h-[84vh] flex items-center justify-center bg-alliance-950 text-white">
-      {/* Full-Bleed Authentic Old Site Sanctuary Photograph — overflow-hidden scoped here so SplitButton popover is never clipped */}
+      {/* Full-Bleed Sanctuary Photograph — overflow-hidden scoped here so SplitButton popover is never clipped */}
       <div className="absolute inset-0 z-0 overflow-hidden">
         <OptimizedImage
           src={heroImage}
@@ -25,11 +25,11 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
           sizes="100vw"
           className="w-full h-full object-cover object-center"
         />
-        {/* Blue-to-crimson gradient veil matching the Old Site */}
+        {/* Blue-to-crimson gradient veil */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#133485]/80 via-[#2a2768]/65 to-[#a81c24]/80" />
       </div>
 
-      {/* Centered Editorial Copy matching Old Site */}
+      {/* Centered Editorial Copy */}
       <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-24 text-center">
         <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-[1.12] mb-6 drop-shadow-sm">
           Welcome to Hendrina Alliance Church

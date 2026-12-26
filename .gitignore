@@ -1,10 +1,5 @@
 node_modules/
 dist/
-pdf_pages/
-extracted_template_text.txt
-The+Church+Website+Page+Template+Library.pdf
-Old Site/
-Assets/
 .DS_Store
 *.log
 graphify-out/

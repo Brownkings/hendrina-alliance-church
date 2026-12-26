@@ -530,7 +530,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         name: staffForm.name,
         role: staffForm.role,
         department: staffForm.department,
-        image: '/images/pastor-portrait.jpg',
+        image: '/images/tacsa-logo.png',
         email: staffForm.email,
         phone: staffForm.phone,
         officeHours: staffForm.officeHours || undefined,

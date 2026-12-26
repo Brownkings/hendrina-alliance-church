@@ -148,20 +148,11 @@ export const initialImages: ImageAsset[] = [
     size: '4:3 JPG'
   },
   {
-    id: 'img-old-community',
-    title: 'Old Site Fellowship Gathering',
-    url: '/images/old-community-fellowship.jpg',
-    category: 'collage',
-    description: 'Original fellowship photo from the Old Site archive.',
-    uploadedAt: '2026-12-25',
-    size: 'Original JPG'
-  },
-  {
     id: 'img-geometric',
-    title: 'Old Site Blue-to-Crimson Geometric BG',
+    title: 'Blue-to-Crimson Geometric Banner BG',
     url: '/images/geometric-bg.jpg',
     category: 'general',
-    description: 'Official low-poly blue-to-crimson geometric background from the Old Site.',
+    description: 'Low-poly blue-to-crimson geometric background for CTA banners.',
     uploadedAt: '2026-12-25',
     size: 'Original JPG'
   },

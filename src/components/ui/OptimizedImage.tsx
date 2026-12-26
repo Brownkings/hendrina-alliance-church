@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 
 const RESPONSIVE_WEBP_WIDTHS: Record<string, number> = {
   'hero-worship': 1024,
-  'old-community-fellowship': 1024,
   'geometric-bg': 1024,
   'community-fellowship': 1152,
   'kids-ministry': 1152,
