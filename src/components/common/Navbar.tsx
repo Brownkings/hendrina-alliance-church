@@ -5,6 +5,7 @@ import { CHURCH_CONTACT } from '../../data/initialData';
 import { AssembledLink } from '../ui/AssembledLink';
 import { SplitButton } from '../ui/SplitButton';
 import { DirectionalButton } from '../ui/DirectionalButton';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface NavbarProps {
   currentPage: string;
@@ -74,22 +75,25 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleLinkClick('home')}
-              className="flex items-center gap-2.5 text-left group focus:outline-none flex-shrink-0"
+              className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none flex-shrink-0"
             >
-              <img
+              <OptimizedImage
                 src={logoUrl}
                 alt="Hendrina Alliance Church Logo"
+                priority
+                width={256}
+                height={384}
                 className={`w-auto object-contain transition-all duration-300 group-hover:scale-105 flex-shrink-0 ${
                   isScrolled ? 'h-9' : 'h-10 lg:h-11'
                 }`}
               />
-              <span className="text-sm lg:text-base xl:text-lg font-bold text-alliance-900 tracking-tight whitespace-nowrap">
-                Hendrina Alliance <span className="hidden xl:inline">Church</span>
+              <span className="text-[15px] sm:text-base md:text-sm lg:text-base xl:text-lg font-bold text-alliance-900 tracking-tight whitespace-nowrap">
+                Hendrina Alliance Church
               </span>
             </button>
 
             {/* Desktop Navigation Links — Assembled Underline */}
-            <nav className="hidden md:flex items-center gap-2 lg:gap-4">
+            <nav className="hidden md:flex items-center gap-1.5 lg:gap-3.5 xl:gap-4">
               {navLinks.map(link => {
                 const isActive = currentPage === link.id;
                 return (
@@ -228,7 +232,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
             </div>
 
             <div className="p-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
-              <span>© 2026 Hendrina Alliance</span>
+              <span>© 2026 Hendrina Alliance Church</span>
               <a
                 href={`tel:${CHURCH_CONTACT.phone.replace(/[^+\d]/g, '')}`}
                 className="flex items-center gap-1 text-alliance-700 font-semibold"

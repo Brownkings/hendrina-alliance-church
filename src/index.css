@@ -44,6 +44,12 @@
   background-image:
     url('./assets/geometric-bg.jpg'),
     linear-gradient(90deg, #133485 0%, #4a286b 55%, #be2428 100%);
+  background-image:
+    image-set(
+      url('./assets/geometric-bg.webp') type('image/webp'),
+      url('./assets/geometric-bg.jpg') type('image/jpeg')
+    ),
+    linear-gradient(90deg, #133485 0%, #4a286b 55%, #be2428 100%);
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;

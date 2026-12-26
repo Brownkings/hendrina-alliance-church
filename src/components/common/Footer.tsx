@@ -1,6 +1,7 @@
 import React from 'react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -19,9 +20,11 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="w-12 h-12 rounded-xl bg-white p-1.5 flex items-center justify-center shadow-sm flex-shrink-0">
-                <img
+                <OptimizedImage
                   src={logoUrl}
                   alt="Hendrina Alliance Church Logo"
+                  width={256}
+                  height={384}
                   className="w-full h-full object-contain"
                 />
               </div>

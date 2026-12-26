@@ -14,6 +14,7 @@ import { SplitButton } from '../components/ui/SplitButton';
 import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { DrawnInput } from '../components/ui/FormFields';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface CalendarPageProps {
   onPlanVisit: () => void;
@@ -171,7 +172,12 @@ END:VCALENDAR`;
                       <div className="px-6 pb-6 pt-4 border-t border-slate-100 space-y-5">
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                           <ViewfinderFrame label="EVENT DETAILS" className="md:col-span-5 rounded-xl h-44 bg-slate-100">
-                            <img src={ev.image} alt={ev.title} className="w-full h-full object-cover" />
+                            <OptimizedImage
+                              src={ev.image}
+                              alt={ev.title}
+                              sizes="(max-width: 768px) 100vw, 40vw"
+                              className="w-full h-full object-cover"
+                            />
                           </ViewfinderFrame>
                           <div className="md:col-span-7 space-y-3">
                             <p className="text-slate-700 text-sm leading-relaxed">{ev.fullDetails}</p>
@@ -270,9 +276,10 @@ END:VCALENDAR`;
               <RevealCard key={ev.id} delayMs={idx * 80}>
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
                   <ViewfinderFrame label="ANNUAL EVENT" className="h-44">
-                    <img
+                    <OptimizedImage
                       src={getImageBySlot(ev.imageSlot, ev.fallbackImage)}
                       alt={ev.title}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                   </ViewfinderFrame>

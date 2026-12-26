@@ -1,6 +1,7 @@
 import React from 'react';
 import { MapPin, Heart } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface HeroProps {
   onPlanVisit: () => void;
@@ -14,9 +15,11 @@ export const HeroFormula2: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
   return (
     <section className="relative min-h-[82vh] flex flex-col justify-end bg-alliance-950 overflow-hidden text-white pb-16 sm:pb-20">
       <div className="absolute inset-0 z-0">
-        <img
+        <OptimizedImage
           src={heroImage}
           alt="Hendrina Alliance Congregation"
+          priority
+          sizes="100vw"
           className="w-full h-full object-cover object-center"
         />
         <div className="absolute inset-0 bg-gradient-to-t from-alliance-950/90 via-alliance-900/50 to-alliance-950/25" />

@@ -21,6 +21,7 @@ import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { SwellingRing } from '../components/ui/SwellingRing';
 import { ResizingBlankInput, DrawnInput } from '../components/ui/FormFields';
 import { RevealCard } from '../components/ui/RevealCard';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface SermonsPageProps {
   onPlanVisit: () => void;
@@ -119,9 +120,11 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
           {/* Player Body */}
           {mediaMode === 'video' ? (
             <ViewfinderFrame label="PLAY MESSAGE" className="aspect-video w-full bg-alliance-950 cursor-pointer">
-              <img
+              <OptimizedImage
                 src={selectedSermon.thumbnail}
                 alt={selectedSermon.title}
+                priority
+                sizes="(max-width: 1024px) 100vw, 1024px"
                 className="w-full h-full object-cover opacity-85 group-hover:scale-102 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-alliance-950/45 flex flex-col items-center justify-center text-center p-6">
@@ -368,9 +371,10 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   className="bg-white rounded-2xl overflow-hidden border border-slate-200/80 shadow-soft hover:shadow-card transition-all cursor-pointer group"
                 >
                   <ViewfinderFrame label="WATCH NEXT" className="aspect-video">
-                    <img
+                    <OptimizedImage
                       src={s.thumbnail}
                       alt={s.title}
+                      sizes="(max-width: 768px) 100vw, 33vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </ViewfinderFrame>
@@ -436,9 +440,10 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   }`}
                 >
                   <ViewfinderFrame label="LISTEN" className="aspect-video">
-                    <img
+                    <OptimizedImage
                       src={s.thumbnail}
                       alt={s.title}
+                      sizes="(max-width: 768px) 100vw, 33vw"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                     />
                   </ViewfinderFrame>

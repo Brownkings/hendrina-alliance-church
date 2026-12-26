@@ -4,6 +4,7 @@ import { useChurch } from '../context/ChurchContext';
 import { RevealCard } from '../components/ui/RevealCard';
 import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { RoadToTicketFlow } from '../components/common/RoadToTicketFlow';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface ServicesPageProps {
   onNavigate: (page: string) => void;
@@ -135,9 +136,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
 
             <RevealCard delayMs={120} className="lg:col-span-6">
               <ViewfinderFrame label="WHAT TO EXPECT" className="rounded-2xl shadow-card border border-slate-100">
-                <img
+                <OptimizedImage
                   src={communityImage}
                   alt="Church Worship Service"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </ViewfinderFrame>

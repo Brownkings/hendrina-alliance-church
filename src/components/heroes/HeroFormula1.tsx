@@ -3,6 +3,7 @@ import { Clock, BookOpen, Music } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { SplitButton } from '../ui/SplitButton';
 import { DirectionalButton } from '../ui/DirectionalButton';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface HeroProps {
   onPlanVisit: () => void;
@@ -17,9 +18,11 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
     <section className="relative min-h-[78vh] lg:min-h-[84vh] flex items-center justify-center bg-alliance-950 text-white">
       {/* Full-Bleed Authentic Old Site Sanctuary Photograph — overflow-hidden scoped here so SplitButton popover is never clipped */}
       <div className="absolute inset-0 z-0 overflow-hidden">
-        <img
+        <OptimizedImage
           src={heroImage}
           alt="Church Congregation Worship at Hendrina Alliance Church"
+          priority
+          sizes="100vw"
           className="w-full h-full object-cover object-center"
         />
         {/* Blue-to-crimson gradient veil matching the Old Site */}
@@ -36,7 +39,7 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
           A community of faith, hope, and love where everyone belongs
         </p>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="flex flex-wrap items-center justify-center gap-3.5 sm:gap-4">
           <SplitButton
             variant="crimson"
             size="lg"
@@ -70,7 +73,7 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
             <DirectionalButton
               variant="white"
               size="lg"
-              className="w-full sm:w-auto min-w-[130px]"
+              className="w-auto min-w-[140px]"
               onClick={openGive}
             >
               Give
@@ -79,7 +82,7 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
             <DirectionalButton
               variant="white"
               size="lg"
-              className="w-full sm:w-auto"
+              className="w-auto min-w-[160px]"
               onClick={() => openPlanVisit('9am')}
             >
               Plan Your Visit

@@ -15,6 +15,7 @@ import { RevealCard } from '../components/ui/RevealCard';
 import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { VisionPoster } from '../components/common/VisionPoster';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface AboutPageProps {
   onPlanVisit: () => void;
@@ -178,9 +179,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
 
             <RevealCard delayMs={120} className="lg:col-span-5 flex justify-center">
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-10 flex flex-col items-center text-center max-w-xs w-full">
-                <img
+                <OptimizedImage
                   src={logoUrl}
                   alt="TACSA Official Emblem"
+                  width={256}
+                  height={384}
                   className="w-40 h-40 object-contain mb-4"
                 />
                 <p className="text-sm font-bold text-alliance-900">The Alliance Church of South Africa</p>

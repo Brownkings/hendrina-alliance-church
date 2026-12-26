@@ -1,6 +1,7 @@
 import React from 'react';
 import { Heart } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 interface HeroProps {
   onPlanVisit: () => void;
@@ -48,7 +49,13 @@ export const HeroFormula4: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
         {/* 5-Photo Community Collage */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 h-[380px] sm:h-[440px]">
           <div className="col-span-2 md:col-span-5 relative rounded-2xl overflow-hidden shadow-card group">
-            <img src={photo1} alt="Sunday Worship" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+            <OptimizedImage
+              src={photo1}
+              alt="Sunday Worship"
+              priority
+              sizes="(max-width: 768px) 100vw, 42vw"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-4">
               <span className="text-sm font-semibold text-white">Sunday Worship</span>
             </div>
@@ -56,13 +63,23 @@ export const HeroFormula4: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
 
           <div className="col-span-1 md:col-span-4 grid grid-rows-2 gap-3 sm:gap-4">
             <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <img src={photo2} alt="Community Fellowship" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <OptimizedImage
+                src={photo2}
+                alt="Community Fellowship"
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
                 <span className="text-xs font-semibold text-white">Fellowship</span>
               </div>
             </div>
             <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <img src={photo3} alt="Children's Ministry" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <OptimizedImage
+                src={photo3}
+                alt="Children's Ministry"
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
                 <span className="text-xs font-semibold text-white">Children's Church</span>
               </div>
@@ -71,13 +88,23 @@ export const HeroFormula4: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
 
           <div className="col-span-1 md:col-span-3 grid grid-rows-2 gap-3 sm:gap-4">
             <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <img src={photo4} alt="Youth Fellowship" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <OptimizedImage
+                src={photo4}
+                alt="Youth Fellowship"
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
                 <span className="text-xs font-semibold text-white">Youth</span>
               </div>
             </div>
             <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <img src={photo5} alt="Prayer & Scripture" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <OptimizedImage
+                src={photo5}
+                alt="Prayer & Scripture"
+                sizes="(max-width: 768px) 50vw, 33vw"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
               <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
                 <span className="text-xs font-semibold text-white">Prayer</span>
               </div>

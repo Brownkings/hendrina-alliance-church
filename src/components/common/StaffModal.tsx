@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Mail, Phone, BookOpen, Clock } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 export const StaffModal: React.FC = () => {
   const { selectedStaff, closeStaffModal } = useChurch();
@@ -29,9 +30,10 @@ export const StaffModal: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg flex-shrink-0">
-              <img
+              <OptimizedImage
                 src={selectedStaff.image}
                 alt={selectedStaff.name}
+                sizes="112px"
                 className={`w-full h-full rounded-xl ${isLogo ? 'object-contain p-1' : 'object-cover'}`}
               />
             </div>

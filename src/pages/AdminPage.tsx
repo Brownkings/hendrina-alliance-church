@@ -21,6 +21,7 @@ import {
 import { useChurch } from '../context/ChurchContext';
 import { Role, HeroFormula, ImageAsset } from '../types';
 import { IMAGE_SLOTS } from '../data/initialData';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface AdminPageProps {
   onNavigateHome: () => void;
@@ -442,9 +443,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                   >
                     <div>
                       <div className="aspect-video bg-white overflow-hidden">
-                        <img
+                        <OptimizedImage
                           src={img.url}
                           alt={img.title}
+                          sizes="(max-width: 768px) 100vw, 33vw"
                           className={`w-full h-full ${
                             img.url.includes('tacsa-logo') || img.url.includes('vision-poster')
                               ? 'object-contain p-2'
@@ -604,7 +606,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                 className="p-4 rounded-xl bg-cream-50 border border-cream-200 flex items-center justify-between gap-4"
               >
                 <div className="flex items-center gap-4">
-                  <img src={s.thumbnail} alt={s.title} className="w-20 h-14 rounded-lg object-cover" />
+                  <OptimizedImage
+                    src={s.thumbnail}
+                    alt={s.title}
+                    sizes="80px"
+                    className="w-20 h-14 rounded-lg object-cover"
+                  />
                   <div>
                     <h4 className="font-bold text-alliance-900 text-sm">{s.title}</h4>
                     <p className="text-xs text-slate-500">

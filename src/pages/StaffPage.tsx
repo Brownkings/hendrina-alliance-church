@@ -18,6 +18,7 @@ import { RevealCard } from '../components/ui/RevealCard';
 import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { AssembledLink } from '../components/ui/AssembledLink';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface StaffPageProps {
   onNavigate?: (page: string) => void;
@@ -274,9 +275,10 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
                 label="PRAYER & WORD"
                 className="rounded-2xl shadow-card border border-slate-100"
               >
-                <img
+                <OptimizedImage
                   src={prayerHandsImage}
                   alt="Prayer Hands beside open Bible"
+                  sizes="(max-width: 1024px) 100vw, 50vw"
                   className="w-full h-[380px] object-cover group-hover:scale-105 transition-transform duration-500"
                 />
               </ViewfinderFrame>

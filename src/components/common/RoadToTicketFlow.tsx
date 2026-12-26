@@ -19,6 +19,7 @@ import { DirectionalButton } from '../ui/DirectionalButton';
 import { SplitButton } from '../ui/SplitButton';
 import { SpinningStamp } from '../ui/SpinningStamp';
 import { SwellingRing } from '../ui/SwellingRing';
+import { OptimizedImage } from '../ui/OptimizedImage';
 
 export interface RoadToTicketFlowProps {
   initialService?: string;
@@ -293,7 +294,13 @@ END:VCALENDAR`;
             <div className="bg-alliance-poly text-white p-5 sm:p-6 rounded-t-2xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
-                  <img src={logoUrl} alt="TACSA Logo" className="w-full h-full object-contain" />
+                  <OptimizedImage
+                    src={logoUrl}
+                    alt="TACSA Logo"
+                    width={256}
+                    height={384}
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <div>
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-alliance-200">

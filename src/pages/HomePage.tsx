@@ -20,6 +20,7 @@ import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { AssembledLink } from '../components/ui/AssembledLink';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { VisionPoster } from '../components/common/VisionPoster';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -162,9 +163,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   onClick={() => onNavigate('about')}
                   className="rounded-2xl shadow-card border border-slate-100"
                 >
-                  <img
+                  <OptimizedImage
                     src={communityImage}
                     alt="Community Gathering at Hendrina Alliance Church"
+                    sizes="(max-width: 1024px) 100vw, 50vw"
                     className="w-full h-[360px] object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </ViewfinderFrame>
@@ -264,9 +266,10 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               onClick={() => onNavigate('sermons')}
               className="lg:col-span-6 cursor-pointer"
             >
-              <img
+              <OptimizedImage
                 src={featuredSermon.thumbnail}
                 alt={featuredSermon.title}
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="w-full h-[280px] sm:h-[340px] object-cover group-hover:scale-105 transition-transform duration-500"
               />
               <div className="absolute inset-0 bg-alliance-950/35 group-hover:bg-alliance-950/25 transition-colors flex items-center justify-center">
