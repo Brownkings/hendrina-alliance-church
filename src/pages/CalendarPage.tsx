@@ -90,7 +90,7 @@ END:VCALENDAR`;
       </section>
 
       {/* Upcoming Events */}
-      <section className="py-20 bg-cream-50 border-b border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-b border-cream-200">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
             <h2 className="text-3xl font-bold text-alliance-900">Upcoming Events</h2>
@@ -261,7 +261,7 @@ END:VCALENDAR`;
       </section>
 
       {/* Regular Programs */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Regular Programs
@@ -288,7 +288,7 @@ END:VCALENDAR`;
       </section>
 
       {/* Annual Events */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Annual Events
@@ -321,9 +321,9 @@ END:VCALENDAR`;
       </section>
 
       {/* Stay Connected / Newsletter Signup */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard className="lg:col-span-6 space-y-4">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Stay Connected</h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-[55ch]">

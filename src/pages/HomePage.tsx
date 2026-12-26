@@ -128,9 +128,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* 3. Welcome to Our Church Family + Uniformly Connected Vision Pathway */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard variant="mask-up" className="lg:col-span-6 space-y-5">
               <span className="inline-block text-xs font-bold uppercase tracking-widest text-crimson-600">
                 Welcome Home
@@ -184,7 +184,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Edge-Free Recreated Vision Poster Showcase */}
-          <RevealCard variant="mask-up" delayMs={120} className="mt-20 flex justify-center">
+          <RevealCard variant="mask-up" delayMs={120} className="mt-10 sm:mt-14 lg:mt-20 flex justify-center">
             <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-card bg-[#EFECE6]">
               <VisionPoster />
             </div>
@@ -193,7 +193,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* 4. Upcoming Events (Von Restorff "Next Up" + Card Slide-In) */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 tracking-tight">
@@ -258,7 +258,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* 5. Featured Sermon & Next Steps */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealCard variant="mask-up" className="rounded-2xl bg-cream-50 border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-soft">
             <ViewfinderFrame
@@ -386,7 +386,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       </section>
 
       {/* 6. Call to Action Band (Geometric + Directional Fill Buttons) */}
-      <section className="py-20 bg-alliance-poly text-white text-center relative overflow-hidden">
+      <section className="py-12 sm:py-16 lg:py-20 bg-alliance-poly text-white text-center relative overflow-hidden">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 relative z-10">
           <h2 className="text-3xl sm:text-4xl font-bold tracking-tight drop-shadow-sm">
             Ready to Join Our Community?

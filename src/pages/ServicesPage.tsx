@@ -29,7 +29,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Service Schedule */}
-      <section className="py-20 bg-cream-50 border-b border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-b border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Service Schedule
@@ -102,9 +102,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* What to Expect */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard className="lg:col-span-6 space-y-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">What to Expect</h2>
               <div className="space-y-5">
@@ -149,7 +149,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Children & Youth Ministry */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Children &amp; Youth Ministry
@@ -196,7 +196,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Special Services & Events */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Special Services &amp; Events
@@ -262,9 +262,9 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Plan Your Visit — Road to Ticket Flow */}
-      <section className="py-20 bg-cream-50 border-t border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
             <div className="lg:col-span-5 space-y-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Plan Your Visit</h2>
               <div className="space-y-4 text-sm text-slate-700">

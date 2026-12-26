@@ -13,9 +13,9 @@ export const ExpandableSurface: React.FC<ExpandableSurfaceProps> = ({
   className = '',
   children
 }) => {
-  const style =
+  const style: React.CSSProperties | undefined =
     typeof motionScale === 'number'
-      ? ({ ['--motion-scale' as string]: motionScale } as React.CSSProperties)
+      ? { transitionDuration: `${Math.max(60, Math.round(260 * motionScale))}ms` }
       : undefined;
 
   return (

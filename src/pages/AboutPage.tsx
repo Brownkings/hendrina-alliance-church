@@ -66,9 +66,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       </section>
 
       {/* Our Mission */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard variant="mask-up" className="lg:col-span-6 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Our Mission</h2>
               <p className="text-xl font-semibold text-alliance-600 leading-relaxed border-l-4 border-crimson-600 pl-5">
@@ -98,7 +98,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       </section>
 
       {/* Our Values */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-4">
             <div className="text-center sm:text-left mx-auto sm:mx-0">
@@ -168,9 +168,9 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       </section>
 
       {/* Our History */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard className="lg:col-span-7 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Our History</h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-[65ch]">
@@ -202,7 +202,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       </section>
 
       {/* What We Believe (Progressive Disclosure Accordions) */}
-      <section className="py-20 bg-cream-50 border-t border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">What We Believe</h2>
@@ -275,7 +275,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       </section>
 
       {/* Call to Action */}
-      <section className="py-20 bg-alliance-poly text-white text-center">
+      <section className="py-12 sm:py-16 lg:py-20 bg-alliance-poly text-white text-center">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
           <h2 className="text-3xl sm:text-4xl font-bold">Join Our Church Family</h2>
           <p className="text-alliance-100 text-base sm:text-lg">

@@ -85,7 +85,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Senior Pastor Spotlight */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <RevealCard variant="mask-up" className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-cream-50 rounded-2xl p-8 sm:p-10 border border-cream-200 shadow-soft">
             <div className="lg:col-span-4 flex justify-center">
@@ -125,7 +125,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Pastoral Staff */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Pastoral Staff
@@ -190,7 +190,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Board of Elders */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Board of Elders</h2>
@@ -217,7 +217,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Ministry Leaders */}
-      <section className="py-20 bg-cream-50 border-y border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-y border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Ministry Leaders
@@ -241,9 +241,9 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Our Leadership Commitment */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             <RevealCard className="lg:col-span-6 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">
                 Our Leadership Commitment
@@ -288,7 +288,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       </section>
 
       {/* Connect with Our Leadership */}
-      <section className="py-20 bg-cream-50 border-t border-cream-200">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 mb-3">
             Connect with Our Leadership

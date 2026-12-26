@@ -426,7 +426,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
       )}
 
       {/* Full Archive */}
-      <section className="bg-white py-20 border-t border-slate-200">
+      <section className="bg-white py-12 sm:py-16 lg:py-20 border-t border-slate-200">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
             <h2 className="text-3xl font-bold text-alliance-900">Sermon Archive</h2>

@@ -15,18 +15,18 @@ export const BlurIconSwap: React.FC<BlurIconSwapProps> = ({
   motionScale,
   className = 'w-5 h-5'
 }) => {
-  const style =
+  const layerStyle: React.CSSProperties | undefined =
     typeof motionScale === 'number'
-      ? ({ ['--motion-scale' as string]: motionScale } as React.CSSProperties)
+      ? { transitionDuration: `${Math.max(50, Math.round(200 * motionScale))}ms` }
       : undefined;
 
   return (
     <span
-      style={style}
       className={`relative inline-flex items-center justify-center flex-shrink-0 ${className}`}
     >
       <span
         aria-hidden={active}
+        style={layerStyle}
         className={`absolute inset-0 flex items-center justify-center blur-icon-layer ${
           active
             ? 'opacity-0 scale-75 blur-[4px] pointer-events-none'
@@ -37,6 +37,7 @@ export const BlurIconSwap: React.FC<BlurIconSwapProps> = ({
       </span>
       <span
         aria-hidden={!active}
+        style={layerStyle}
         className={`absolute inset-0 flex items-center justify-center blur-icon-layer ${
           active
             ? 'opacity-100 scale-100 blur-0'

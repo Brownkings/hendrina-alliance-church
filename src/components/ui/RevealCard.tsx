@@ -28,11 +28,17 @@ export const RevealCard: React.FC<RevealCardProps> = ({
 
   if (variant === 'mask-up' || variant === 'mask-left') {
     const maskClass = variant === 'mask-up' ? 'mask-reveal-up' : 'mask-reveal-left';
+    const maskStyle: React.CSSProperties = {
+      animationDelay: `${clampedDelay}ms`,
+      ...(typeof motionScale === 'number'
+        ? { animationDuration: `${Math.max(80, Math.round(340 * motionScale))}ms` }
+        : {})
+    };
     return (
       <div
         ref={ref}
         data-visible={isInView ? 'true' : 'false'}
-        style={style}
+        style={maskStyle}
         className={`${maskClass} ${className}`}
       >
         {children}
@@ -43,7 +49,12 @@ export const RevealCard: React.FC<RevealCardProps> = ({
   return (
     <div
       ref={ref}
-      style={style}
+      style={{
+        transitionDelay: `${clampedDelay}ms`,
+        ...(typeof motionScale === 'number'
+          ? { transitionDuration: `${Math.max(80, Math.round(300 * motionScale))}ms` }
+          : {})
+      }}
       className={`transition-all duration-300 ease-out will-change-transform ${
         isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-5'
       } ${className}`}

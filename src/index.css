@@ -252,8 +252,8 @@
   grid-template-rows: 0fr;
   opacity: 0;
   transition:
-    grid-template-rows calc(260ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    opacity calc(200ms * var(--motion-scale, 1)) ease;
+    grid-template-rows 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 200ms ease;
 }
 
 .expand-grid[data-open='true'] {
@@ -269,39 +269,58 @@
 /* Crossfade Icons with Blur */
 .blur-icon-layer {
   transition:
-    opacity calc(200ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    filter calc(200ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    transform calc(200ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Reveal with Mask (directional clip-path wipe) */
-.mask-reveal-up {
-  clip-path: inset(100% 0 0 0 round 16px);
-  transform: translateY(14px);
-  opacity: 0.01;
-  transition:
-    clip-path calc(360ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    transform calc(360ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    opacity calc(260ms * var(--motion-scale, 1)) ease-out;
+/* Reveal with Mask (unclipped waiting state so IntersectionObserver never collapses to 0 area) */
+@keyframes mask-wipe-up {
+  0% {
+    clip-path: inset(100% 0% 0% 0% round 16px);
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0% round 16px);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes mask-wipe-left {
+  0% {
+    clip-path: inset(0% 100% 0% 0%);
+    opacity: 0;
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+    opacity: 1;
+  }
+}
+
+.mask-reveal-up[data-visible='false'],
+.mask-reveal-left[data-visible='false'] {
+  opacity: 0;
+  transform: translateY(12px);
 }
 
 .mask-reveal-up[data-visible='true'] {
-  clip-path: inset(0 0 0 0 round 16px);
-  transform: translateY(0);
   opacity: 1;
-}
-
-.mask-reveal-left {
-  clip-path: inset(0 100% 0 0);
-  opacity: 0.01;
-  transition:
-    clip-path calc(360ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1),
-    opacity calc(240ms * var(--motion-scale, 1)) ease-out;
+  transform: none;
+  animation: mask-wipe-up 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 .mask-reveal-left[data-visible='true'] {
-  clip-path: inset(0 0 0 0);
   opacity: 1;
+  transform: none;
+  animation: mask-wipe-left 340ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
 }
 
 /* Stage the Focus (fine-pointer desktop only so touch never dims) */
@@ -341,7 +360,7 @@
 
 .doherty-bar {
   transform-origin: left center;
-  animation: doherty-sweep calc(220ms * var(--motion-scale, 1)) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: doherty-sweep 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 /* Respect reduced motion preferences */
@@ -351,7 +370,9 @@
   .swell-ring-hover-target:hover .swell-ring-on-hover,
   .success-pulse-active,
   .success-pulse-ring,
-  .doherty-bar {
+  .doherty-bar,
+  .mask-reveal-up[data-visible='true'],
+  .mask-reveal-left[data-visible='true'] {
     animation: none !important;
   }
 
@@ -368,7 +389,9 @@
   }
 
   .mask-reveal-up,
-  .mask-reveal-left {
+  .mask-reveal-left,
+  .mask-reveal-up[data-visible='false'],
+  .mask-reveal-left[data-visible='false'] {
     clip-path: none !important;
     transform: none !important;
     opacity: 1 !important;

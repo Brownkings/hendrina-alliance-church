@@ -92,7 +92,7 @@ const AppContent: React.FC = () => {
         <div
           key={navSweepKey}
           aria-hidden="true"
-          style={routeFreq.motionStyle}
+          style={{ animationDuration: `${routeFreq.durationMs(220)}ms` }}
           className="fixed top-0 inset-x-0 h-[2px] z-[60] pointer-events-none bg-gradient-to-r from-alliance-600 via-[#b91c1c] to-alliance-600 doherty-bar"
         />
       )}

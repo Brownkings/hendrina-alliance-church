@@ -158,9 +158,9 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* Contact Form (Drawn Focus Line + Resizing Field + Color-on-Select Subject Chips) */}
-      <section className="py-20 bg-white">
+      <section className="py-12 sm:py-16 lg:py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
             <RevealCard className="lg:col-span-5 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Send Us a Message</h2>
               <p className="text-slate-600 text-base leading-relaxed max-w-[55ch]">
@@ -321,7 +321,7 @@ export const ContactPage: React.FC = () => {
       </section>
 
       {/* Map Section */}
-      <section className="py-20 bg-cream-50 border-t border-cream-200" id="map">
+      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200" id="map">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900 text-center mb-12">
             Find Us
