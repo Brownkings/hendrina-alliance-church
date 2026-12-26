@@ -1,6 +1,6 @@
 import React, { useId } from 'react';
 
-export type TacsaLogoMode = 'compass' | 'portal' | 'blueprint' | 'static';
+export type TacsaLogoMode = 'compass' | 'static';
 
 interface TacsaLogoSvgProps {
   variant?: 'blue' | 'white';
@@ -20,98 +20,7 @@ export const TacsaLogoSvg: React.FC<TacsaLogoSvgProps> = ({
   const maskId = `tacsa-cross-mask-${uid}`;
   const sheenClipId = `tacsa-sheen-clip-${uid}`;
   const color = variant === 'white' ? '#ffffff' : '#0341a6';
-  const showSheen = mode === 'compass' || mode === 'blueprint';
-
-  const logoGeometry = (fillMode: 'solid' | 'stroke') => (
-    <>
-      {/* Cross with exact transparent diamond cutout matching tacsa-logo.png */}
-      <g mask={`url(#${maskId})`}>
-        <rect
-          x="101"
-          y="81"
-          width="18"
-          height="201"
-          fill={fillMode === 'solid' ? color : 'none'}
-          stroke={fillMode === 'stroke' ? color : undefined}
-          strokeWidth={fillMode === 'stroke' ? 3.2 : undefined}
-          strokeLinejoin="miter"
-          style={{ transformOrigin: '110px 182px' }}
-          className={
-            fillMode === 'stroke'
-              ? 'preload-stroke-cross-v'
-              : mode === 'compass'
-              ? 'preload-cross-v'
-              : mode === 'blueprint'
-              ? 'preload-bp-cross-v'
-              : mode === 'portal'
-              ? 'preload-portal-fill'
-              : ''
-          }
-        />
-        <rect
-          x="41"
-          y="137"
-          width="138"
-          height="18"
-          fill={fillMode === 'solid' ? color : 'none'}
-          stroke={fillMode === 'stroke' ? color : undefined}
-          strokeWidth={fillMode === 'stroke' ? 3.2 : undefined}
-          strokeLinejoin="miter"
-          style={{ transformOrigin: '110px 146px' }}
-          className={
-            fillMode === 'stroke'
-              ? 'preload-stroke-cross-h'
-              : mode === 'compass'
-              ? 'preload-cross-h'
-              : mode === 'blueprint'
-              ? 'preload-bp-cross-h'
-              : mode === 'portal'
-              ? 'preload-portal-fill'
-              : ''
-          }
-        />
-      </g>
-
-      {/* Four Compass Arrows around (157, 224) */}
-      <g transform="translate(157 224)">
-        {ANGLES.map((angle, i) => (
-          <g key={angle} transform={`rotate(${angle})`}>
-            <polygon
-              points={ARROW_POINTS}
-              fill={fillMode === 'solid' ? color : 'none'}
-              stroke={fillMode === 'stroke' ? color : undefined}
-              strokeWidth={fillMode === 'stroke' ? 3.2 : undefined}
-              strokeLinejoin="round"
-              style={{
-                transformOrigin: '0px -28px',
-                animationDelay:
-                  fillMode === 'stroke'
-                    ? `${140 + i * 70}ms`
-                    : mode === 'compass'
-                    ? `${320 + i * 65}ms`
-                    : mode === 'blueprint'
-                    ? `${240 + i * 60}ms`
-                    : mode === 'portal'
-                    ? '540ms'
-                    : undefined
-              }}
-              className={
-                fillMode === 'stroke'
-                  ? 'preload-stroke-arrow'
-                  : mode === 'compass'
-                  ? 'preload-arrow-out'
-                  : mode === 'blueprint'
-                  ? 'preload-arrow-in'
-                  : mode === 'portal'
-                  ? 'preload-portal-fill'
-                  : ''
-              }
-            />
-          </g>
-        ))}
-      </g>
-    </>
-  );
+  const isCompass = mode === 'compass';
 
   return (
     <svg
@@ -128,7 +37,7 @@ export const TacsaLogoSvg: React.FC<TacsaLogoSvgProps> = ({
           <polygon points="157,151 230,224 157,297 84,224" fill="black" />
         </mask>
 
-        {showSheen && (
+        {isCompass && (
           <>
             <clipPath id={sheenClipId}>
               <g mask={`url(#${maskId})`}>
@@ -153,11 +62,47 @@ export const TacsaLogoSvg: React.FC<TacsaLogoSvgProps> = ({
         )}
       </defs>
 
-      {mode === 'portal' && logoGeometry('stroke')}
-      {logoGeometry('solid')}
+      {/* Cross with exact transparent diamond cutout matching tacsa-logo.png */}
+      <g mask={`url(#${maskId})`}>
+        <rect
+          x="101"
+          y="81"
+          width="18"
+          height="201"
+          fill={color}
+          style={{ transformOrigin: '110px 182px' }}
+          className={isCompass ? 'preload-cross-v' : ''}
+        />
+        <rect
+          x="41"
+          y="137"
+          width="138"
+          height="18"
+          fill={color}
+          style={{ transformOrigin: '110px 146px' }}
+          className={isCompass ? 'preload-cross-h' : ''}
+        />
+      </g>
+
+      {/* Four Compass Arrows around (157, 224) */}
+      <g transform="translate(157 224)">
+        {ANGLES.map((angle, i) => (
+          <g key={angle} transform={`rotate(${angle})`}>
+            <polygon
+              points={ARROW_POINTS}
+              fill={color}
+              style={{
+                transformOrigin: '0px -28px',
+                animationDelay: isCompass ? `${320 + i * 65}ms` : undefined
+              }}
+              className={isCompass ? 'preload-arrow-out' : ''}
+            />
+          </g>
+        ))}
+      </g>
 
       {/* Subtle diagonal shimmer clipped precisely to the emblem */}
-      {showSheen && (
+      {isCompass && (
         <g clipPath={`url(#${sheenClipId})`} pointerEvents="none">
           <rect
             x="-120"
