@@ -363,6 +363,245 @@
   animation: doherty-sweep 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
+/* ============================================================================
+   TACSA Logo Preloader Suite (Living Compass · Diamond Portal · Blueprint)
+   ============================================================================ */
+
+@keyframes preload-cross-v {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-cross-h {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-bp-slide-v {
+  0% {
+    transform: translateY(-28px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-bp-slide-h {
+  0% {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
+  100% {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-arrow-out {
+  0% {
+    transform: translateY(18px) scale(0.5);
+    opacity: 0;
+  }
+  70% {
+    transform: translateY(-3px) scale(1.05);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-arrow-in {
+  0% {
+    transform: translateY(-20px) scale(0.86);
+    opacity: 0;
+  }
+  72% {
+    transform: translateY(2px) scale(1.02);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-stroke-draw {
+  0% {
+    stroke-dashoffset: 480;
+    opacity: 0.4;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes preload-fill-bloom {
+  0% {
+    fill-opacity: 0;
+  }
+  100% {
+    fill-opacity: 1;
+  }
+}
+
+@keyframes preload-sheen {
+  0% {
+    transform: translateX(0) skewX(-22deg);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(460px) skewX(-22deg);
+    opacity: 0;
+  }
+}
+
+@keyframes preload-text-wipe {
+  0% {
+    clip-path: inset(100% 0% 0% 0%);
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0% 0% 0% 0%);
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-rule-draw {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-guide-h {
+  0% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+}
+
+@keyframes preload-guide-v {
+  0% {
+    transform: scaleY(0);
+    opacity: 0;
+  }
+  100% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.preload-cross-v {
+  animation: preload-cross-v 360ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preload-cross-h {
+  animation: preload-cross-h 340ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+.preload-bp-cross-v {
+  animation: preload-bp-slide-v 380ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both;
+}
+
+.preload-bp-cross-h {
+  animation: preload-bp-slide-h 380ms cubic-bezier(0.22, 1, 0.36, 1) 150ms both;
+}
+
+.preload-arrow-out {
+  animation: preload-arrow-out 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preload-arrow-in {
+  animation: preload-arrow-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preload-stroke-cross-v {
+  stroke-dasharray: 480;
+  animation: preload-stroke-draw 500ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.preload-stroke-cross-h {
+  stroke-dasharray: 480;
+  animation: preload-stroke-draw 460ms cubic-bezier(0.4, 0, 0.2, 1) 100ms both;
+}
+
+.preload-stroke-arrow {
+  stroke-dasharray: 480;
+  animation: preload-stroke-draw 520ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+.preload-portal-fill {
+  animation: preload-fill-bloom 380ms cubic-bezier(0.22, 1, 0.36, 1) 520ms both;
+}
+
+.preload-sheen {
+  animation: preload-sheen 640ms cubic-bezier(0.22, 1, 0.36, 1) 660ms both;
+}
+
+.preload-text-wipe {
+  animation: preload-text-wipe 420ms cubic-bezier(0.22, 1, 0.36, 1) 640ms both;
+}
+
+.preload-rule-draw {
+  transform-origin: center;
+  animation: preload-rule-draw 380ms cubic-bezier(0.22, 1, 0.36, 1) 580ms both;
+}
+
+.preload-guide-h {
+  transform-origin: center;
+  animation: preload-guide-h 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.preload-guide-v {
+  transform-origin: center;
+  animation: preload-guide-v 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .stamp-spin,
@@ -372,7 +611,22 @@
   .success-pulse-ring,
   .doherty-bar,
   .mask-reveal-up[data-visible='true'],
-  .mask-reveal-left[data-visible='true'] {
+  .mask-reveal-left[data-visible='true'],
+  .preload-cross-v,
+  .preload-cross-h,
+  .preload-bp-cross-v,
+  .preload-bp-cross-h,
+  .preload-arrow-out,
+  .preload-arrow-in,
+  .preload-stroke-cross-v,
+  .preload-stroke-cross-h,
+  .preload-stroke-arrow,
+  .preload-portal-fill,
+  .preload-sheen,
+  .preload-text-wipe,
+  .preload-rule-draw,
+  .preload-guide-h,
+  .preload-guide-v {
     animation: none !important;
   }
 

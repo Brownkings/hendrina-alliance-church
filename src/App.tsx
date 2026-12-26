@@ -3,6 +3,7 @@ import { CalendarCheck, Heart } from 'lucide-react';
 import { ChurchProvider, useChurch } from './context/ChurchContext';
 import { useInteractionFrequency } from './hooks/useInteractionFrequency';
 import { Navbar } from './components/common/Navbar';
+import { Preloader } from './components/common/Preloader';
 import { AnnouncementBar } from './components/common/AnnouncementBar';
 import { Footer } from './components/common/Footer';
 import { PlanVisitModal } from './components/common/PlanVisitModal';
@@ -38,6 +39,7 @@ const resolvePageFromLocation = (): string => {
 
 const AppContent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>(resolvePageFromLocation);
+  const [showPreloaderOnBoot] = useState<boolean>(() => resolvePageFromLocation() !== 'admin');
   const [navSweepKey, setNavSweepKey] = useState(0);
   const [showThumbBar, setShowThumbBar] = useState(false);
   const routeFreq = useInteractionFrequency('route-nav');
@@ -87,6 +89,7 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white selection:bg-alliance-600 selection:text-white">
+      {showPreloaderOnBoot && <Preloader />}
       {/* Doherty Threshold instant route feedback hairline */}
       {navSweepKey > 0 && (
         <div

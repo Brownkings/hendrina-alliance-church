@@ -112,16 +112,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               title="Home"
               className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none flex-shrink-0"
             >
-              <OptimizedImage
-                src={logoUrl}
-                alt="Hendrina Alliance Church Logo"
-                priority
-                width={256}
-                height={384}
-                className={`w-auto object-contain transition-all duration-300 group-hover:scale-105 flex-shrink-0 ${
-                  isScrolled ? 'h-9' : 'h-10 lg:h-11'
-                }`}
-              />
+              <span data-navbar-logo="true" className="inline-flex items-center flex-shrink-0">
+                <OptimizedImage
+                  src={logoUrl}
+                  alt="Hendrina Alliance Church Logo"
+                  priority
+                  width={256}
+                  height={384}
+                  className={`w-auto object-contain transition-all duration-300 group-hover:scale-105 flex-shrink-0 ${
+                    isScrolled ? 'h-9' : 'h-10 lg:h-11'
+                  }`}
+                />
+              </span>
               <span className="text-[15px] sm:text-base md:text-sm lg:text-base xl:text-lg font-bold text-alliance-900 tracking-tight whitespace-nowrap">
                 Hendrina Alliance Church
               </span>
