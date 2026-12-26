@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { CalendarCheck, Heart } from 'lucide-react';
 import { ChurchProvider, useChurch } from './context/ChurchContext';
 import { useInteractionFrequency } from './hooks/useInteractionFrequency';
@@ -6,21 +6,57 @@ import { Navbar } from './components/common/Navbar';
 import { Preloader } from './components/common/Preloader';
 import { AnnouncementBar } from './components/common/AnnouncementBar';
 import { Footer } from './components/common/Footer';
-import { PlanVisitModal } from './components/common/PlanVisitModal';
-import { GiveModal } from './components/common/GiveModal';
-import { PrayerRequestModal } from './components/common/PrayerRequestModal';
-import { StaffModal } from './components/common/StaffModal';
-
 import { HomePage } from './pages/HomePage';
-import { AboutPage } from './pages/AboutPage';
-import { ServicesPage } from './pages/ServicesPage';
-import { CalendarPage } from './pages/CalendarPage';
-import { SermonsPage } from './pages/SermonsPage';
-import { StaffPage } from './pages/StaffPage';
-import { ContactPage } from './pages/ContactPage';
-import { AdminPage } from './pages/AdminPage';
 
-const VALID_PAGES = ['home', 'about', 'services', 'events', 'sermons', 'leadership', 'contact', 'admin'];
+// Lazy-load secondary routes so the initial homepage payload stays lean
+const AboutPage = lazy(() =>
+  import('./pages/AboutPage').then(m => ({ default: m.AboutPage }))
+);
+const ServicesPage = lazy(() =>
+  import('./pages/ServicesPage').then(m => ({ default: m.ServicesPage }))
+);
+const CalendarPage = lazy(() =>
+  import('./pages/CalendarPage').then(m => ({ default: m.CalendarPage }))
+);
+const SermonsPage = lazy(() =>
+  import('./pages/SermonsPage').then(m => ({ default: m.SermonsPage }))
+);
+const StaffPage = lazy(() =>
+  import('./pages/StaffPage').then(m => ({ default: m.StaffPage }))
+);
+const ContactPage = lazy(() =>
+  import('./pages/ContactPage').then(m => ({ default: m.ContactPage }))
+);
+const AdminPage = lazy(() =>
+  import('./pages/AdminPage').then(m => ({ default: m.AdminPage }))
+);
+
+// Lazy-load interactive modals only when opened
+const PlanVisitModal = lazy(() =>
+  import('./components/common/PlanVisitModal').then(m => ({ default: m.PlanVisitModal }))
+);
+const GiveModal = lazy(() =>
+  import('./components/common/GiveModal').then(m => ({ default: m.GiveModal }))
+);
+const PrayerRequestModal = lazy(() =>
+  import('./components/common/PrayerRequestModal').then(m => ({
+    default: m.PrayerRequestModal
+  }))
+);
+const StaffModal = lazy(() =>
+  import('./components/common/StaffModal').then(m => ({ default: m.StaffModal }))
+);
+
+const VALID_PAGES = [
+  'home',
+  'about',
+  'services',
+  'events',
+  'sermons',
+  'leadership',
+  'contact',
+  'admin'
+];
 const BASE_PREFIX = (import.meta.env.BASE_URL || '/').replace(/\/+$/, '');
 
 const resolvePageFromLocation = (): string => {
@@ -37,8 +73,19 @@ const resolvePageFromLocation = (): string => {
   return VALID_PAGES.includes(hash) ? hash : 'home';
 };
 
+const RouteReadySignal: React.FC<{ onReady: () => void }> = ({ onReady }) => {
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+};
+
 const AppContent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>(resolvePageFromLocation);
+  const [initialRouteReady, setInitialRouteReady] = useState<boolean>(() => {
+    const initial = resolvePageFromLocation();
+    return initial === 'home' || initial === 'admin';
+  });
   const [preloaderActive, setPreloaderActive] = useState<boolean>(
     () => resolvePageFromLocation() !== 'admin'
   );
@@ -86,12 +133,19 @@ const AppContent: React.FC = () => {
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const anyModalOpen = Boolean(isPlanVisitOpen || isGiveOpen || isPrayerOpen || selectedStaff);
+  const anyModalOpen = Boolean(
+    isPlanVisitOpen || isGiveOpen || isPrayerOpen || selectedStaff
+  );
   const thumbBarVisible = currentPage !== 'admin' && showThumbBar && !anyModalOpen;
 
   return (
     <div className="min-h-screen flex flex-col bg-white selection:bg-alliance-600 selection:text-white">
-      {preloaderActive && <Preloader onComplete={() => setPreloaderActive(false)} />}
+      {preloaderActive && (
+        <Preloader
+          routeReady={initialRouteReady}
+          onComplete={() => setPreloaderActive(false)}
+        />
+      )}
       {/* Doherty Threshold instant route feedback hairline */}
       {navSweepKey > 0 && (
         <div
@@ -117,28 +171,35 @@ const AppContent: React.FC = () => {
       )}
 
       <main className="flex-1">
-        {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
-        {currentPage === 'about' && (
-          <AboutPage onPlanVisit={openPlanVisit} onNavigate={handleNavigate} />
-        )}
-        {currentPage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
-        {currentPage === 'events' && <CalendarPage onPlanVisit={openPlanVisit} />}
-        {currentPage === 'sermons' && <SermonsPage onPlanVisit={openPlanVisit} />}
-        {currentPage === 'leadership' && <StaffPage onNavigate={handleNavigate} />}
-        {currentPage === 'contact' && <ContactPage />}
-        {currentPage === 'admin' && (
-          <AdminPage onNavigateHome={() => handleNavigate('home')} />
-        )}
+        <Suspense fallback={<div className="min-h-[60vh]" />}>
+          {currentPage === 'home' && <HomePage onNavigate={handleNavigate} />}
+          {currentPage === 'about' && (
+            <AboutPage onPlanVisit={openPlanVisit} onNavigate={handleNavigate} />
+          )}
+          {currentPage === 'services' && <ServicesPage onNavigate={handleNavigate} />}
+          {currentPage === 'events' && <CalendarPage onPlanVisit={openPlanVisit} />}
+          {currentPage === 'sermons' && <SermonsPage onPlanVisit={openPlanVisit} />}
+          {currentPage === 'leadership' && <StaffPage onNavigate={handleNavigate} />}
+          {currentPage === 'contact' && <ContactPage />}
+          {currentPage === 'admin' && (
+            <AdminPage onNavigateHome={() => handleNavigate('home')} />
+          )}
+          {!initialRouteReady && (
+            <RouteReadySignal onReady={() => setInitialRouteReady(true)} />
+          )}
+        </Suspense>
       </main>
 
       {currentPage !== 'admin' && (
         <Footer onNavigate={handleNavigate} onPlanVisit={openPlanVisit} />
       )}
 
-      <PlanVisitModal />
-      <GiveModal />
-      <PrayerRequestModal />
-      <StaffModal />
+      <Suspense fallback={null}>
+        {isPlanVisitOpen && <PlanVisitModal />}
+        {isGiveOpen && <GiveModal />}
+        {isPrayerOpen && <PrayerRequestModal />}
+        {selectedStaff && <StaffModal />}
+      </Suspense>
 
       {/* Fitts's Law + Hick's Law Mobile Thumb-Zone Action Bar (only 2 big primary actions after scrolling past hero) */}
       {currentPage !== 'admin' && (

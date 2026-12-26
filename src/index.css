@@ -479,6 +479,22 @@
   animation: preload-rule-draw 380ms cubic-bezier(0.22, 1, 0.36, 1) 580ms both;
 }
 
+@keyframes preload-wait-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.035);
+    opacity: 0.86;
+  }
+}
+
+.preload-wait-breathe {
+  animation: preload-wait-breathe 1.6s ease-in-out infinite;
+}
+
 /* ============================================================================
    Mobile Hamburger Morph & Bouncy Right-to-Left Cascading Drawer
    ============================================================================ */
@@ -563,7 +579,8 @@
   .preload-arrow-out,
   .preload-sheen,
   .preload-text-wipe,
-  .preload-rule-draw {
+  .preload-rule-draw,
+  .preload-wait-breathe {
     animation: none !important;
   }
 
