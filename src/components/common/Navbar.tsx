@@ -5,7 +5,7 @@ import { CHURCH_CONTACT } from '../../data/initialData';
 import { AssembledLink } from '../ui/AssembledLink';
 import { SplitButton } from '../ui/SplitButton';
 import { DirectionalButton } from '../ui/DirectionalButton';
-import { OptimizedImage } from '../ui/OptimizedImage';
+import { ChurchLogo } from './ChurchLogo';
 import { BlurIconSwap } from '../ui/BlurIconSwap';
 import { SuccessPulse } from '../ui/SuccessPulse';
 import { useInteractionFrequency } from '../../hooks/useInteractionFrequency';
@@ -13,9 +13,10 @@ import { useInteractionFrequency } from '../../hooks/useInteractionFrequency';
 interface NavbarProps {
   currentPage: string;
   onNavigate: (page: string) => void;
+  hideLogo?: boolean;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
+export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLogo = false }) => {
   const { featureFlags, openGive, openPrayer, getImageBySlot } = useChurch();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isAboutMenuOpen, setIsAboutMenuOpen] = useState(false);
@@ -112,15 +113,18 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               title="Home"
               className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none flex-shrink-0"
             >
-              <span data-navbar-logo="true" className="inline-flex items-center flex-shrink-0">
-                <OptimizedImage
+              <span
+                data-navbar-logo="true"
+                className={`inline-flex items-center flex-shrink-0 ${
+                  hideLogo ? 'opacity-0' : 'opacity-100'
+                }`}
+              >
+                <ChurchLogo
                   src={logoUrl}
                   alt="Hendrina Alliance Church Logo"
                   priority
-                  width={256}
-                  height={384}
-                  className={`w-auto object-contain transition-all duration-300 group-hover:scale-105 flex-shrink-0 ${
-                    isScrolled ? 'h-9' : 'h-10 lg:h-11'
+                  className={`w-auto block transition-transform duration-300 group-hover:scale-105 flex-shrink-0 ${
+                    isScrolled ? 'h-8' : 'h-9 lg:h-10'
                   }`}
                 />
               </span>

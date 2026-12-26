@@ -39,7 +39,9 @@ const resolvePageFromLocation = (): string => {
 
 const AppContent: React.FC = () => {
   const [currentPage, setCurrentPage] = useState<string>(resolvePageFromLocation);
-  const [showPreloaderOnBoot] = useState<boolean>(() => resolvePageFromLocation() !== 'admin');
+  const [preloaderActive, setPreloaderActive] = useState<boolean>(
+    () => resolvePageFromLocation() !== 'admin'
+  );
   const [navSweepKey, setNavSweepKey] = useState(0);
   const [showThumbBar, setShowThumbBar] = useState(false);
   const routeFreq = useInteractionFrequency('route-nav');
@@ -89,7 +91,7 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-white selection:bg-alliance-600 selection:text-white">
-      {showPreloaderOnBoot && <Preloader />}
+      {preloaderActive && <Preloader onComplete={() => setPreloaderActive(false)} />}
       {/* Doherty Threshold instant route feedback hairline */}
       {navSweepKey > 0 && (
         <div
@@ -101,7 +103,11 @@ const AppContent: React.FC = () => {
       )}
       {currentPage !== 'admin' && (
         <>
-          <Navbar currentPage={currentPage} onNavigate={handleNavigate} />
+          <Navbar
+            currentPage={currentPage}
+            onNavigate={handleNavigate}
+            hideLogo={preloaderActive}
+          />
           {/* Spacer matching the fixed Navbar height so content never shifts on scroll */}
           <div className="h-20 flex-shrink-0" />
           {featureFlags.showAnnouncementBar && (

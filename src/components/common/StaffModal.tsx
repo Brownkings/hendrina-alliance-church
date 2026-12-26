@@ -2,6 +2,7 @@ import React from 'react';
 import { X, Mail, Phone, BookOpen, Clock } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { ChurchLogo } from './ChurchLogo';
 
 export const StaffModal: React.FC = () => {
   const { selectedStaff, closeStaffModal } = useChurch();
@@ -31,12 +32,20 @@ export const StaffModal: React.FC = () => {
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
             <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg flex-shrink-0">
-              <OptimizedImage
-                src={selectedStaff.image}
-                alt={selectedStaff.name}
-                sizes="112px"
-                className={`w-full h-full rounded-xl ${isLogo ? 'object-contain p-1' : 'object-cover'}`}
-              />
+              {isLogo ? (
+                <ChurchLogo
+                  src={selectedStaff.image}
+                  alt={selectedStaff.name}
+                  className="w-full h-full p-1 block"
+                />
+              ) : (
+                <OptimizedImage
+                  src={selectedStaff.image}
+                  alt={selectedStaff.name}
+                  sizes="112px"
+                  className="w-full h-full rounded-xl object-cover"
+                />
+              )}
             </div>
             <div className="text-center sm:text-left">
               <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-alliance-100 font-semibold text-xs uppercase tracking-wider mb-2">

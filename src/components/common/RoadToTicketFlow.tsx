@@ -19,7 +19,7 @@ import { DirectionalButton } from '../ui/DirectionalButton';
 import { SplitButton } from '../ui/SplitButton';
 import { SpinningStamp } from '../ui/SpinningStamp';
 import { SwellingRing } from '../ui/SwellingRing';
-import { OptimizedImage } from '../ui/OptimizedImage';
+import { ChurchLogo } from './ChurchLogo';
 import { SuccessPulse } from '../ui/SuccessPulse';
 
 export interface RoadToTicketFlowProps {
@@ -295,12 +295,10 @@ END:VCALENDAR`;
             <div className="bg-alliance-poly text-white p-5 sm:p-6 rounded-t-2xl flex items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <div className="w-11 h-11 rounded-xl bg-white p-1.5 flex items-center justify-center flex-shrink-0">
-                  <OptimizedImage
+                  <ChurchLogo
                     src={logoUrl}
                     alt="TACSA Logo"
-                    width={256}
-                    height={384}
-                    className="w-full h-full object-contain"
+                    className="w-full h-full object-contain block"
                   />
                 </div>
                 <div>

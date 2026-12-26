@@ -16,7 +16,7 @@ import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { SwellingRing } from '../components/ui/SwellingRing';
 import { VisionPoster } from '../components/common/VisionPoster';
-import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { ChurchLogo } from '../components/common/ChurchLogo';
 import { RubberBandStrip, RubberBandStripHandle } from '../components/ui/RubberBandStrip';
 import { ExpandableSurface } from '../components/ui/ExpandableSurface';
 import { useInteractionFrequency } from '../hooks/useInteractionFrequency';
@@ -191,12 +191,10 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
 
             <RevealCard variant="mask-up" delayMs={120} className="lg:col-span-5 flex justify-center">
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-10 flex flex-col items-center text-center max-w-xs w-full">
-                <OptimizedImage
+                <ChurchLogo
                   src={logoUrl}
                   alt="TACSA Official Emblem"
-                  width={256}
-                  height={384}
-                  className="w-40 h-40 object-contain mb-4"
+                  className="w-32 h-36 object-contain mb-4 block"
                 />
                 <p className="text-sm font-bold text-alliance-900">The Alliance Church of South Africa</p>
                 <p className="text-xs text-slate-500 mt-1">Hendrina • KwaZamokuhle</p>

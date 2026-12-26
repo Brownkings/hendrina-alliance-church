@@ -3,21 +3,28 @@ import { TacsaLogoSvg } from '../ui/TacsaLogoSvg';
 
 type Phase = 'play' | 'exit' | 'done';
 
+interface PreloaderProps {
+  onComplete?: () => void;
+}
+
 function prefersReducedMotion(): boolean {
   if (typeof window === 'undefined' || !window.matchMedia) return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export const Preloader: React.FC = () => {
+export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const [phase, setPhase] = useState<Phase>('play');
   const [dockStyle, setDockStyle] = useState<React.CSSProperties>({});
   const logoWrapRef = useRef<HTMLDivElement | null>(null);
   const finishedRef = useRef(false);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
 
-  const dismissNow = () => {
+  const finish = () => {
     if (finishedRef.current) return;
     finishedRef.current = true;
     document.body.style.overflow = '';
+    onCompleteRef.current?.();
     setPhase('done');
   };
 
@@ -28,7 +35,7 @@ export const Preloader: React.FC = () => {
 
     const reduced = prefersReducedMotion();
     const exitDelay = reduced ? 180 : 1240;
-    const doneDelay = reduced ? 420 : 1860;
+    const doneDelay = reduced ? 400 : 1790;
 
     const exitTimer = window.setTimeout(() => {
       if (!reduced && logoWrapRef.current) {
@@ -36,15 +43,13 @@ export const Preloader: React.FC = () => {
         if (target) {
           const from = logoWrapRef.current.getBoundingClientRect();
           const to = target.getBoundingClientRect();
-          if (from.width > 0 && to.width > 0) {
+          if (from.width > 0 && from.height > 0 && to.width > 0 && to.height > 0) {
             const dx = to.left + to.width / 2 - (from.left + from.width / 2);
             const dy = to.top + to.height / 2 - (from.top + from.height / 2);
-            const scale = Math.max(0.18, to.height / from.height);
+            const scale = to.height / from.height;
             setDockStyle({
               transform: `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`,
-              transition:
-                'transform 540ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease 360ms',
-              opacity: 0.2
+              transition: 'transform 540ms cubic-bezier(0.22, 1, 0.36, 1)'
             });
           }
         }
@@ -53,13 +58,15 @@ export const Preloader: React.FC = () => {
     }, exitDelay);
 
     const doneTimer = window.setTimeout(() => {
-      finishedRef.current = true;
       document.body.style.overflow = prevOverflow;
-      setPhase('done');
+      finish();
     }, doneDelay);
 
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') dismissNow();
+      if (e.key === 'Escape') {
+        document.body.style.overflow = prevOverflow;
+        finish();
+      }
     };
     window.addEventListener('keydown', onKeyDown);
 
@@ -80,14 +87,14 @@ export const Preloader: React.FC = () => {
       role="status"
       aria-label="Loading Hendrina Alliance Church"
       data-preloader="living-compass"
-      onClick={dismissNow}
+      onClick={finish}
       className="fixed inset-0 z-[100] cursor-pointer select-none overflow-hidden"
     >
-      {/* Warm cream backdrop wipes upward while the emblem glides into the Navbar */}
+      {/* Warm cream backdrop wipes upward while the exact vector emblem docks into the Navbar */}
       <div
         style={{
           clipPath: isExit ? 'inset(0% 0% 100% 0%)' : 'inset(0% 0% 0% 0%)',
-          transition: 'clip-path 520ms cubic-bezier(0.76, 0, 0.24, 1)'
+          transition: 'clip-path 480ms cubic-bezier(0.76, 0, 0.24, 1)'
         }}
         className="absolute inset-0 bg-[#FAF9F6]"
       >
@@ -101,7 +108,7 @@ export const Preloader: React.FC = () => {
           style={dockStyle}
           className="w-28 sm:w-32 md:w-36 flex items-center justify-center will-change-transform"
         >
-          <TacsaLogoSvg variant="blue" mode="compass" className="w-full h-auto" />
+          <TacsaLogoSvg variant="blue" mode="compass" className="w-full h-auto block" />
         </div>
 
         <div
@@ -117,7 +124,8 @@ export const Preloader: React.FC = () => {
             style={{ animationDelay: '760ms' }}
             className="mt-2 text-[10px] sm:text-[11px] font-semibold tracking-[0.18em] text-slate-600 uppercase leading-relaxed preload-text-wipe"
           >
-            Follow Jesus • Find Freedom • Discover Purpose
+            Follow Jesus • Find Freedom •{' '}
+            <span className="whitespace-nowrap">Discover Purpose</span>
           </p>
         </div>
       </div>
