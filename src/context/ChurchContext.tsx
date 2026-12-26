@@ -162,17 +162,17 @@ interface ChurchContextType {
 const ChurchContext = createContext<ChurchContextType | undefined>(undefined);
 
 const KEYS = {
-  users: 'hac_v4_users',
-  currentUser: 'hac_v4_current_user',
-  features: 'hac_v4_features',
-  images: 'hac_v4_images',
-  sermons: 'hac_v4_sermons',
-  events: 'hac_v4_events',
-  staff: 'hac_v4_staff',
-  prayers: 'hac_v4_prayers',
-  messages: 'hac_v4_messages',
-  audit: 'hac_v4_audit',
-  sermonNotes: 'hac_v4_sermon_notes'
+  users: 'hac_v5_users',
+  currentUser: 'hac_v5_current_user',
+  features: 'hac_v5_features',
+  images: 'hac_v5_images',
+  sermons: 'hac_v5_sermons',
+  events: 'hac_v5_events',
+  staff: 'hac_v5_staff',
+  prayers: 'hac_v5_prayers',
+  messages: 'hac_v5_messages',
+  audit: 'hac_v5_audit',
+  sermonNotes: 'hac_v5_sermon_notes'
 };
 
 export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {

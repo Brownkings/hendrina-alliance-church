@@ -19,6 +19,7 @@ import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { AssembledLink } from '../components/ui/AssembledLink';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
+import { VisionPoster } from '../components/common/VisionPoster';
 
 interface HomePageProps {
   onNavigate: (page: string) => void;
@@ -37,13 +38,6 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
 
   const upcomingEvents = events.slice(0, 3);
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
-
-  const visionSteps = [
-    { step: '01', label: 'Follow Jesus', tone: 'alliance' as const },
-    { step: '02', label: 'Find Freedom', tone: 'light' as const },
-    { step: '03', label: 'Discover Purpose', tone: 'light' as const },
-    { step: '04', label: 'Make a Difference', tone: 'crimson' as const }
-  ];
 
   return (
     <div className="bg-white">
@@ -180,51 +174,18 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   <SpinningStamp
                     tone="alliance"
                     size="md"
-                    text="HENDRINA ALLIANCE • WELCOME HOME • "
+                    text="WELCOME HOME • HENDRINA • "
                   />
                 </div>
               </div>
             </RevealCard>
           </div>
 
-          {/* Uniformly Connected 4-Stage Vision Pathway */}
-          <RevealCard delayMs={140} className="mt-20 rounded-2xl bg-cream-50 border border-cream-200 px-6 py-9 sm:px-10">
-            <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-crimson-700 text-center mb-7">
-              Hendrina Alliance Church Vision • Our Pathway
-            </p>
-
-            <div className="relative max-w-4xl mx-auto">
-              {/* Connecting track line on desktop (Uniform Connectedness) */}
-              <div
-                aria-hidden="true"
-                className="hidden md:block absolute top-6 left-[12.5%] right-[12.5%] h-0.5 bg-gradient-to-r from-alliance-600 via-alliance-300 to-[#b91c1c]"
-              />
-
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-6 relative z-10">
-                {visionSteps.map(item => (
-                  <div key={item.step} className="flex flex-col items-center text-center">
-                    <div
-                      className={`w-12 h-12 rounded-full flex items-center justify-center font-bold text-sm shadow-sm mb-3 border-4 border-cream-50 ${
-                        item.tone === 'alliance'
-                          ? 'bg-alliance-600 text-white'
-                          : item.tone === 'crimson'
-                          ? 'bg-[#b91c1c] text-white'
-                          : 'bg-white text-alliance-700 ring-2 ring-alliance-200'
-                      }`}
-                    >
-                      {item.step}
-                    </div>
-                    <span className="text-sm sm:text-base font-bold text-alliance-900">
-                      {item.label}
-                    </span>
-                  </div>
-                ))}
-              </div>
+          {/* Edge-Free Recreated Vision Poster Showcase */}
+          <RevealCard delayMs={140} className="mt-20 flex justify-center">
+            <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-card bg-[#EFECE6]">
+              <VisionPoster />
             </div>
-
-            <p className="text-center text-xs sm:text-sm text-slate-500 mt-6 font-medium">
-              ...and <strong className="text-alliance-700">Share</strong> the same with Hendrina &amp; beyond.
-            </p>
           </RevealCard>
         </div>
       </section>

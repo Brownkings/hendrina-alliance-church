@@ -119,13 +119,13 @@ export const initialImages: ImageAsset[] = [
   },
   {
     id: 'img-vision',
-    title: 'Vision Statement Poster',
-    url: '/images/vision-poster.png',
+    title: 'Vision Statement Poster (Vector)',
+    url: '/images/vision-poster.svg',
     category: 'general',
     targetSlot: 'Vision Poster',
-    description: 'Follow Jesus • Find Freedom • Discover Purpose • Make a Difference and Share the same.',
-    uploadedAt: '2026-12-25',
-    size: 'PNG (Official)'
+    description: 'Clean vector recreation: Follow Jesus • Find Freedom • Discover Purpose • Make a Difference and Share the same.',
+    uploadedAt: '2026-12-26',
+    size: '600x600 SVG'
   },
   {
     id: 'img-hero-1',

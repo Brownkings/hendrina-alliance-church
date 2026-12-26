@@ -14,6 +14,7 @@ import { useChurch } from '../context/ChurchContext';
 import { RevealCard } from '../components/ui/RevealCard';
 import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
+import { VisionPoster } from '../components/common/VisionPoster';
 
 interface AboutPageProps {
   onPlanVisit: () => void;
@@ -26,7 +27,6 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
   const [openBeliefId, setOpenBeliefId] = useState<string | null>(beliefs[0]?.id || null);
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
-  const visionPosterUrl = getImageBySlot('Vision Poster', '/images/vision-poster.png');
 
   const getValueIcon = (name: string) => {
     switch (name) {
@@ -75,19 +75,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
             </RevealCard>
 
             <RevealCard delayMs={120} className="lg:col-span-6 flex justify-center">
-              <div className="relative max-w-sm w-full">
-                <div className="rounded-2xl overflow-hidden bg-cream-50 border border-cream-200 shadow-card p-3">
-                  <img
-                    src={visionPosterUrl}
-                    alt="Follow Jesus, Find Freedom, Discover Purpose, Make a Difference and Share the same"
-                    className="w-full h-auto rounded-xl object-contain"
-                  />
+              <div className="relative max-w-md w-full">
+                <div className="rounded-2xl overflow-hidden shadow-card bg-[#EFECE6]">
+                  <VisionPoster />
                 </div>
-                <div className="hidden sm:block absolute -top-6 -right-6">
+                <div className="hidden sm:block absolute -top-5 -right-5">
                   <SpinningStamp
                     tone="crimson"
                     size="sm"
-                    text="FAITH • HOPE • LOVE • HENDRINA • "
+                    text="FAITH • HOPE • LOVE • "
                   />
                 </div>
               </div>
