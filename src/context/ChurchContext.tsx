@@ -194,11 +194,21 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     loadStored(KEYS.features, initialFeatureFlags)
   );
   const [images, setImages] = useState<ImageAsset[]>(() =>
-    loadStored<ImageAsset[]>(KEYS.images, initialImages).filter(
-      img =>
-        img.id !== 'img-old-community' &&
-        !img.url.includes('old-community-fellowship')
-    )
+    loadStored<ImageAsset[]>(KEYS.images, initialImages)
+      .filter(
+        img =>
+          img.id !== 'img-old-community' &&
+          !img.url.includes('old-community-fellowship')
+      )
+      .map(img =>
+        img.id === 'img-geometric' && img.title.includes('Old Site')
+          ? {
+              ...img,
+              title: 'Blue-to-Crimson Geometric Banner BG',
+              description: 'Low-poly blue-to-crimson geometric background for CTA banners.'
+            }
+          : img
+      )
   );
   const [sermons, setSermons] = useState<Sermon[]>(() => loadStored(KEYS.sermons, initialSermons));
   const [events, setEvents] = useState<ChurchEvent[]>(() => loadStored(KEYS.events, initialEvents));
