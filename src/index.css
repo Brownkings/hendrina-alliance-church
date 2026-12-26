@@ -519,6 +519,35 @@
     opacity 240ms ease-out;
 }
 
+/* Admin Left Sidebar Slide-In Drawer (mobile) */
+.admin-drawer-left {
+  transform: translate3d(-100%, 0, 0);
+  transition: transform 240ms cubic-bezier(0.4, 0, 1, 1);
+  will-change: transform;
+}
+
+.admin-drawer-left[data-open='true'] {
+  transform: translate3d(0, 0, 0);
+  transition: transform 340ms cubic-bezier(0.22, 1.08, 0.36, 1);
+}
+
+.admin-cascade-item {
+  opacity: 0;
+  transform: translate3d(-32px, 0, 0) scale(0.97);
+  transition:
+    transform 160ms ease,
+    opacity 120ms ease;
+  will-change: transform, opacity;
+}
+
+.admin-cascade-item[data-open='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 380ms cubic-bezier(0.34, 1.48, 0.64, 1),
+    opacity 220ms ease-out;
+}
+
 /* Respect reduced motion preferences */
 @media (prefers-reduced-motion: reduce) {
   .stamp-spin,
@@ -549,7 +578,9 @@
   .focus-stage .focus-stage-item,
   .hamburger-bar,
   .mobile-drawer-panel,
-  .drawer-cascade-item {
+  .drawer-cascade-item,
+  .admin-drawer-left,
+  .admin-cascade-item {
     transition-duration: 0.01ms !important;
   }
 
