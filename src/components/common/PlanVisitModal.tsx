@@ -10,7 +10,7 @@ export const PlanVisitModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 py-6"
       onClick={closePlanVisit}
     >
       <div
@@ -22,7 +22,7 @@ export const PlanVisitModal: React.FC = () => {
             type="button"
             onClick={closePlanVisit}
             aria-label="Close Plan Your Visit modal"
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>

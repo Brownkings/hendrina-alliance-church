@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from 'react';
-import { Menu, X, Heart, ChevronRight, Phone, Copy, Check, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Menu, X, Heart, ChevronRight, ChevronDown, Phone, Copy, Check, Sparkles, BookOpen, Users } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
 import { AssembledLink } from '../ui/AssembledLink';
 import { SplitButton } from '../ui/SplitButton';
 import { DirectionalButton } from '../ui/DirectionalButton';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { BlurIconSwap } from '../ui/BlurIconSwap';
+import { SuccessPulse } from '../ui/SuccessPulse';
+import { useInteractionFrequency } from '../../hooks/useInteractionFrequency';
 
 interface NavbarProps {
   currentPage: string;
@@ -15,8 +18,11 @@ interface NavbarProps {
 export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   const { featureFlags, openGive, openPrayer, getImageBySlot } = useChurch();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [isAboutMenuOpen, setIsAboutMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const [copiedToast, setCopiedToast] = useState(false);
+  const aboutMenuRef = useRef<HTMLDivElement | null>(null);
+  const navMenuFreq = useInteractionFrequency('nav-menu');
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
 
@@ -24,12 +30,39 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 16);
     };
+    const handleOutside = (e: MouseEvent) => {
+      if (aboutMenuRef.current && !aboutMenuRef.current.contains(e.target as Node)) {
+        setIsAboutMenuOpen(false);
+      }
+    };
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsAboutMenuOpen(false);
+        setIsMobileMenuOpen(false);
+      }
+    };
     handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, []);
 
-  const navLinks = [
+  // Hick's Law: 5 focused top-level items on desktop (Home via brand logo, Leadership inside About)
+  const desktopLinks = [
+    { id: 'services', label: 'Services' },
+    { id: 'events', label: 'Events' },
+    { id: 'sermons', label: 'Sermons' },
+    { id: 'about', label: 'About', hasSubmenu: true },
+    { id: 'contact', label: 'Contact' }
+  ];
+
+  // Mobile drawer preserves direct 1-tap access to all 7 pages
+  const mobileLinks = [
     { id: 'home', label: 'Home' },
     { id: 'about', label: 'About' },
     { id: 'services', label: 'Services' },
@@ -42,7 +75,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
   const handleLinkClick = (id: string) => {
     onNavigate(id);
     setIsMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setIsAboutMenuOpen(false);
   };
 
   const handleCopyEFT = () => {
@@ -75,6 +108,8 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
             <button
               type="button"
               onClick={() => handleLinkClick('home')}
+              aria-label="Hendrina Alliance Church — Go to Home"
+              title="Home"
               className="flex items-center gap-2 sm:gap-2.5 text-left group focus:outline-none flex-shrink-0"
             >
               <OptimizedImage
@@ -92,9 +127,93 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               </span>
             </button>
 
-            {/* Desktop Navigation Links — Assembled Underline */}
-            <nav className="hidden md:flex items-center gap-1.5 lg:gap-3.5 xl:gap-4">
-              {navLinks.map(link => {
+            {/* Desktop Navigation Links — Hick's Law (5 focused items) + Assembled Underline */}
+            <nav className="hidden md:flex items-center gap-2 lg:gap-4 xl:gap-5">
+              {desktopLinks.map(link => {
+                if (link.hasSubmenu) {
+                  const isActive = currentPage === 'about' || currentPage === 'leadership';
+                  return (
+                    <div
+                      key={link.id}
+                      ref={aboutMenuRef}
+                      className="relative"
+                      onMouseEnter={() => setIsAboutMenuOpen(true)}
+                      onMouseLeave={() => setIsAboutMenuOpen(false)}
+                    >
+                      <AssembledLink
+                        active={isActive}
+                        underlineColor="crimson"
+                        aria-haspopup="menu"
+                        aria-expanded={isAboutMenuOpen}
+                        onClick={() => {
+                          navMenuFreq.record();
+                          setIsAboutMenuOpen(v => !v);
+                        }}
+                        className={`px-1 py-1.5 text-xs lg:text-sm whitespace-nowrap gap-1 ${
+                          isActive
+                            ? 'text-alliance-700 font-semibold'
+                            : 'text-slate-600 hover:text-alliance-700 font-medium'
+                        }`}
+                      >
+                        <span>{link.label}</span>
+                        <ChevronDown
+                          style={{ transitionDuration: `${navMenuFreq.durationMs(200)}ms` }}
+                          className={`w-3.5 h-3.5 transition-transform ${
+                            isAboutMenuOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </AssembledLink>
+
+                      {isAboutMenuOpen && (
+                        <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50">
+                          <div
+                            role="menu"
+                            style={{ animationDuration: `${navMenuFreq.durationMs(150)}ms` }}
+                            className="w-56 bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 animate-in fade-in zoom-in-95"
+                          >
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => handleLinkClick('about')}
+                              className={`w-full px-3.5 py-2.5 text-left hover:bg-alliance-50 transition-colors flex items-start gap-2.5 group ${
+                                currentPage === 'about' ? 'bg-alliance-50/70' : ''
+                              }`}
+                            >
+                              <BookOpen className="w-4 h-4 text-alliance-600 mt-0.5 flex-shrink-0" />
+                              <span className="block">
+                                <span className="block text-sm font-semibold text-alliance-900 group-hover:text-alliance-700 leading-snug">
+                                  Our Story &amp; Beliefs
+                                </span>
+                                <span className="block text-[11px] text-slate-500 mt-0.5 leading-tight">
+                                  Mission, values &amp; vision
+                                </span>
+                              </span>
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => handleLinkClick('leadership')}
+                              className={`w-full px-3.5 py-2.5 text-left hover:bg-alliance-50 transition-colors flex items-start gap-2.5 group ${
+                                currentPage === 'leadership' ? 'bg-alliance-50/70' : ''
+                              }`}
+                            >
+                              <Users className="w-4 h-4 text-alliance-600 mt-0.5 flex-shrink-0" />
+                              <span className="block">
+                                <span className="block text-sm font-semibold text-alliance-900 group-hover:text-alliance-700 leading-snug">
+                                  Leadership
+                                </span>
+                                <span className="block text-[11px] text-slate-500 mt-0.5 leading-tight">
+                                  Pastors, elders &amp; ministries
+                                </span>
+                              </span>
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                }
+
                 const isActive = currentPage === link.id;
                 return (
                   <AssembledLink
@@ -153,24 +272,38 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
               </div>
             )}
 
-            {/* Mobile Menu Toggle */}
+            {/* Mobile Menu Toggle — Fitts's Law (44x44) + Blur Icon Crossfade */}
             <button
               type="button"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+              onClick={() => {
+                navMenuFreq.record();
+                setIsMobileMenuOpen(!isMobileMenuOpen);
+              }}
               aria-label="Toggle navigation menu"
-              className="md:hidden p-2 rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors"
+              aria-expanded={isMobileMenuOpen}
+              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors active:scale-95"
             >
-              {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              <BlurIconSwap
+                active={isMobileMenuOpen}
+                motionScale={navMenuFreq.scale}
+                idleIcon={<Menu className="w-6 h-6" />}
+                activeIcon={<X className="w-6 h-6" />}
+                className="w-6 h-6"
+              />
             </button>
           </div>
         </div>
       </header>
 
-      {/* EFT Copy Confirmation Toast */}
+      {/* EFT Copy Confirmation Toast — Pulse to Confirm Success */}
       {copiedToast && (
-        <div className="fixed bottom-6 right-6 z-50 px-4 py-3 rounded-xl bg-alliance-900 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-200">
-          <Check className="w-4 h-4 text-emerald-400" />
-          <span>EFT banking details copied!</span>
+        <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50">
+          <SuccessPulse active={copiedToast} tone="emerald" rounded="xl">
+            <div className="px-4 py-3 rounded-xl bg-alliance-900 text-white text-sm font-semibold shadow-2xl flex items-center gap-2 animate-in fade-in slide-in-from-bottom-4 duration-150">
+              <Check className="w-4 h-4 text-emerald-400" />
+              <span>EFT banking details copied!</span>
+            </div>
+          </SuccessPulse>
         </div>
       )}
 
@@ -186,7 +319,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate }) => {
           >
             <div className="p-5 space-y-6">
               <div className="space-y-1">
-                {navLinks.map(link => (
+                {mobileLinks.map(link => (
                   <button
                     key={link.id}
                     type="button"

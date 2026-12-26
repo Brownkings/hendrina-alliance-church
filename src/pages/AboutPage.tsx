@@ -16,6 +16,9 @@ import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { VisionPoster } from '../components/common/VisionPoster';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { RubberBandStrip, RubberBandStripHandle } from '../components/ui/RubberBandStrip';
+import { ExpandableSurface } from '../components/ui/ExpandableSurface';
+import { useInteractionFrequency } from '../hooks/useInteractionFrequency';
 
 interface AboutPageProps {
   onPlanVisit: () => void;
@@ -24,8 +27,9 @@ interface AboutPageProps {
 
 export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate }) => {
   const { values, beliefs, featureFlags, getImageBySlot } = useChurch();
-  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const valuesStripRef = useRef<RubberBandStripHandle>(null);
   const [openBeliefId, setOpenBeliefId] = useState<string | null>(beliefs[0]?.id || null);
+  const beliefFreq = useInteractionFrequency('about-belief');
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
 
@@ -65,7 +69,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <RevealCard className="lg:col-span-6 space-y-5">
+            <RevealCard variant="mask-up" className="lg:col-span-6 space-y-5">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Our Mission</h2>
               <p className="text-xl font-semibold text-alliance-600 leading-relaxed border-l-4 border-crimson-600 pl-5">
                 To know Christ and make Him known through worship, discipleship, fellowship, and service to our community and the world.
@@ -108,15 +112,17 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
               <div className="flex items-center gap-2 mx-auto sm:mx-0">
                 <button
                   type="button"
-                  onClick={() => scrollContainerRef.current?.scrollBy({ left: -340, behavior: 'smooth' })}
-                  className="p-2.5 rounded-xl bg-white border border-slate-200 hover:bg-alliance-50 text-alliance-700"
+                  aria-label="Previous values"
+                  onClick={() => valuesStripRef.current?.scrollBy({ left: -340, behavior: 'smooth' })}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-white border border-slate-200 hover:bg-alliance-50 text-alliance-700 active:scale-95 transition-all"
                 >
                   <ChevronLeft className="w-5 h-5" />
                 </button>
                 <button
                   type="button"
-                  onClick={() => scrollContainerRef.current?.scrollBy({ left: 340, behavior: 'smooth' })}
-                  className="p-2.5 rounded-xl bg-alliance-600 text-white hover:bg-alliance-700"
+                  aria-label="Next values"
+                  onClick={() => valuesStripRef.current?.scrollBy({ left: 340, behavior: 'smooth' })}
+                  className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-xl bg-alliance-600 text-white hover:bg-alliance-700 active:scale-95 transition-all"
                 >
                   <ChevronRight className="w-5 h-5" />
                 </button>
@@ -125,14 +131,15 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
           </div>
 
           {featureFlags.valuesDisplayMode === 'horizontal-scroll' ? (
-            <div
-              ref={scrollContainerRef}
-              className="flex gap-6 overflow-x-auto pb-4 no-scrollbar snap-x snap-mandatory"
+            <RubberBandStrip
+              ref={valuesStripRef}
+              className="pb-4 snap-x snap-mandatory"
+              innerClassName="flex gap-6 focus-stage"
             >
               {values.map(val => (
                 <div
                   key={val.id}
-                  className="min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center snap-start"
+                  className="focus-stage-item min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center snap-start"
                 >
                   <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
                     {getValueIcon(val.iconName)}
@@ -141,11 +148,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                   <p className="text-slate-600 text-sm leading-relaxed">{val.description}</p>
                 </div>
               ))}
-            </div>
+            </RubberBandStrip>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 focus-stage">
               {values.map((val, idx) => (
-                <RevealCard key={val.id} delayMs={idx * 70}>
+                <RevealCard key={val.id} delayMs={idx * 60} className="focus-stage-item">
                   <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center">
                     <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
                       {getValueIcon(val.iconName)}
@@ -177,7 +184,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
               </p>
             </RevealCard>
 
-            <RevealCard delayMs={120} className="lg:col-span-5 flex justify-center">
+            <RevealCard variant="mask-up" delayMs={120} className="lg:col-span-5 flex justify-center">
               <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-10 flex flex-col items-center text-center max-w-xs w-full">
                 <OptimizedImage
                   src={logoUrl}
@@ -204,14 +211,27 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 focus-stage">
             {beliefs.map((b, idx) => {
               const isOpen = openBeliefId === b.id;
               return (
-                <RevealCard key={b.id} delayMs={idx * 60}>
+                <RevealCard key={b.id} delayMs={idx * 55} className="focus-stage-item">
                   <div
-                    onClick={() => setOpenBeliefId(isOpen ? null : b.id)}
-                    className={`h-full rounded-2xl p-6 border transition-all cursor-pointer shadow-soft ${
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isOpen}
+                    onClick={() => {
+                      beliefFreq.record();
+                      setOpenBeliefId(isOpen ? null : b.id);
+                    }}
+                    onKeyDown={e => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        beliefFreq.record();
+                        setOpenBeliefId(isOpen ? null : b.id);
+                      }
+                    }}
+                    className={`h-full rounded-2xl p-6 border transition-all cursor-pointer shadow-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-alliance-400 ${
                       isOpen
                         ? 'bg-alliance-600 border-alliance-600 text-white shadow-card'
                         : 'bg-white border-slate-200/70 hover:border-alliance-300'
@@ -222,6 +242,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                         {b.title}
                       </h3>
                       <ChevronDown
+                        style={{ transitionDuration: `${beliefFreq.durationMs(220)}ms` }}
                         className={`w-5 h-5 flex-shrink-0 transition-transform ${
                           isOpen ? 'rotate-180 text-white' : 'text-alliance-600'
                         }`}
@@ -230,7 +251,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                     <p className={`text-sm leading-relaxed ${isOpen ? 'text-white/90' : 'text-slate-600'}`}>
                       {b.summary}
                     </p>
-                    {isOpen && (
+                    <ExpandableSurface open={isOpen} motionScale={beliefFreq.scale}>
                       <div className="mt-4 pt-4 border-t border-white/20 space-y-2">
                         <p className="text-white/85 text-xs leading-relaxed">{b.fullExplanation}</p>
                         <div className="flex flex-wrap gap-1.5 pt-1">
@@ -244,7 +265,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                           ))}
                         </div>
                       </div>
-                    )}
+                    </ExpandableSurface>
                   </div>
                 </RevealCard>
               );

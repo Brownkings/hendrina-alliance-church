@@ -87,7 +87,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
       {/* Senior Pastor Spotlight */}
       <section className="py-20 bg-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealCard className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-cream-50 rounded-2xl p-8 sm:p-10 border border-cream-200 shadow-soft">
+          <RevealCard variant="mask-up" className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center bg-cream-50 rounded-2xl p-8 sm:p-10 border border-cream-200 shadow-soft">
             <div className="lg:col-span-4 flex justify-center">
               <div className="w-56 h-56 rounded-2xl bg-alliance-100 text-alliance-700 flex items-center justify-center border border-alliance-200 shadow-inner">
                 <User className="w-24 h-24 stroke-[1.3]" />
@@ -131,11 +131,11 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
             Pastoral Staff
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
             {pastoralTeam.map((member, idx) => {
               const tab = getCardTab(member.id);
               return (
-                <RevealCard key={member.id} delayMs={idx * 90}>
+                <RevealCard key={member.id} delayMs={idx * 70} className="focus-stage-item">
                   <div
                     onClick={() => openStaffModal(member)}
                     className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft hover:shadow-card transition-all cursor-pointer flex flex-col"
@@ -223,9 +223,9 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
             Ministry Leaders
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 focus-stage">
             {ministryLeaders.map((item, idx) => (
-              <RevealCard key={item.id} delayMs={idx * 65}>
+              <RevealCard key={item.id} delayMs={idx * 55} className="focus-stage-item">
                 <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft space-y-3">
                   <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
                     {getMinistryIcon(item.iconName)}
@@ -270,7 +270,7 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
               </ul>
             </RevealCard>
 
-            <RevealCard delayMs={120} className="lg:col-span-6">
+            <RevealCard variant="mask-up" delayMs={120} className="lg:col-span-6">
               <ViewfinderFrame
                 label="PRAYER & WORD"
                 className="rounded-2xl shadow-card border border-slate-100"

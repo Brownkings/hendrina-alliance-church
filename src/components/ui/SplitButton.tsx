@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { DirectionalVariant } from './DirectionalButton';
+import { useInteractionFrequency } from '../../hooks/useInteractionFrequency';
 
 export interface SplitMenuItem {
   label: string;
@@ -42,7 +43,7 @@ const STYLE_MAP: Record<'crimson' | 'alliance' | 'white', { primary: string; tog
 };
 
 const SIZE_MAP = {
-  sm: { primary: 'px-3.5 py-2 text-xs', toggle: 'px-2 py-2', radius: 'rounded-lg' },
+  sm: { primary: 'px-3.5 py-2 text-xs', toggle: 'px-2.5 py-2 min-w-[36px]', radius: 'rounded-lg' },
   md: { primary: 'px-5 py-2.5 text-sm', toggle: 'px-2.5 py-2.5', radius: 'rounded-xl' },
   lg: { primary: 'px-7 py-3.5 text-base', toggle: 'px-3 py-3.5', radius: 'rounded-xl' }
 };
@@ -60,6 +61,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const primaryRef = useRef<HTMLButtonElement | null>(null);
+  const menuFreq = useInteractionFrequency('split-menu');
 
   const st = STYLE_MAP[variant as Exclude<DirectionalVariant, 'outline-white' | 'outline-alliance'>];
   const sz = SIZE_MAP[size];
@@ -98,7 +100,7 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
         onMouseMove={updateOrigin}
         onClick={onPrimaryClick}
         style={{ ['--fill-color' as string]: st.fill }}
-        className={`directional-btn inline-flex items-center justify-center gap-2 font-semibold transition-colors duration-300 whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-alliance-400 rounded-l-${size === 'sm' ? 'lg' : 'xl'} ${sz.primary} ${st.primary}`}
+        className={`directional-btn inline-flex items-center justify-center gap-2 font-semibold transition-all duration-150 active:scale-[0.98] whitespace-nowrap focus:outline-none focus-visible:ring-2 focus-visible:ring-alliance-400 rounded-l-${size === 'sm' ? 'lg' : 'xl'} ${sz.primary} ${st.primary}`}
       >
         <span className="inline-flex items-center gap-2">{label}</span>
       </button>
@@ -108,18 +110,23 @@ export const SplitButton: React.FC<SplitButtonProps> = ({
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={ariaLabel}
-        onClick={() => setOpen(v => !v)}
-        className={`inline-flex items-center justify-center border-l transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-alliance-400 rounded-r-${size === 'sm' ? 'lg' : 'xl'} ${st.divider} ${sz.toggle} ${st.toggle}`}
+        onClick={() => {
+          menuFreq.record();
+          setOpen(v => !v);
+        }}
+        className={`inline-flex items-center justify-center border-l transition-all duration-150 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-alliance-400 rounded-r-${size === 'sm' ? 'lg' : 'xl'} ${st.divider} ${sz.toggle} ${st.toggle}`}
       >
         <ChevronDown
-          className={`w-4 h-4 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
+          style={{ transitionDuration: `${menuFreq.durationMs(200)}ms` }}
+          className={`w-4 h-4 transition-transform ${open ? 'rotate-180' : ''}`}
         />
       </button>
 
       {open && (
         <div
           role="menu"
-          className={`absolute top-full mt-2 min-w-[235px] bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-50 text-left animate-in fade-in zoom-in-95 duration-150 ${
+          style={{ animationDuration: `${menuFreq.durationMs(150)}ms` }}
+          className={`absolute top-full mt-2 min-w-[235px] bg-white rounded-xl border border-slate-200 shadow-2xl py-1.5 z-50 text-left animate-in fade-in zoom-in-95 ${
             align === 'right' ? 'right-0' : 'left-0'
           }`}
         >

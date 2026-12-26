@@ -4,24 +4,32 @@ import { useChurch } from '../../context/ChurchContext';
 import { DrawnInput } from '../ui/FormFields';
 import { DirectionalButton } from '../ui/DirectionalButton';
 import { SpinningStamp } from '../ui/SpinningStamp';
+import { SuccessPulse } from '../ui/SuccessPulse';
+import { ExpandableSurface } from '../ui/ExpandableSurface';
+import { BlurIconSwap } from '../ui/BlurIconSwap';
 
 export const GiveModal: React.FC = () => {
   const { isGiveOpen, closeGive } = useChurch();
   const [amount, setAmount] = useState('250');
   const [customAmount, setCustomAmount] = useState('');
+  const [showCustomAmount, setShowCustomAmount] = useState(false);
   const [fund, setFund] = useState('General Tithes & Offerings');
+  const [showMoreFunds, setShowMoreFunds] = useState(false);
   const [frequency, setFrequency] = useState<'one-time' | 'monthly'>('one-time');
   const [isCopied, setIsCopied] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
 
   if (!isGiveOpen) return null;
 
-  const presetAmounts = ['100', '250', '500', '1000', '2500'];
-  const funds = [
+  // Hick's Law: 3 core preset amounts + Other expander
+  const presetAmounts = ['100', '250', '500'];
+  const primaryFunds = [
     'General Tithes & Offerings',
     'Community Outreach & Food Distribution',
+    "Youth & Children's Ministry"
+  ];
+  const extraFunds = [
     'Church Building & Maintenance',
-    "Youth & Children's Ministry",
     'Missions'
   ];
 
@@ -46,7 +54,7 @@ Reference: Your Initials + Surname / Tithe`;
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 py-6"
       onClick={() => {
         setIsSuccess(false);
         closeGive();
@@ -64,7 +72,7 @@ Reference: Your Initials + Surname / Tithe`;
               closeGive();
             }}
             aria-label="Close Give modal"
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -87,7 +95,9 @@ Reference: Your Initials + Surname / Tithe`;
           {isSuccess ? (
             <div className="text-center py-6 space-y-4">
               <div className="flex justify-center">
-                <SpinningStamp tone="alliance" size="md" text="THANK YOU • GENEROSITY • BLESSING • " />
+                <SuccessPulse active={isSuccess} tone="alliance" rounded="full">
+                  <SpinningStamp tone="alliance" size="md" text="THANK YOU • GENEROSITY • BLESSING • " />
+                </SuccessPulse>
               </div>
               <h4 className="text-2xl font-bold text-alliance-900">
                 Thank You for Your Generosity!
@@ -137,55 +147,79 @@ Reference: Your Initials + Surname / Tithe`;
                 </button>
               </div>
 
-              {/* Preset Amount Color on Select (Default R250) */}
+              {/* Preset Amount Color on Select — Hick's Law (3 primary presets + expandable Other) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-2">
                   Select Amount (ZAR)
                 </label>
-                <div className="grid grid-cols-5 gap-2 mb-3">
-                  {presetAmounts.map(preset => (
-                    <button
-                      key={preset}
-                      type="button"
-                      aria-pressed={amount === preset && !customAmount}
-                      onClick={() => {
-                        setAmount(preset);
-                        setCustomAmount('');
-                      }}
-                      className={`py-2.5 rounded-xl border-2 text-sm font-bold transition-all ${
-                        amount === preset && !customAmount
-                          ? 'border-alliance-600 bg-alliance-600 text-white shadow-sm -translate-y-0.5'
-                          : 'border-cream-200 bg-cream-50 text-slate-700 hover:border-alliance-300'
-                      }`}
-                    >
-                      R{preset}
-                    </button>
-                  ))}
+                <div className="grid grid-cols-4 gap-2">
+                  {presetAmounts.map(preset => {
+                    const selected = amount === preset && !showCustomAmount && !customAmount;
+                    return (
+                      <button
+                        key={preset}
+                        type="button"
+                        aria-pressed={selected}
+                        onClick={() => {
+                          setAmount(preset);
+                          setCustomAmount('');
+                          setShowCustomAmount(false);
+                        }}
+                        className={`min-h-[44px] py-2.5 rounded-xl border-2 text-sm font-bold transition-all active:scale-95 ${
+                          selected
+                            ? 'border-alliance-600 bg-alliance-600 text-white shadow-sm -translate-y-0.5'
+                            : 'border-cream-200 bg-cream-50 text-slate-700 hover:border-alliance-300'
+                        }`}
+                      >
+                        R{preset}
+                      </button>
+                    );
+                  })}
+                  <button
+                    type="button"
+                    aria-expanded={showCustomAmount}
+                    aria-pressed={showCustomAmount || Boolean(customAmount)}
+                    onClick={() => {
+                      setShowCustomAmount(v => !v);
+                      if (!showCustomAmount) setAmount('');
+                    }}
+                    className={`min-h-[44px] py-2.5 rounded-xl border-2 text-sm font-bold transition-all active:scale-95 ${
+                      showCustomAmount || Boolean(customAmount)
+                        ? 'border-[#b91c1c] bg-[#b91c1c] text-white shadow-sm -translate-y-0.5'
+                        : 'border-cream-200 bg-cream-50 text-slate-700 hover:border-alliance-300'
+                    }`}
+                  >
+                    Other
+                  </button>
                 </div>
-                <DrawnInput
-                  type="number"
-                  placeholder="Other amount (R)..."
-                  value={customAmount}
-                  onChange={e => {
-                    setCustomAmount(e.target.value);
-                    setAmount('');
-                  }}
-                  className="font-semibold"
-                />
+                <ExpandableSurface open={showCustomAmount || Boolean(customAmount)}>
+                  <div className="pt-3">
+                    <DrawnInput
+                      type="number"
+                      placeholder="Enter custom amount (R)..."
+                      value={customAmount}
+                      onChange={e => {
+                        setCustomAmount(e.target.value);
+                        setAmount('');
+                      }}
+                      className="font-semibold"
+                    />
+                  </div>
+                </ExpandableSurface>
               </div>
 
-              {/* Fund Designation Color-on-Select Pills */}
+              {/* Fund Designation — Hick's Law (3 primary funds + inline expand) */}
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-2">
                   Fund Designation
                 </label>
                 <div className="flex flex-wrap gap-1.5">
-                  {funds.map(f => (
+                  {primaryFunds.map(f => (
                     <button
                       key={f}
                       type="button"
                       onClick={() => setFund(f)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
+                      className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all active:scale-95 ${
                         fund === f
                           ? 'bg-alliance-600 border-alliance-600 text-white'
                           : 'bg-cream-50 border-cream-200 text-slate-600 hover:border-alliance-300'
@@ -194,7 +228,33 @@ Reference: Your Initials + Surname / Tithe`;
                       {f}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    aria-expanded={showMoreFunds}
+                    onClick={() => setShowMoreFunds(v => !v)}
+                    className="px-3 py-2 rounded-lg text-xs font-semibold border border-dashed border-alliance-300 text-alliance-700 bg-white hover:bg-alliance-50 transition-colors"
+                  >
+                    {showMoreFunds ? 'Fewer funds' : 'More funds +'}
+                  </button>
                 </div>
+                <ExpandableSurface open={showMoreFunds || extraFunds.includes(fund)}>
+                  <div className="flex flex-wrap gap-1.5 pt-2">
+                    {extraFunds.map(f => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setFund(f)}
+                        className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all active:scale-95 ${
+                          fund === f
+                            ? 'bg-alliance-600 border-alliance-600 text-white'
+                            : 'bg-cream-50 border-cream-200 text-slate-600 hover:border-alliance-300'
+                        }`}
+                      >
+                        {f}
+                      </button>
+                    ))}
+                  </div>
+                </ExpandableSurface>
               </div>
 
               {/* Direct EFT Banking Details */}
@@ -204,23 +264,25 @@ Reference: Your Initials + Surname / Tithe`;
                     <Building className="w-4 h-4 text-alliance-600" />
                     Direct EFT Banking Details
                   </span>
-                  <button
-                    type="button"
-                    onClick={handleCopyBanking}
-                    className="text-alliance-600 font-semibold flex items-center gap-1 hover:underline"
-                  >
-                    {isCopied ? (
-                      <>
-                        <Check className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="w-3.5 h-3.5" />
-                        <span>Copy</span>
-                      </>
-                    )}
-                  </button>
+                  <SuccessPulse active={isCopied} tone="emerald" rounded="lg">
+                    <button
+                      type="button"
+                      onClick={handleCopyBanking}
+                      className={`min-h-[36px] px-3 py-1.5 rounded-lg font-semibold flex items-center gap-1.5 transition-colors active:scale-95 ${
+                        isCopied
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                          : 'bg-white text-alliance-700 border border-slate-200 hover:bg-alliance-50'
+                      }`}
+                    >
+                      <BlurIconSwap
+                        active={isCopied}
+                        idleIcon={<Copy className="w-3.5 h-3.5" />}
+                        activeIcon={<Check className="w-3.5 h-3.5 text-emerald-600" />}
+                        className="w-3.5 h-3.5"
+                      />
+                      <span>{isCopied ? 'Copied!' : 'Copy'}</span>
+                    </button>
+                  </SuccessPulse>
                 </div>
                 <div className="grid grid-cols-2 gap-1 text-[11px] text-slate-600">
                   <p><strong>Bank:</strong> FNB</p>

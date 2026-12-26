@@ -6,14 +6,14 @@ import { RevealCard } from '../components/ui/RevealCard';
 import { DrawnInput, ResizingTextarea } from '../components/ui/FormFields';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { SwellingRing } from '../components/ui/SwellingRing';
+import { SuccessPulse } from '../components/ui/SuccessPulse';
 
+// Hick's Law: 4 focused inquiry subjects
 const SUBJECTS = [
   { id: 'general', label: 'General Inquiry' },
   { id: 'prayer', label: 'Prayer Request' },
   { id: 'visit', label: 'Planning a Visit' },
-  { id: 'ministry', label: 'Ministry Info' },
-  { id: 'event', label: 'Events' },
-  { id: 'support', label: 'Counseling' }
+  { id: 'support', label: 'Ministry & Counseling' }
 ];
 
 export const ContactPage: React.FC = () => {
@@ -59,8 +59,8 @@ export const ContactPage: React.FC = () => {
       {/* Contact Info Grid */}
       <section className="py-16 bg-cream-50 border-b border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            <RevealCard delayMs={0}>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 focus-stage">
+            <RevealCard delayMs={0} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
                 <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
                   <MapPin className="w-6 h-6" />
@@ -73,13 +73,16 @@ export const ContactPage: React.FC = () => {
                   <br />
                   {CHURCH_CONTACT.area}
                 </p>
-                <a href="#map" className="inline-block text-xs font-semibold text-alliance-600 hover:underline pt-1">
+                <a
+                  href="#map"
+                  className="mt-2 min-h-[40px] px-4 py-2 rounded-lg bg-alliance-50 hover:bg-alliance-100 text-xs font-semibold text-alliance-700 inline-flex items-center justify-center transition-colors"
+                >
                   View on Map
                 </a>
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={70}>
+            <RevealCard delayMs={60} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
                 <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
                   <Phone className="w-6 h-6" />
@@ -97,14 +100,14 @@ export const ContactPage: React.FC = () => {
                 </p>
                 <a
                   href={`tel:${CHURCH_CONTACT.phone.replace(/[^+\d]/g, '')}`}
-                  className="inline-block text-xs font-semibold text-alliance-600 hover:underline pt-1"
+                  className="mt-2 min-h-[40px] px-4 py-2 rounded-lg bg-alliance-50 hover:bg-alliance-100 text-xs font-semibold text-alliance-700 inline-flex items-center justify-center transition-colors"
                 >
                   Call Now
                 </a>
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={140}>
+            <RevealCard delayMs={120} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
                 <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
                   <Mail className="w-6 h-6" />
@@ -122,14 +125,14 @@ export const ContactPage: React.FC = () => {
                 </p>
                 <a
                   href={`mailto:${CHURCH_CONTACT.email}`}
-                  className="inline-block text-xs font-semibold text-alliance-600 hover:underline pt-1"
+                  className="mt-2 min-h-[40px] px-4 py-2 rounded-lg bg-alliance-50 hover:bg-alliance-100 text-xs font-semibold text-alliance-700 inline-flex items-center justify-center transition-colors"
                 >
                   Send Email
                 </a>
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={210}>
+            <RevealCard delayMs={180} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
                 <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
                   <Clock className="w-6 h-6" />
@@ -180,7 +183,11 @@ export const ContactPage: React.FC = () => {
               <div className="bg-cream-50 rounded-2xl p-8 border border-cream-200">
                 {sent ? (
                   <div className="text-center py-10 space-y-3">
-                    <CheckCircle className="w-12 h-12 text-emerald-600 mx-auto" />
+                    <SuccessPulse active={sent} tone="emerald" rounded="full">
+                      <div className="w-16 h-16 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                        <CheckCircle className="w-10 h-10 text-emerald-600" />
+                      </div>
+                    </SuccessPulse>
                     <h3 className="text-2xl font-bold text-alliance-900">Message Sent!</h3>
                     <p className="text-slate-600 text-sm max-w-sm mx-auto">
                       Thank you, {form.firstName}. Our church office has received your message

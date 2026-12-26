@@ -4,6 +4,7 @@ import {
   MapPin,
   ChevronDown,
   Check,
+  CalendarPlus,
   Download,
   CheckCircle
 } from 'lucide-react';
@@ -15,6 +16,11 @@ import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { DrawnInput } from '../components/ui/FormFields';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { RubberBandStrip } from '../components/ui/RubberBandStrip';
+import { ExpandableSurface } from '../components/ui/ExpandableSurface';
+import { BlurIconSwap } from '../components/ui/BlurIconSwap';
+import { SuccessPulse } from '../components/ui/SuccessPulse';
+import { useInteractionFrequency } from '../hooks/useInteractionFrequency';
 
 interface CalendarPageProps {
   onPlanVisit: () => void;
@@ -35,6 +41,7 @@ export const CalendarPage: React.FC<CalendarPageProps> = () => {
   const [rsvpedEvents, setRsvpedEvents] = useState<Record<string, boolean>>({});
   const [newsletter, setNewsletter] = useState({ name: '', email: '' });
   const [newsletterSent, setNewsletterSent] = useState(false);
+  const eventFreq = useInteractionFrequency('calendar-events');
 
   const categories = ['All', 'Outreach', 'Youth', 'Prayer & Intercession', 'Family'];
 
@@ -88,15 +95,18 @@ END:VCALENDAR`;
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10">
             <h2 className="text-3xl font-bold text-alliance-900">Upcoming Events</h2>
 
-            {/* Color on Select Category Chips */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+            {/* Color on Select Category Chips + Rubber Band Past the Edge */}
+            <RubberBandStrip innerClassName="flex items-center gap-1.5 py-0.5">
               {categories.map(cat => (
                 <button
                   key={cat}
                   type="button"
                   aria-pressed={selectedCategory === cat}
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 whitespace-nowrap ${
+                  onClick={() => {
+                    eventFreq.record();
+                    setSelectedCategory(cat);
+                  }}
+                  className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 whitespace-nowrap active:scale-95 ${
                     selectedCategory === cat
                       ? 'bg-[#b91c1c] text-white shadow-sm scale-[1.03]'
                       : 'bg-white border border-slate-200 text-slate-600 hover:border-alliance-300 hover:text-alliance-700'
@@ -105,7 +115,7 @@ END:VCALENDAR`;
                   {cat}
                 </button>
               ))}
-            </div>
+            </RubberBandStrip>
           </div>
 
           <div className="space-y-4">
@@ -122,7 +132,11 @@ END:VCALENDAR`;
                   >
                     <button
                       type="button"
-                      onClick={() => setOpenEventId(isOpen ? null : ev.id)}
+                      aria-expanded={isOpen}
+                      onClick={() => {
+                        eventFreq.record();
+                        setOpenEventId(isOpen ? null : ev.id);
+                      }}
                       className="w-full p-6 text-left flex flex-col sm:flex-row sm:items-center gap-5"
                     >
                       <div
@@ -161,6 +175,7 @@ END:VCALENDAR`;
 
                       <div className="flex items-center gap-3 self-end sm:self-center">
                         <ChevronDown
+                          style={{ transitionDuration: `${eventFreq.durationMs(220)}ms` }}
                           className={`w-5 h-5 text-alliance-600 transition-transform ${
                             isOpen ? 'rotate-180' : ''
                           }`}
@@ -168,7 +183,7 @@ END:VCALENDAR`;
                       </div>
                     </button>
 
-                    {isOpen && (
+                    <ExpandableSurface open={isOpen} motionScale={eventFreq.scale}>
                       <div className="px-6 pb-6 pt-4 border-t border-slate-100 space-y-5">
                         <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
                           <ViewfinderFrame label="EVENT DETAILS" className="md:col-span-5 rounded-xl h-44 bg-slate-100">
@@ -189,30 +204,34 @@ END:VCALENDAR`;
 
                         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-100">
                           {featureFlags.enableEventRSVP ? (
-                            <SplitButton
-                              variant={hasRSVPed ? 'alliance' : 'crimson'}
-                              size="sm"
-                              ariaLabel="More event actions"
-                              label={
-                                hasRSVPed ? (
+                            <SuccessPulse active={Boolean(hasRSVPed)} tone="emerald" rounded="lg">
+                              <SplitButton
+                                variant={hasRSVPed ? 'alliance' : 'crimson'}
+                                size="sm"
+                                ariaLabel="More event actions"
+                                label={
                                   <>
-                                    <Check className="w-3.5 h-3.5" />
-                                    <span>Registered</span>
+                                    <BlurIconSwap
+                                      active={Boolean(hasRSVPed)}
+                                      motionScale={eventFreq.scale}
+                                      idleIcon={<CalendarPlus className="w-3.5 h-3.5" />}
+                                      activeIcon={<Check className="w-3.5 h-3.5" />}
+                                      className="w-3.5 h-3.5"
+                                    />
+                                    <span>{hasRSVPed ? 'Registered' : 'Register Free'}</span>
                                   </>
-                                ) : (
-                                  'Register Free'
-                                )
-                              }
-                              onPrimaryClick={() => handleRSVP(ev.id)}
-                              items={[
-                                {
-                                  label: 'Add to Calendar (.ics)',
-                                  description: 'Google Calendar, Apple, Outlook',
-                                  icon: <Download className="w-4 h-4" />,
-                                  onClick: () => handleDownloadICS(ev)
                                 }
-                              ]}
-                            />
+                                onPrimaryClick={() => handleRSVP(ev.id)}
+                                items={[
+                                  {
+                                    label: 'Add to Calendar (.ics)',
+                                    description: 'Google Calendar, Apple, Outlook',
+                                    icon: <Download className="w-4 h-4" />,
+                                    onClick: () => handleDownloadICS(ev)
+                                  }
+                                ]}
+                              />
+                            </SuccessPulse>
                           ) : (
                             <DirectionalButton
                               variant="outline-alliance"
@@ -223,12 +242,16 @@ END:VCALENDAR`;
                               <span>Add to Calendar (.ics)</span>
                             </DirectionalButton>
                           )}
-                          <span className="text-xs text-slate-500 font-medium">
+                          <span
+                            className={`text-xs font-semibold transition-colors ${
+                              hasRSVPed ? 'text-emerald-700' : 'text-slate-500'
+                            }`}
+                          >
                             {ev.rsvpCount} registered
                           </span>
                         </div>
                       </div>
-                    )}
+                    </ExpandableSurface>
                   </div>
                 </RevealCard>
               );
@@ -244,9 +267,9 @@ END:VCALENDAR`;
             Regular Programs
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 focus-stage">
             {regularPrograms.map((prog, idx) => (
-              <RevealCard key={prog.id} delayMs={idx * 65}>
+              <RevealCard key={prog.id} delayMs={idx * 55} className="focus-stage-item">
                 <div className="h-full rounded-2xl p-6 bg-cream-50 border border-cream-200 flex flex-col justify-between space-y-4 hover:border-alliance-300 transition-colors">
                   <div>
                     <h3 className="text-xl font-bold text-alliance-900">{prog.title}</h3>
@@ -271,9 +294,9 @@ END:VCALENDAR`;
             Annual Events
           </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 focus-stage">
             {annualEvents.map((ev, idx) => (
-              <RevealCard key={ev.id} delayMs={idx * 80}>
+              <RevealCard key={ev.id} delayMs={idx * 60} className="focus-stage-item">
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
                   <ViewfinderFrame label="ANNUAL EVENT" className="h-44">
                     <OptimizedImage
@@ -326,8 +349,12 @@ END:VCALENDAR`;
                 <h3 className="text-xl font-bold text-alliance-900 mb-5">Newsletter Signup</h3>
                 {newsletterSent ? (
                   <div className="text-center py-6 space-y-2">
-                    <CheckCircle className="w-10 h-10 text-emerald-600 mx-auto" />
-                    <p className="font-bold text-alliance-900">You're Subscribed!</p>
+                    <SuccessPulse active={newsletterSent} tone="emerald" rounded="full">
+                      <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center">
+                        <CheckCircle className="w-8 h-8 text-emerald-600" />
+                      </div>
+                    </SuccessPulse>
+                    <p className="font-bold text-alliance-900 pt-1">You're Subscribed!</p>
                     <p className="text-sm text-slate-600">
                       Thank you, {newsletter.name}. We'll keep you updated with church news.
                     </p>

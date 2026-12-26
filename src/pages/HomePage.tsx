@@ -51,8 +51,8 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* 2. Quick Info 3-Card Section (Pareto + Law of Proximity + Common Region + Card Slide-In) */}
       <section className="py-16 bg-cream-50 border-b border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-            <RevealCard delayMs={0}>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
+            <RevealCard delayMs={0} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
                 <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
                   <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
@@ -76,7 +76,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={90}>
+            <RevealCard delayMs={90} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
                 <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
                   <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
@@ -100,7 +100,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={180}>
+            <RevealCard delayMs={180} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
                 <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
                   <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
@@ -131,7 +131,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <RevealCard className="lg:col-span-6 space-y-5">
+            <RevealCard variant="mask-up" className="lg:col-span-6 space-y-5">
               <span className="inline-block text-xs font-bold uppercase tracking-widest text-crimson-600">
                 Welcome Home
               </span>
@@ -184,7 +184,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
 
           {/* Edge-Free Recreated Vision Poster Showcase */}
-          <RevealCard delayMs={140} className="mt-20 flex justify-center">
+          <RevealCard variant="mask-up" delayMs={120} className="mt-20 flex justify-center">
             <div className="w-full max-w-md rounded-2xl overflow-hidden shadow-card bg-[#EFECE6]">
               <VisionPoster />
             </div>
@@ -204,9 +204,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-10">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 mb-10 focus-stage">
             {upcomingEvents.map((ev, idx) => (
-              <RevealCard key={ev.id} delayMs={idx * 90}>
+              <RevealCard key={ev.id} delayMs={idx * 70} className="focus-stage-item">
                 <div
                   onClick={() => onNavigate('events')}
                   className={`h-full bg-white rounded-2xl p-6 border shadow-soft hover:shadow-card transition-all cursor-pointer flex gap-5 group relative ${
@@ -260,7 +260,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
       {/* 5. Featured Sermon & Next Steps */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <RevealCard className="rounded-2xl bg-cream-50 border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-soft">
+          <RevealCard variant="mask-up" className="rounded-2xl bg-cream-50 border border-cream-200 overflow-hidden grid grid-cols-1 lg:grid-cols-12 items-center shadow-soft">
             <ViewfinderFrame
               label="WATCH SERMON"
               onClick={() => onNavigate('sermons')}
@@ -312,7 +312,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </RevealCard>
 
           {/* Subtle Next Steps Quick Bar */}
-          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4 focus-stage">
             {[
               {
                 label: 'Connect',
@@ -347,7 +347,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                   ]
                 : [])
             ].map((item, idx) => (
-              <RevealCard key={item.label} delayMs={idx * 70}>
+              <RevealCard key={item.label} delayMs={idx * 60} className="focus-stage-item">
                 <button
                   type="button"
                   onClick={item.action}

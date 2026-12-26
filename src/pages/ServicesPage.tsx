@@ -35,7 +35,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
             Service Schedule
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
             {[
               {
                 day: 'Sunday',
@@ -74,7 +74,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 ]
               }
             ].map((service, idx) => (
-              <RevealCard key={idx} delayMs={idx * 90}>
+              <RevealCard key={idx} delayMs={idx * 70} className="focus-stage-item">
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
                   <div className={`${idx === 1 ? 'bg-[#b91c1c]' : 'bg-alliance-600'} text-white px-6 py-5 text-center`}>
                     <span className="text-xs font-semibold uppercase tracking-widest text-white/80 block">
@@ -134,7 +134,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={120} className="lg:col-span-6">
+            <RevealCard variant="mask-up" delayMs={120} className="lg:col-span-6">
               <ViewfinderFrame label="WHAT TO EXPECT" className="rounded-2xl shadow-card border border-slate-100">
                 <OptimizedImage
                   src={communityImage}
@@ -155,7 +155,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
             Children &amp; Youth Ministry
           </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
             <RevealCard delayMs={0}>
               <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
                 <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">

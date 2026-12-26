@@ -9,6 +9,7 @@ import {
   Tag,
   Info,
   CheckCircle,
+  EyeOff,
   RotateCcw,
   Printer,
   Search,
@@ -22,6 +23,10 @@ import { SwellingRing } from '../components/ui/SwellingRing';
 import { ResizingBlankInput, DrawnInput } from '../components/ui/FormFields';
 import { RevealCard } from '../components/ui/RevealCard';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { RubberBandStrip } from '../components/ui/RubberBandStrip';
+import { BlurIconSwap } from '../components/ui/BlurIconSwap';
+import { SuccessPulse } from '../components/ui/SuccessPulse';
+import { useInteractionFrequency } from '../hooks/useInteractionFrequency';
 
 interface SermonsPageProps {
   onPlanVisit: () => void;
@@ -45,6 +50,8 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSpeaker, setSelectedSpeaker] = useState('All');
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
+  const [savePulseKey, setSavePulseKey] = useState(0);
+  const tabFreq = useInteractionFrequency('sermon-tabs');
 
   const userAnswers = sermonNotesAnswers[selectedSermon.id] || {};
   const totalBlanks = selectedSermon.fillInTheBlankNotes.length;
@@ -160,14 +167,16 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                 </div>
                 <button
                   type="button"
+                  aria-label={isPlayingAudio ? 'Pause sermon audio' : 'Play sermon audio'}
                   onClick={() => setIsPlayingAudio(!isPlayingAudio)}
-                  className="mt-2 w-12 h-12 rounded-full bg-white text-alliance-800 flex items-center justify-center mx-auto shadow-lg"
+                  className="mt-2 w-14 h-14 rounded-full bg-white text-alliance-800 flex items-center justify-center mx-auto shadow-lg active:scale-95 transition-transform"
                 >
-                  {isPlayingAudio ? (
-                    <Pause className="w-5 h-5 fill-alliance-800" />
-                  ) : (
-                    <Play className="w-5 h-5 ml-0.5 fill-alliance-800" />
-                  )}
+                  <BlurIconSwap
+                    active={isPlayingAudio}
+                    idleIcon={<Play className="w-6 h-6 ml-0.5 fill-alliance-800" />}
+                    activeIcon={<Pause className="w-6 h-6 fill-alliance-800" />}
+                    className="w-6 h-6"
+                  />
                 </button>
               </div>
             </div>
@@ -175,7 +184,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
 
           {/* Metadata Tabs (Progressive Disclosure) */}
           <div className="p-6 sm:p-8 border-b border-slate-100">
-            <div className="flex border-b border-slate-200 gap-6 mb-6 overflow-x-auto no-scrollbar">
+            <RubberBandStrip innerClassName="flex border-b border-slate-200 gap-6 mb-6 min-w-max">
               {(
                 [
                   { id: 'info', label: 'Info & Summary', icon: Info },
@@ -189,8 +198,12 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`pb-3 text-sm font-semibold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
+                    onClick={() => {
+                      tabFreq.record();
+                      setActiveTab(tab.id);
+                    }}
+                    style={{ transitionDuration: `${tabFreq.durationMs(180)}ms` }}
+                    className={`min-h-[44px] pb-3 text-sm font-semibold flex items-center gap-1.5 border-b-2 transition-all whitespace-nowrap ${
                       activeTab === tab.id
                         ? 'border-[#b91c1c] text-alliance-800'
                         : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -201,7 +214,7 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   </button>
                 );
               })}
-            </div>
+            </RubberBandStrip>
 
             {activeTab === 'info' && (
               <div className="space-y-2">
@@ -250,9 +263,17 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
             <div className="p-6 sm:p-8 bg-cream-50">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
                 <div>
-                  <h3 className="text-xl font-bold text-alliance-900 flex items-center gap-2">
+                  <h3 className="text-xl font-bold text-alliance-900 flex flex-wrap items-center gap-2">
                     <Sparkles className="w-5 h-5 text-alliance-600" />
                     <span>Fill-in-the-Blank Sermon Notes</span>
+                    {savePulseKey > 0 && (
+                      <SuccessPulse triggerKey={savePulseKey} tone="emerald" rounded="full">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-semibold">
+                          <CheckCircle className="w-3 h-3" />
+                          <span>Saved</span>
+                        </span>
+                      </SuccessPulse>
+                    )}
                   </h3>
                   <p className="text-xs text-slate-600 mt-0.5">
                     Type straight into the blanks — fields expand as you write and save automatically.
@@ -262,19 +283,25 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   <button
                     type="button"
                     onClick={() => setShowCheck(!showCheck)}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors ${
+                    className={`min-h-[44px] px-4 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors active:scale-95 ${
                       showCheck
                         ? 'bg-alliance-600 text-white'
                         : 'bg-white border border-slate-300 text-slate-700 hover:bg-slate-50'
                     }`}
                   >
-                    <CheckCircle className="w-3.5 h-3.5" />
+                    <BlurIconSwap
+                      active={showCheck}
+                      idleIcon={<CheckCircle className="w-4 h-4" />}
+                      activeIcon={<EyeOff className="w-4 h-4" />}
+                      className="w-4 h-4"
+                    />
                     <span>{showCheck ? 'Hide Check' : 'Check Answers'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="p-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+                    aria-label="Print Notes"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-95 transition-all"
                     title="Print Notes"
                   >
                     <Printer className="w-4 h-4" />
@@ -284,8 +311,10 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                     onClick={() => {
                       resetSermonNotes(selectedSermon.id);
                       setShowCheck(false);
+                      setSavePulseKey(0);
                     }}
-                    className="p-2 rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50"
+                    aria-label="Reset Notes"
+                    className="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 active:scale-95 transition-all"
                     title="Reset"
                   >
                     <RotateCcw className="w-4 h-4" />
@@ -333,9 +362,10 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                           status={status}
                           value={currentVal}
                           placeholder="type here"
-                          onChange={e =>
-                            setSermonNoteAnswer(selectedSermon.id, note.id, e.target.value)
-                          }
+                          onChange={e => {
+                            setSermonNoteAnswer(selectedSermon.id, note.id, e.target.value);
+                            setSavePulseKey(k => k + 1);
+                          }}
                         />
                         {showCheck && (
                           <span className="text-[11px] text-slate-500 font-medium mt-0.5">
@@ -359,9 +389,9 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
           <h3 className="text-2xl font-bold text-alliance-900 mb-6">
             Up Next in "{selectedSermon.series}"
           </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 focus-stage">
             {upNextInSeries.map((s, idx) => (
-              <RevealCard key={s.id} delayMs={idx * 80}>
+              <RevealCard key={s.id} delayMs={idx * 60} className="focus-stage-item">
                 <div
                   onClick={() => {
                     setSelectedSermon(s);
@@ -424,9 +454,9 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 focus-stage">
             {filteredSermons.map((s, idx) => (
-              <RevealCard key={s.id} delayMs={idx * 70}>
+              <RevealCard key={s.id} delayMs={idx * 55} className="focus-stage-item">
                 <div
                   onClick={() => {
                     setSelectedSermon(s);

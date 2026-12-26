@@ -20,6 +20,7 @@ import { SplitButton } from '../ui/SplitButton';
 import { SpinningStamp } from '../ui/SpinningStamp';
 import { SwellingRing } from '../ui/SwellingRing';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { SuccessPulse } from '../ui/SuccessPulse';
 
 export interface RoadToTicketFlowProps {
   initialService?: string;
@@ -310,9 +311,11 @@ END:VCALENDAR`;
                 </div>
               </div>
 
-              <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-[11px] font-mono font-bold tracking-wider">
-                {passCode}
-              </span>
+              <SuccessPulse active={step === 3} tone="emerald" rounded="lg" className="flex-shrink-0">
+                <span className="px-2.5 py-1 rounded-lg bg-white/15 backdrop-blur-sm text-[11px] font-mono font-bold tracking-wider whitespace-nowrap">
+                  {passCode}
+                </span>
+              </SuccessPulse>
             </div>
 
             {/* Perforated Tear Line with Semicircular Notches */}

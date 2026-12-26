@@ -3,21 +3,21 @@ import { X, Send, Shield, CheckCircle } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { DrawnInput, ResizingTextarea } from '../ui/FormFields';
 import { DirectionalButton } from '../ui/DirectionalButton';
+import { SuccessPulse } from '../ui/SuccessPulse';
 
+// Hick's Law: 4 focused prayer categories mapped to existing PrayerRequest union values
 const CATEGORIES = [
-  'Health & Healing',
-  'Family & Marriage',
-  'Financial & Jobs',
-  'Spiritual Growth',
-  'Praise & Thanksgiving',
-  'Other'
+  { label: 'Health & Healing', value: 'Health & Healing' },
+  { label: 'Family & Marriage', value: 'Family & Marriage' },
+  { label: 'Guidance & Provision', value: 'Financial & Jobs' },
+  { label: 'Praise & Other', value: 'Praise & Thanksgiving' }
 ] as const;
 
 export const PrayerRequestModal: React.FC = () => {
   const { isPrayerOpen, closePrayer, submitPrayerRequest } = useChurch();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
-  const [category, setCategory] = useState<(typeof CATEGORIES)[number]>('Health & Healing');
+  const [category, setCategory] = useState<(typeof CATEGORIES)[number]['value']>('Health & Healing');
   const [requestText, setRequestText] = useState('');
   const [isConfidential, setIsConfidential] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -46,7 +46,7 @@ export const PrayerRequestModal: React.FC = () => {
 
   return (
     <div
-      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 overflow-y-auto bg-alliance-950/70 backdrop-blur-sm flex items-start sm:items-center justify-center p-4 py-6"
       onClick={handleClose}
     >
       <div
@@ -58,7 +58,7 @@ export const PrayerRequestModal: React.FC = () => {
             type="button"
             onClick={handleClose}
             aria-label="Close Prayer modal"
-            className="absolute top-5 right-5 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
+            className="absolute top-4 right-4 w-11 h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors active:scale-95"
           >
             <X className="w-5 h-5" />
           </button>
@@ -75,9 +75,11 @@ export const PrayerRequestModal: React.FC = () => {
         <div className="p-6 sm:p-8">
           {isSubmitted ? (
             <div className="text-center py-6 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-alliance-100 text-alliance-600 flex items-center justify-center mx-auto">
-                <CheckCircle className="w-10 h-10" />
-              </div>
+              <SuccessPulse active={isSubmitted} tone="emerald" rounded="full">
+                <div className="w-16 h-16 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto border border-emerald-200">
+                  <CheckCircle className="w-10 h-10" />
+                </div>
+              </SuccessPulse>
               <h4 className="text-2xl font-bold text-alliance-900">We Are Praying With You</h4>
               <p className="text-slate-600 text-sm max-w-sm mx-auto">
                 Our pastoral team has received your request and is standing in faith with you.
@@ -116,16 +118,16 @@ export const PrayerRequestModal: React.FC = () => {
                 <div className="flex flex-wrap gap-1.5">
                   {CATEGORIES.map(cat => (
                     <button
-                      key={cat}
+                      key={cat.value}
                       type="button"
-                      onClick={() => setCategory(cat)}
-                      className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all ${
-                        category === cat
+                      onClick={() => setCategory(cat.value)}
+                      className={`px-3 py-2 rounded-lg text-xs font-semibold border transition-all active:scale-95 ${
+                        category === cat.value
                           ? 'bg-alliance-600 border-alliance-600 text-white shadow-sm'
                           : 'bg-cream-50 border-cream-200 text-slate-600 hover:border-alliance-300'
                       }`}
                     >
-                      {cat}
+                      {cat.label}
                     </button>
                   ))}
                 </div>
