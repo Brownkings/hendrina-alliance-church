@@ -1,12 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Menu, X, Heart, ChevronRight, ChevronDown, Phone, Copy, Check, Sparkles, BookOpen, Users } from 'lucide-react';
+import { Heart, ChevronRight, ChevronDown, Phone, Copy, Check, Sparkles, BookOpen, Users } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
 import { AssembledLink } from '../ui/AssembledLink';
 import { SplitButton } from '../ui/SplitButton';
 import { DirectionalButton } from '../ui/DirectionalButton';
 import { ChurchLogo } from './ChurchLogo';
-import { BlurIconSwap } from '../ui/BlurIconSwap';
 import { SuccessPulse } from '../ui/SuccessPulse';
 import { useInteractionFrequency } from '../../hooks/useInteractionFrequency';
 
@@ -52,6 +51,15 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLog
       document.removeEventListener('keydown', handleKey);
     };
   }, []);
+
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [isMobileMenuOpen]);
 
   // Hick's Law: 5 focused top-level items on desktop (Home via brand logo, Leadership inside About)
   const desktopLinks = [
@@ -278,24 +286,38 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLog
               </div>
             )}
 
-            {/* Mobile Menu Toggle — Fitts's Law (44x44) + Blur Icon Crossfade */}
+            {/* Mobile Menu Toggle — Fitts's Law (44x44) + Animated 3-Bar Spring Morph */}
             <button
               type="button"
               onClick={() => {
                 navMenuFreq.record();
-                setIsMobileMenuOpen(!isMobileMenuOpen);
+                setIsMobileMenuOpen(v => !v);
               }}
               aria-label="Toggle navigation menu"
               aria-expanded={isMobileMenuOpen}
-              className="md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 border border-slate-200 transition-colors active:scale-95"
+              className={`md:hidden min-w-[44px] min-h-[44px] flex items-center justify-center rounded-lg border transition-colors active:scale-95 ${
+                isMobileMenuOpen
+                  ? 'bg-alliance-50 border-alliance-300 text-alliance-700'
+                  : 'text-slate-700 hover:bg-slate-100 border-slate-200'
+              }`}
             >
-              <BlurIconSwap
-                active={isMobileMenuOpen}
-                motionScale={navMenuFreq.scale}
-                idleIcon={<Menu className="w-6 h-6" />}
-                activeIcon={<X className="w-6 h-6" />}
-                className="w-6 h-6"
-              />
+              <span className="relative w-5 h-4 flex flex-col justify-between" aria-hidden="true">
+                <span
+                  className={`hamburger-bar block w-5 h-[2px] rounded-full bg-current ${
+                    isMobileMenuOpen ? 'translate-y-[7px] rotate-45' : ''
+                  }`}
+                />
+                <span
+                  className={`hamburger-bar block w-5 h-[2px] rounded-full bg-current ${
+                    isMobileMenuOpen ? 'opacity-0 translate-x-2 scale-x-0' : ''
+                  }`}
+                />
+                <span
+                  className={`hamburger-bar block w-5 h-[2px] rounded-full bg-current ${
+                    isMobileMenuOpen ? '-translate-y-[7px] -rotate-45' : ''
+                  }`}
+                />
+              </span>
             </button>
           </div>
         </div>
@@ -313,51 +335,73 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLog
         </div>
       )}
 
-      {/* Mobile Slide-Out Drawer */}
-      {isMobileMenuOpen && (
+      {/* Mobile Slide-Out Drawer — Always mounted for smooth bouncy open & close */}
+      <div
+        aria-hidden={!isMobileMenuOpen}
+        className={`fixed inset-0 ${
+          isScrolled ? 'top-[76px]' : 'top-20'
+        } z-50 flex justify-end overflow-hidden md:hidden transition-all duration-250 ${
+          isMobileMenuOpen
+            ? 'opacity-100 pointer-events-auto bg-alliance-950/50 backdrop-blur-sm'
+            : 'opacity-0 pointer-events-none bg-alliance-950/0'
+        }`}
+        onClick={() => setIsMobileMenuOpen(false)}
+      >
         <div
-          className="fixed inset-0 top-20 z-50 bg-alliance-950/50 backdrop-blur-sm flex justify-end md:hidden"
-          onClick={() => setIsMobileMenuOpen(false)}
+          data-open={isMobileMenuOpen ? 'true' : 'false'}
+          className="mobile-drawer-panel w-full max-w-xs bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto overflow-x-hidden"
+          onClick={e => e.stopPropagation()}
         >
-          <div
-            className="w-full max-w-xs bg-white h-full shadow-2xl flex flex-col justify-between overflow-y-auto"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="p-5 space-y-6">
-              <div className="space-y-1">
-                {mobileLinks.map(link => (
-                  <button
-                    key={link.id}
-                    type="button"
-                    onClick={() => handleLinkClick(link.id)}
-                    className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-left transition-all ${
-                      currentPage === link.id
-                        ? 'bg-alliance-600 text-white shadow-sm'
-                        : 'text-slate-700 hover:bg-alliance-50 hover:text-alliance-700'
-                    }`}
-                  >
-                    <span>{link.label}</span>
-                    <ChevronRight className="w-4 h-4 opacity-60" />
-                  </button>
-                ))}
-              </div>
+          <div className="p-5 space-y-6">
+            <div className="space-y-1">
+              {mobileLinks.map((link, idx) => (
+                <button
+                  key={link.id}
+                  type="button"
+                  tabIndex={isMobileMenuOpen ? 0 : -1}
+                  data-open={isMobileMenuOpen ? 'true' : 'false'}
+                  style={{
+                    transitionDelay: isMobileMenuOpen ? `${70 + idx * 45}ms` : '0ms'
+                  }}
+                  onClick={() => handleLinkClick(link.id)}
+                  className={`drawer-cascade-item w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold text-left active:scale-[0.98] ${
+                    currentPage === link.id
+                      ? 'bg-alliance-600 text-white shadow-sm'
+                      : 'text-slate-700 hover:bg-alliance-50 hover:text-alliance-700'
+                  }`}
+                >
+                  <span>{link.label}</span>
+                  <ChevronRight className="w-4 h-4 opacity-60" />
+                </button>
+              ))}
+            </div>
 
-              <div className="p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-1.5">
-                <p className="text-xs font-bold uppercase tracking-wider text-alliance-700">
-                  Service Times
-                </p>
-                <p className="text-sm font-medium text-slate-800">
-                  Sunday: {CHURCH_CONTACT.sundayMorning} &amp; {CHURCH_CONTACT.sundayContemporary}
-                </p>
-                <p className="text-sm text-slate-600">
-                  Wednesday: {CHURCH_CONTACT.wednesdayTime}
-                </p>
-              </div>
+            <div
+              data-open={isMobileMenuOpen ? 'true' : 'false'}
+              style={{ transitionDelay: isMobileMenuOpen ? '390ms' : '0ms' }}
+              className="drawer-cascade-item p-4 rounded-xl bg-cream-50 border border-cream-200 space-y-1.5"
+            >
+              <p className="text-xs font-bold uppercase tracking-wider text-alliance-700">
+                Service Times
+              </p>
+              <p className="text-sm font-medium text-slate-800">
+                Sunday: {CHURCH_CONTACT.sundayMorning} &amp; {CHURCH_CONTACT.sundayContemporary}
+              </p>
+              <p className="text-sm text-slate-600">
+                Wednesday: {CHURCH_CONTACT.wednesdayTime}
+              </p>
+            </div>
 
-              {featureFlags.enableOnlineGiving && (
+            {featureFlags.enableOnlineGiving && (
+              <div
+                data-open={isMobileMenuOpen ? 'true' : 'false'}
+                style={{ transitionDelay: isMobileMenuOpen ? '440ms' : '0ms' }}
+                className="drawer-cascade-item"
+              >
                 <DirectionalButton
                   variant="alliance"
                   size="md"
+                  tabIndex={isMobileMenuOpen ? 0 : -1}
                   className="w-full"
                   onClick={() => {
                     setIsMobileMenuOpen(false);
@@ -367,22 +411,27 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLog
                   <Heart className="w-4 h-4" />
                   <span>Give Online</span>
                 </DirectionalButton>
-              )}
-            </div>
+              </div>
+            )}
+          </div>
 
-            <div className="p-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500">
-              <span>© 2026 Hendrina Alliance Church</span>
-              <a
-                href={`tel:${CHURCH_CONTACT.phone.replace(/[^+\d]/g, '')}`}
-                className="flex items-center gap-1 text-alliance-700 font-semibold"
-              >
-                <Phone className="w-3.5 h-3.5" />
-                <span>Call</span>
-              </a>
-            </div>
+          <div
+            data-open={isMobileMenuOpen ? 'true' : 'false'}
+            style={{ transitionDelay: isMobileMenuOpen ? '470ms' : '0ms' }}
+            className="drawer-cascade-item p-5 border-t border-slate-100 bg-slate-50 flex items-center justify-between text-xs text-slate-500"
+          >
+            <span>© 2026 Hendrina Alliance Church</span>
+            <a
+              tabIndex={isMobileMenuOpen ? 0 : -1}
+              href={`tel:${CHURCH_CONTACT.phone.replace(/[^+\d]/g, '')}`}
+              className="flex items-center gap-1 text-alliance-700 font-semibold"
+            >
+              <Phone className="w-3.5 h-3.5" />
+              <span>Call</span>
+            </a>
           </div>
         </div>
-      )}
+      </div>
     </>
   );
 };
