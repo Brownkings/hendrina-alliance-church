@@ -2,6 +2,7 @@ import React from 'react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { AssembledLink } from '../ui/AssembledLink';
 
 interface FooterProps {
   onNavigate: (page: string) => void;
@@ -55,13 +56,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
                 { id: 'contact', label: 'Contact' }
               ].map(link => (
                 <li key={link.id}>
-                  <button
-                    type="button"
+                  <AssembledLink
+                    underlineColor="white"
                     onClick={() => onNavigate(link.id)}
-                    className="text-slate-400 hover:text-white transition-colors"
+                    className="text-slate-400 hover:text-white pb-0.5"
                   >
                     {link.label}
-                  </button>
+                  </AssembledLink>
                 </li>
               ))}
             </ul>
@@ -78,21 +79,23 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               <li>{CHURCH_CONTACT.area}</li>
               <li className="pt-1">
                 Phone:{' '}
-                <a
+                <AssembledLink
                   href={`tel:${CHURCH_CONTACT.phone.replace(/[^+\d]/g, '')}`}
-                  className="hover:text-white transition-colors"
+                  underlineColor="white"
+                  className="hover:text-white pb-0.5"
                 >
                   {CHURCH_CONTACT.phone}
-                </a>
+                </AssembledLink>
               </li>
               <li>
                 Email:{' '}
-                <a
+                <AssembledLink
                   href={`mailto:${CHURCH_CONTACT.email}`}
-                  className="hover:text-white transition-colors"
+                  underlineColor="white"
+                  className="hover:text-white pb-0.5"
                 >
                   {CHURCH_CONTACT.email}
-                </a>
+                </AssembledLink>
               </li>
             </ul>
           </div>

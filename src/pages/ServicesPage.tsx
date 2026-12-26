@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { User, Layers, Sparkles, Check } from 'lucide-react';
 import { useChurch } from '../context/ChurchContext';
 import { RevealCard } from '../components/ui/RevealCard';
 import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
+import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { RoadToTicketFlow } from '../components/common/RoadToTicketFlow';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 
@@ -13,6 +14,15 @@ interface ServicesPageProps {
 export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   const { getImageBySlot, openGive, openPrayer } = useChurch();
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
+  const [selectedServicePreset, setSelectedServicePreset] = useState<string>('9am');
+
+  const handleReserveService = (serviceId: string) => {
+    setSelectedServicePreset(serviceId);
+    const el = document.getElementById('plan-visit-flow');
+    if (el) {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
 
   return (
     <div className="bg-white min-h-screen">
@@ -38,6 +48,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
             {[
               {
+                id: '9am',
                 day: 'Sunday',
                 time: '9:00 AM',
                 title: 'Morning Worship',
@@ -50,6 +61,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 ]
               },
               {
+                id: '11am',
                 day: 'Sunday',
                 time: '11:00 AM',
                 title: 'Contemporary Worship',
@@ -62,6 +74,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 ]
               },
               {
+                id: 'wednesday',
                 day: 'Wednesday',
                 time: '7:00 PM',
                 title: 'Midweek Bible Study',
@@ -74,7 +87,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                 ]
               }
             ].map((service, idx) => (
-              <RevealCard key={idx} delayMs={idx * 70} className="focus-stage-item">
+              <RevealCard key={service.id} delayMs={idx * 70} className="focus-stage-item">
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
                   <div className={`${idx === 1 ? 'bg-[#b91c1c]' : 'bg-alliance-600'} text-white px-6 py-5 text-center`}>
                     <span className="text-xs font-semibold uppercase tracking-widest text-white/80 block">
@@ -82,10 +95,10 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                     </span>
                     <span className="text-3xl font-bold mt-1 block">{service.time}</span>
                   </div>
-                  <div className="p-7 flex-1 space-y-4">
+                  <div className="p-7 flex-1 flex flex-col space-y-4">
                     <h3 className="text-xl font-bold text-alliance-900">{service.title}</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">{service.desc}</p>
-                    <ul className="space-y-2 pt-2">
+                    <ul className="space-y-2 pt-2 flex-1">
                       {service.items.map((item, i) => (
                         <li key={i} className="flex items-start gap-2 text-sm text-slate-700">
                           <Check className="w-4 h-4 text-alliance-600 flex-shrink-0 mt-0.5" />
@@ -93,6 +106,16 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                         </li>
                       ))}
                     </ul>
+                    <div className="pt-3">
+                      <DirectionalButton
+                        variant={idx === 1 ? 'crimson' : 'outline-alliance'}
+                        size="sm"
+                        className="w-full"
+                        onClick={() => handleReserveService(service.id)}
+                      >
+                        Reserve This Service
+                      </DirectionalButton>
+                    </div>
                   </div>
                 </div>
               </RevealCard>
@@ -236,36 +259,27 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="mt-14 pt-10 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
-            <button
-              type="button"
-              onClick={openPrayer}
-              className="px-5 py-2.5 rounded-xl bg-alliance-50 hover:bg-alliance-100 text-alliance-700 font-semibold text-sm transition-colors"
-            >
+            <DirectionalButton variant="outline-alliance" size="md" onClick={openPrayer}>
               Submit a Prayer Request
-            </button>
-            <button
-              type="button"
-              onClick={() => onNavigate('sermons')}
-              className="px-5 py-2.5 rounded-xl bg-alliance-50 hover:bg-alliance-100 text-alliance-700 font-semibold text-sm transition-colors"
-            >
+            </DirectionalButton>
+            <DirectionalButton variant="outline-alliance" size="md" onClick={() => onNavigate('sermons')}>
               Browse Sermons
-            </button>
-            <button
-              type="button"
-              onClick={openGive}
-              className="px-5 py-2.5 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-crimson-700 font-semibold text-sm transition-colors"
-            >
+            </DirectionalButton>
+            <DirectionalButton variant="crimson" size="md" onClick={openGive}>
               Give Online
-            </button>
+            </DirectionalButton>
           </div>
         </div>
       </section>
 
       {/* Plan Your Visit — Road to Ticket Flow */}
-      <section className="py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200">
+      <section
+        id="plan-visit-flow"
+        className="scroll-mt-24 py-12 sm:py-16 lg:py-20 bg-cream-50 border-t border-cream-200"
+      >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            <div className="lg:col-span-5 space-y-6">
+            <RevealCard variant="slide" className="lg:col-span-5 space-y-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-alliance-900">Plan Your Visit</h2>
               <div className="space-y-4 text-sm text-slate-700">
                 <div className="p-4 rounded-xl bg-white border border-slate-200/70">
@@ -281,16 +295,16 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                   <strong className="text-alliance-900">Questions?:</strong> Feel free to ask our greeters or ushers - they're happy to help!
                 </div>
               </div>
-            </div>
+            </RevealCard>
 
-            <div className="lg:col-span-7">
+            <RevealCard variant="slide" delayMs={100} className="lg:col-span-7">
               <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/80 shadow-card">
                 <h3 className="text-2xl font-bold text-alliance-900 mb-5">
                   Get Your Sunday Welcome Pass
                 </h3>
-                <RoadToTicketFlow notchBgClass="bg-white" />
+                <RoadToTicketFlow initialService={selectedServicePreset} notchBgClass="bg-white" />
               </div>
-            </div>
+            </RevealCard>
           </div>
         </div>
       </section>

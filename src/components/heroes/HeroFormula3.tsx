@@ -1,21 +1,24 @@
 import React from 'react';
-import { Clock, MapPin, Heart } from 'lucide-react';
+import { Clock, MapPin, Heart, BookOpen, Music } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { CHURCH_CONTACT } from '../../data/initialData';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { SplitButton } from '../ui/SplitButton';
+import { DirectionalButton } from '../ui/DirectionalButton';
 
 interface HeroProps {
   onPlanVisit: () => void;
   onWatchSermon: () => void;
 }
 
-export const HeroFormula3: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }) => {
-  const { featureFlags, openGive, getImageBySlot } = useChurch();
+export const HeroFormula3: React.FC<HeroProps> = ({ onWatchSermon }) => {
+  const { featureFlags, openGive, openPlanVisit, getImageBySlot } = useChurch();
   const heroImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
 
   return (
-    <section className="relative min-h-[78vh] flex items-center bg-alliance-950 overflow-hidden text-white">
-      <div className="absolute inset-0 z-0">
+    <section className="relative min-h-[78vh] flex items-center bg-alliance-950 text-white">
+      {/* overflow-hidden scoped here so SplitButton popover is never clipped */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <OptimizedImage
           src={heroImage}
           alt="Hendrina Alliance Fellowship"
@@ -38,21 +41,50 @@ export const HeroFormula3: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
             <p className="text-lg text-slate-200 font-normal leading-relaxed max-w-xl mb-8">
               Whether you're seeking spiritual growth, community connection, or simply exploring faith, we welcome you with open arms.
             </p>
-            <div className="flex flex-wrap gap-4">
-              <button
-                type="button"
-                onClick={onPlanVisit}
-                className="px-8 py-3.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-base shadow-lg transition-all"
-              >
-                Join Us for Worship
-              </button>
-              <button
-                type="button"
+            <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+              <SplitButton
+                variant="crimson"
+                size="lg"
+                align="left"
+                ariaLabel="Pick a specific worship service"
+                label="Join Us for Worship"
+                onPrimaryClick={() => openPlanVisit('9am')}
+                items={[
+                  {
+                    label: 'Sunday 9:00 AM',
+                    description: 'Morning Worship • Traditional & Hymns',
+                    icon: <Clock className="w-4 h-4 text-alliance-600" />,
+                    onClick: () => openPlanVisit('9am')
+                  },
+                  {
+                    label: 'Sunday 11:00 AM',
+                    description: 'Contemporary Worship • Coffee & Kids',
+                    icon: <Music className="w-4 h-4 text-[#b91c1c]" />,
+                    onClick: () => openPlanVisit('11am')
+                  },
+                  {
+                    label: 'Wednesday 7:00 PM',
+                    description: 'Midweek Bible Study & Prayer',
+                    icon: <BookOpen className="w-4 h-4 text-alliance-600" />,
+                    onClick: () => openPlanVisit('wednesday')
+                  }
+                ]}
+              />
+              <DirectionalButton
+                variant="outline-white"
+                size="lg"
+                className="w-auto min-w-[140px]"
                 onClick={featureFlags.enableOnlineGiving ? openGive : onWatchSermon}
-                className="px-8 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-base border border-white/40 backdrop-blur-sm transition-all"
               >
-                {featureFlags.enableOnlineGiving ? 'Give' : 'Watch Sermons'}
-              </button>
+                {featureFlags.enableOnlineGiving ? (
+                  <>
+                    <Heart className="w-4 h-4" />
+                    <span>Give</span>
+                  </>
+                ) : (
+                  'Watch Sermons'
+                )}
+              </DirectionalButton>
             </div>
           </div>
 

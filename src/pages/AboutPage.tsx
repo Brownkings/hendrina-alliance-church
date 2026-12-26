@@ -14,6 +14,7 @@ import { useChurch } from '../context/ChurchContext';
 import { RevealCard } from '../components/ui/RevealCard';
 import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
+import { SwellingRing } from '../components/ui/SwellingRing';
 import { VisionPoster } from '../components/common/VisionPoster';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 import { RubberBandStrip, RubberBandStripHandle } from '../components/ui/RubberBandStrip';
@@ -141,9 +142,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
                   key={val.id}
                   className="focus-stage-item min-w-[300px] sm:min-w-[340px] bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center snap-start"
                 >
-                  <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                    {getValueIcon(val.iconName)}
-                  </div>
+                  <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mx-auto mb-5">
+                    <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                      {getValueIcon(val.iconName)}
+                    </div>
+                  </SwellingRing>
                   <h3 className="text-xl font-bold text-alliance-900 mb-2">{val.title}</h3>
                   <p className="text-slate-600 text-sm leading-relaxed">{val.description}</p>
                 </div>
@@ -154,9 +157,11 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
               {values.map((val, idx) => (
                 <RevealCard key={val.id} delayMs={idx * 60} className="focus-stage-item">
                   <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                      {getValueIcon(val.iconName)}
-                    </div>
+                    <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mx-auto mb-5">
+                      <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                        {getValueIcon(val.iconName)}
+                      </div>
+                    </SwellingRing>
                     <h3 className="text-xl font-bold text-alliance-900 mb-2">{val.title}</h3>
                     <p className="text-slate-600 text-sm leading-relaxed">{val.description}</p>
                   </div>

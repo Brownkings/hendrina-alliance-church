@@ -62,9 +62,11 @@ export const ContactPage: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 focus-stage">
             <RevealCard delayMs={0} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
-                  <MapPin className="w-6 h-6" />
-                </div>
+                <SwellingRing color="alliance" mode="hover" rounded="xl" className="mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <MapPin className="w-6 h-6" />
+                  </div>
+                </SwellingRing>
                 <h3 className="text-lg font-bold text-alliance-900">Visit Us</h3>
                 <p className="text-slate-600 text-sm leading-relaxed">
                   {CHURCH_CONTACT.street}
@@ -84,9 +86,11 @@ export const ContactPage: React.FC = () => {
 
             <RevealCard delayMs={60} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
-                  <Phone className="w-6 h-6" />
-                </div>
+                <SwellingRing color="alliance" mode="hover" rounded="xl" className="mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <Phone className="w-6 h-6" />
+                  </div>
+                </SwellingRing>
                 <h3 className="text-lg font-bold text-alliance-900">Call Us</h3>
                 <p className="text-slate-600 text-sm">
                   Church Office:
@@ -109,9 +113,11 @@ export const ContactPage: React.FC = () => {
 
             <RevealCard delayMs={120} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
-                  <Mail className="w-6 h-6" />
-                </div>
+                <SwellingRing color="alliance" mode="hover" rounded="xl" className="mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <Mail className="w-6 h-6" />
+                  </div>
+                </SwellingRing>
                 <h3 className="text-lg font-bold text-alliance-900">Email Us</h3>
                 <p className="text-slate-600 text-sm">
                   General Inquiries:
@@ -134,9 +140,11 @@ export const ContactPage: React.FC = () => {
 
             <RevealCard delayMs={180} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-6 border border-slate-200/70 shadow-soft text-center space-y-2">
-                <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-3">
-                  <Clock className="w-6 h-6" />
-                </div>
+                <SwellingRing color="alliance" mode="hover" rounded="xl" className="mx-auto mb-3">
+                  <div className="w-12 h-12 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center">
+                    <Clock className="w-6 h-6" />
+                  </div>
+                </SwellingRing>
                 <h3 className="text-lg font-bold text-alliance-900">Office Hours</h3>
                 <p className="text-slate-600 text-sm">
                   Monday - Friday:

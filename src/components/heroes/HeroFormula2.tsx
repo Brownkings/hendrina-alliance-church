@@ -1,20 +1,23 @@
 import React from 'react';
-import { MapPin, Heart } from 'lucide-react';
+import { MapPin, Heart, Clock, BookOpen, Music } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { SplitButton } from '../ui/SplitButton';
+import { DirectionalButton } from '../ui/DirectionalButton';
 
 interface HeroProps {
   onPlanVisit: () => void;
   onWatchSermon: () => void;
 }
 
-export const HeroFormula2: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }) => {
-  const { featureFlags, openGive, getImageBySlot } = useChurch();
+export const HeroFormula2: React.FC<HeroProps> = ({ onWatchSermon }) => {
+  const { featureFlags, openGive, openPlanVisit, getImageBySlot } = useChurch();
   const heroImage = getImageBySlot('Hero Background', '/images/hero-worship.jpg');
 
   return (
-    <section className="relative min-h-[82vh] flex flex-col justify-end bg-alliance-950 overflow-hidden text-white pb-16 sm:pb-20">
-      <div className="absolute inset-0 z-0">
+    <section className="relative min-h-[82vh] flex flex-col justify-end bg-alliance-950 text-white pb-16 sm:pb-20">
+      {/* overflow-hidden scoped here so SplitButton popover is never clipped */}
+      <div className="absolute inset-0 z-0 overflow-hidden">
         <OptimizedImage
           src={heroImage}
           alt="Hendrina Alliance Congregation"
@@ -40,32 +43,55 @@ export const HeroFormula2: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
             Follow Jesus. Find Freedom. Discover Purpose. Make a Difference and Share the same.
           </p>
 
-          <div className="flex flex-wrap items-center gap-4">
-            <button
-              type="button"
-              onClick={onPlanVisit}
-              className="px-8 py-3.5 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-base shadow-lg transition-all"
-            >
-              Join Us for Worship
-            </button>
+          <div className="flex flex-wrap items-center gap-3.5 sm:gap-4">
+            <SplitButton
+              variant="crimson"
+              size="lg"
+              align="left"
+              ariaLabel="Pick a specific worship service"
+              label="Join Us for Worship"
+              onPrimaryClick={() => openPlanVisit('9am')}
+              items={[
+                {
+                  label: 'Sunday 9:00 AM',
+                  description: 'Morning Worship • Traditional & Hymns',
+                  icon: <Clock className="w-4 h-4 text-alliance-600" />,
+                  onClick: () => openPlanVisit('9am')
+                },
+                {
+                  label: 'Sunday 11:00 AM',
+                  description: 'Contemporary Worship • Coffee & Kids',
+                  icon: <Music className="w-4 h-4 text-[#b91c1c]" />,
+                  onClick: () => openPlanVisit('11am')
+                },
+                {
+                  label: 'Wednesday 7:00 PM',
+                  description: 'Midweek Bible Study & Prayer',
+                  icon: <BookOpen className="w-4 h-4 text-alliance-600" />,
+                  onClick: () => openPlanVisit('wednesday')
+                }
+              ]}
+            />
 
             {featureFlags.enableOnlineGiving ? (
-              <button
-                type="button"
+              <DirectionalButton
+                variant="outline-white"
+                size="lg"
+                className="w-auto min-w-[140px]"
                 onClick={openGive}
-                className="inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/50 font-semibold text-base backdrop-blur-sm transition-all"
               >
                 <Heart className="w-4 h-4" />
                 <span>Give</span>
-              </button>
+              </DirectionalButton>
             ) : (
-              <button
-                type="button"
+              <DirectionalButton
+                variant="outline-white"
+                size="lg"
+                className="w-auto min-w-[160px]"
                 onClick={onWatchSermon}
-                className="px-8 py-3.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/50 font-semibold text-base backdrop-blur-sm transition-all"
               >
                 Watch Sermons
-              </button>
+              </DirectionalButton>
             )}
           </div>
         </div>

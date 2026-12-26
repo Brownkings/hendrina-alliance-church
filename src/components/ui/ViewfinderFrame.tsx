@@ -34,17 +34,21 @@ export const ViewfinderFrame: React.FC<ViewfinderFrameProps> = ({
     });
   };
 
+  const isInteractive = Boolean(onClick);
+
   return (
     <div
       ref={frameRef}
       onClick={onClick}
       onMouseEnter={e => {
-        handleMove(e);
+        if (isInteractive) handleMove(e);
         setHovered(true);
       }}
-      onMouseMove={handleMove}
+      onMouseMove={e => {
+        if (isInteractive) handleMove(e);
+      }}
       onMouseLeave={() => setHovered(false)}
-      className={`relative overflow-hidden group ${isFinePointer && hovered ? 'cursor-none' : ''} ${className}`}
+      className={`relative overflow-hidden group ${isFinePointer && hovered && isInteractive ? 'cursor-none' : ''} ${className}`}
     >
       {children}
 
@@ -56,8 +60,8 @@ export const ViewfinderFrame: React.FC<ViewfinderFrameProps> = ({
         <span className="absolute bottom-0 right-0 w-4 h-4 border-b-2 border-r-2 border-white/80 rounded-br-sm" />
       </div>
 
-      {/* Floating camera viewfinder reticle following pointer (desktop fine pointer only) */}
-      {isFinePointer && (
+      {/* Floating camera viewfinder reticle following pointer (clickable frames on desktop fine pointer only) */}
+      {isFinePointer && isInteractive && (
         <div
           aria-hidden="true"
           style={{

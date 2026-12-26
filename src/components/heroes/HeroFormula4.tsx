@@ -1,15 +1,19 @@
 import React from 'react';
-import { Heart } from 'lucide-react';
+import { Heart, Clock, BookOpen, Music } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { OptimizedImage } from '../ui/OptimizedImage';
+import { SplitButton } from '../ui/SplitButton';
+import { DirectionalButton } from '../ui/DirectionalButton';
+import { ViewfinderFrame } from '../ui/ViewfinderFrame';
+import { RevealCard } from '../ui/RevealCard';
 
 interface HeroProps {
   onPlanVisit: () => void;
   onWatchSermon: () => void;
 }
 
-export const HeroFormula4: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }) => {
-  const { featureFlags, openGive, getImageBySlot } = useChurch();
+export const HeroFormula4: React.FC<HeroProps> = ({ onWatchSermon }) => {
+  const { featureFlags, openGive, openPlanVisit, getImageBySlot } = useChurch();
 
   const photo1 = getImageBySlot('Hero Background', '/images/hero-worship.jpg');
   const photo2 = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
@@ -27,89 +31,123 @@ export const HeroFormula4: React.FC<HeroProps> = ({ onPlanVisit, onWatchSermon }
           <p className="text-lg text-slate-600 leading-relaxed mb-7">
             A community of faith, hope, and love where everyone belongs.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={onPlanVisit}
-              className="w-full sm:w-auto px-7 py-3 rounded-xl bg-alliance-600 hover:bg-alliance-700 text-white font-semibold text-sm shadow-sm transition-all"
-            >
-              Join Us for Worship
-            </button>
-            <button
-              type="button"
+          <div className="flex flex-wrap items-center justify-center gap-3.5">
+            <SplitButton
+              variant="crimson"
+              size="lg"
+              align="left"
+              ariaLabel="Pick a specific worship service"
+              label="Join Us for Worship"
+              onPrimaryClick={() => openPlanVisit('9am')}
+              items={[
+                {
+                  label: 'Sunday 9:00 AM',
+                  description: 'Morning Worship • Traditional & Hymns',
+                  icon: <Clock className="w-4 h-4 text-alliance-600" />,
+                  onClick: () => openPlanVisit('9am')
+                },
+                {
+                  label: 'Sunday 11:00 AM',
+                  description: 'Contemporary Worship • Coffee & Kids',
+                  icon: <Music className="w-4 h-4 text-[#b91c1c]" />,
+                  onClick: () => openPlanVisit('11am')
+                },
+                {
+                  label: 'Wednesday 7:00 PM',
+                  description: 'Midweek Bible Study & Prayer',
+                  icon: <BookOpen className="w-4 h-4 text-alliance-600" />,
+                  onClick: () => openPlanVisit('wednesday')
+                }
+              ]}
+            />
+            <DirectionalButton
+              variant="outline-alliance"
+              size="lg"
+              className="w-auto min-w-[140px]"
               onClick={featureFlags.enableOnlineGiving ? openGive : onWatchSermon}
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-7 py-3 rounded-xl bg-white hover:bg-alliance-50 text-alliance-700 border border-alliance-200 font-semibold text-sm transition-all"
             >
-              <Heart className="w-4 h-4 text-crimson-600" />
-              <span>{featureFlags.enableOnlineGiving ? 'Give' : 'Watch Sermons'}</span>
-            </button>
+              {featureFlags.enableOnlineGiving ? (
+                <>
+                  <Heart className="w-4 h-4 text-crimson-600" />
+                  <span>Give</span>
+                </>
+              ) : (
+                'Watch Sermons'
+              )}
+            </DirectionalButton>
           </div>
         </div>
 
-        {/* 5-Photo Community Collage */}
+        {/* 5-Photo Community Collage with ViewfinderFrame + RevealCard stagger */}
         <div className="grid grid-cols-2 md:grid-cols-12 gap-3 sm:gap-4 h-[380px] sm:h-[440px]">
-          <div className="col-span-2 md:col-span-5 relative rounded-2xl overflow-hidden shadow-card group">
-            <OptimizedImage
-              src={photo1}
-              alt="Sunday Worship"
-              priority
-              sizes="(max-width: 768px) 100vw, 42vw"
-              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-            />
-            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-4">
-              <span className="text-sm font-semibold text-white">Sunday Worship</span>
-            </div>
-          </div>
+          <RevealCard delayMs={0} className="col-span-2 md:col-span-5 h-full">
+            <ViewfinderFrame label="WORSHIP" className="h-full rounded-2xl shadow-card">
+              <OptimizedImage
+                src={photo1}
+                alt="Sunday Worship"
+                priority
+                sizes="(max-width: 768px) 100vw, 42vw"
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-4">
+                <span className="text-sm font-semibold text-white">Sunday Worship</span>
+              </div>
+            </ViewfinderFrame>
+          </RevealCard>
 
-          <div className="col-span-1 md:col-span-4 grid grid-rows-2 gap-3 sm:gap-4">
-            <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <OptimizedImage
-                src={photo2}
-                alt="Community Fellowship"
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
-                <span className="text-xs font-semibold text-white">Fellowship</span>
-              </div>
+          <RevealCard delayMs={70} className="col-span-1 md:col-span-4 h-full">
+            <div className="grid grid-rows-2 gap-3 sm:gap-4 h-full">
+              <ViewfinderFrame label="FELLOWSHIP" className="rounded-2xl shadow-card">
+                <OptimizedImage
+                  src={photo2}
+                  alt="Community Fellowship"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
+                  <span className="text-xs font-semibold text-white">Fellowship</span>
+                </div>
+              </ViewfinderFrame>
+              <ViewfinderFrame label="KIDS" className="rounded-2xl shadow-card">
+                <OptimizedImage
+                  src={photo3}
+                  alt="Children's Ministry"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
+                  <span className="text-xs font-semibold text-white">Children's Church</span>
+                </div>
+              </ViewfinderFrame>
             </div>
-            <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <OptimizedImage
-                src={photo3}
-                alt="Children's Ministry"
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
-                <span className="text-xs font-semibold text-white">Children's Church</span>
-              </div>
-            </div>
-          </div>
+          </RevealCard>
 
-          <div className="col-span-1 md:col-span-3 grid grid-rows-2 gap-3 sm:gap-4">
-            <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <OptimizedImage
-                src={photo4}
-                alt="Youth Fellowship"
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
-                <span className="text-xs font-semibold text-white">Youth</span>
-              </div>
+          <RevealCard delayMs={140} className="col-span-1 md:col-span-3 h-full">
+            <div className="grid grid-rows-2 gap-3 sm:gap-4 h-full">
+              <ViewfinderFrame label="YOUTH" className="rounded-2xl shadow-card">
+                <OptimizedImage
+                  src={photo4}
+                  alt="Youth Fellowship"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
+                  <span className="text-xs font-semibold text-white">Youth</span>
+                </div>
+              </ViewfinderFrame>
+              <ViewfinderFrame label="PRAYER" className="rounded-2xl shadow-card">
+                <OptimizedImage
+                  src={photo5}
+                  alt="Prayer & Scripture"
+                  sizes="(max-width: 768px) 50vw, 33vw"
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
+                  <span className="text-xs font-semibold text-white">Prayer</span>
+                </div>
+              </ViewfinderFrame>
             </div>
-            <div className="relative rounded-2xl overflow-hidden shadow-card group">
-              <OptimizedImage
-                src={photo5}
-                alt="Prayer & Scripture"
-                sizes="(max-width: 768px) 50vw, 33vw"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-alliance-950/75 to-transparent p-3">
-                <span className="text-xs font-semibold text-white">Prayer</span>
-              </div>
-            </div>
-          </div>
+          </RevealCard>
         </div>
       </div>
     </section>

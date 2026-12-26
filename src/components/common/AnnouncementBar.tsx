@@ -2,6 +2,7 @@ import React from 'react';
 import { ArrowRight } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
 import { SwellingRing } from '../ui/SwellingRing';
+import { AssembledLink } from '../ui/AssembledLink';
 
 interface AnnouncementBarProps {
   onPlanVisit: () => void;
@@ -31,14 +32,14 @@ export const AnnouncementBar: React.FC<AnnouncementBarProps> = ({ onPlanVisit })
           </span>
         </div>
 
-        <button
-          type="button"
+        <AssembledLink
+          underlineColor="white"
           onClick={onPlanVisit}
-          className="inline-flex items-center gap-1 text-alliance-200 hover:text-white font-semibold underline underline-offset-2 transition-colors"
+          className="inline-flex items-center gap-1 text-alliance-200 hover:text-white font-semibold pb-0.5"
         >
           <span>{featureFlags.announcementLinkText}</span>
           <ArrowRight className="w-3.5 h-3.5" />
-        </button>
+        </AssembledLink>
       </div>
     </div>
   );

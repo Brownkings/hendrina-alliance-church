@@ -20,7 +20,7 @@ import { useChurch } from '../context/ChurchContext';
 import { Sermon } from '../types';
 import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { SwellingRing } from '../components/ui/SwellingRing';
-import { ResizingBlankInput, DrawnInput } from '../components/ui/FormFields';
+import { ResizingBlankInput, DrawnInput, DrawnSelect } from '../components/ui/FormFields';
 import { RevealCard } from '../components/ui/RevealCard';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 import { RubberBandStrip } from '../components/ui/RubberBandStrip';
@@ -165,19 +165,26 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                 <div className="w-full h-2 bg-alliance-950/60 rounded-full overflow-hidden">
                   <div className="h-full w-1/3 bg-white rounded-full" />
                 </div>
-                <button
-                  type="button"
-                  aria-label={isPlayingAudio ? 'Pause sermon audio' : 'Play sermon audio'}
-                  onClick={() => setIsPlayingAudio(!isPlayingAudio)}
-                  className="mt-2 w-14 h-14 rounded-full bg-white text-alliance-800 flex items-center justify-center mx-auto shadow-lg active:scale-95 transition-transform"
+                <SwellingRing
+                  color="white"
+                  mode={isPlayingAudio ? 'always' : 'hover'}
+                  rounded="full"
+                  className="mt-2 mx-auto"
                 >
-                  <BlurIconSwap
-                    active={isPlayingAudio}
-                    idleIcon={<Play className="w-6 h-6 ml-0.5 fill-alliance-800" />}
-                    activeIcon={<Pause className="w-6 h-6 fill-alliance-800" />}
-                    className="w-6 h-6"
-                  />
-                </button>
+                  <button
+                    type="button"
+                    aria-label={isPlayingAudio ? 'Pause sermon audio' : 'Play sermon audio'}
+                    onClick={() => setIsPlayingAudio(!isPlayingAudio)}
+                    className="w-14 h-14 rounded-full bg-white text-alliance-800 flex items-center justify-center shadow-lg active:scale-95 transition-transform"
+                  >
+                    <BlurIconSwap
+                      active={isPlayingAudio}
+                      idleIcon={<Play className="w-6 h-6 ml-0.5 fill-alliance-800" />}
+                      activeIcon={<Pause className="w-6 h-6 fill-alliance-800" />}
+                      className="w-6 h-6"
+                    />
+                  </button>
+                </SwellingRing>
               </div>
             </div>
           )}
@@ -440,17 +447,19 @@ export const SermonsPage: React.FC<SermonsPageProps> = () => {
                   className="pl-9"
                 />
               </div>
-              <select
-                value={selectedSpeaker}
-                onChange={e => setSelectedSpeaker(e.target.value)}
-                className="px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-alliance-500 focus:outline-none"
-              >
-                {speakers.map(spk => (
-                  <option key={spk} value={spk}>
-                    {spk === 'All' ? 'All Speakers' : spk}
-                  </option>
-                ))}
-              </select>
+              <div className="w-48">
+                <DrawnSelect
+                  aria-label="Filter sermons by speaker"
+                  value={selectedSpeaker}
+                  onChange={e => setSelectedSpeaker(e.target.value)}
+                >
+                  {speakers.map(spk => (
+                    <option key={spk} value={spk}>
+                      {spk === 'All' ? 'All Speakers' : spk}
+                    </option>
+                  ))}
+                </DrawnSelect>
+              </div>
             </div>
           </div>
 

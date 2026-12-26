@@ -367,6 +367,14 @@ END:VCALENDAR`;
                 />
               </div>
 
+              <div className="sm:hidden flex justify-center pt-4">
+                <SpinningStamp
+                  size="sm"
+                  tone="cream"
+                  text="WELCOME HOME • YOU BELONG • "
+                />
+              </div>
+
               <p className="mt-4 pt-3 border-t border-slate-100 text-xs italic text-slate-500 max-w-md">
                 "The Lord bless you and keep you; the Lord make His face shine on you." — Numbers 6:24-25
               </p>

@@ -105,13 +105,14 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
                 {seniorPastor.about}
               </p>
               <div className="pt-3 flex flex-wrap gap-5 text-sm text-slate-700">
-                <a
+                <AssembledLink
                   href={`mailto:${seniorPastor.email}`}
-                  className="inline-flex items-center gap-1.5 font-medium text-alliance-700 hover:underline"
+                  underlineColor="alliance"
+                  className="inline-flex items-center gap-1.5 font-medium text-alliance-700 pb-0.5"
                 >
                   <Mail className="w-4 h-4" />
                   {seniorPastor.email}
-                </a>
+                </AssembledLink>
                 {seniorPastor.officeHours && (
                   <span className="inline-flex items-center gap-1.5 text-slate-600">
                     <Clock className="w-4 h-4 text-alliance-600" />
@@ -332,12 +333,15 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
                 <p className="text-sm text-slate-600">
                   If you have questions about church governance or would like to learn about serving in leadership.
                 </p>
-                <a
-                  href={`mailto:${CHURCH_CONTACT.eldersEmail}`}
-                  className="inline-block px-4 py-2 rounded-lg border border-alliance-600 text-alliance-700 hover:bg-alliance-600 hover:text-white text-xs font-semibold transition-colors"
+                <DirectionalButton
+                  variant="outline-alliance"
+                  size="sm"
+                  onClick={() => {
+                    window.location.href = `mailto:${CHURCH_CONTACT.eldersEmail}`;
+                  }}
                 >
                   Contact Elders
-                </a>
+                </DirectionalButton>
               </div>
             </RevealCard>
           </div>
