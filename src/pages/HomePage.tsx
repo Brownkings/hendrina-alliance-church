@@ -48,10 +48,71 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
         onWatchSermon={() => onNavigate('sermons')}
       />
 
-      {/* 2. Quick Info 3-Card Section (Pareto + Law of Proximity + Common Region + Card Slide-In) */}
-      <section className="py-16 bg-cream-50 border-b border-cream-200">
+      {/* 2. Quick Info Section (Mobile: Unified Compact Action List Card; Desktop: 3-Card Grid) */}
+      <section className="pt-0 pb-8 md:py-16 bg-cream-50 border-b border-cream-200">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
+          {/* Mobile Unified Compact Card (Option 1 — ~70% shorter, 100% visible at a glance) */}
+          <div className="md:hidden -mt-6 relative z-20 bg-white rounded-2xl border border-slate-200/80 shadow-card divide-y divide-slate-100 overflow-hidden">
+            <button
+              type="button"
+              onClick={() => onNavigate('services')}
+              className="min-h-[64px] w-full px-4 py-3.5 flex items-center gap-3.5 text-left active:bg-cream-50 transition-colors"
+            >
+              <span className="w-10 h-10 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
+                <Clock className="w-5 h-5" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-bold text-alliance-900 leading-tight">
+                  Service Times
+                </span>
+                <span className="block text-xs text-slate-600 mt-0.5 truncate">
+                  Sun {CHURCH_CONTACT.sundayMorning} &amp; {CHURCH_CONTACT.sundayContemporary} · Wed 6:00 PM
+                </span>
+              </span>
+              <ArrowRight className="w-4 h-4 text-alliance-600 flex-shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="min-h-[64px] w-full px-4 py-3.5 flex items-center gap-3.5 text-left active:bg-cream-50 transition-colors"
+            >
+              <span className="w-10 h-10 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
+                <MapPin className="w-5 h-5" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-bold text-alliance-900 leading-tight">
+                  Location
+                </span>
+                <span className="block text-xs text-slate-600 mt-0.5 truncate">
+                  {CHURCH_CONTACT.street}, KwaZamokuhle
+                </span>
+              </span>
+              <ArrowRight className="w-4 h-4 text-alliance-600 flex-shrink-0" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onNavigate('contact')}
+              className="min-h-[64px] w-full px-4 py-3.5 flex items-center gap-3.5 text-left active:bg-cream-50 transition-colors"
+            >
+              <span className="w-10 h-10 rounded-xl bg-alliance-50 text-alliance-600 flex items-center justify-center flex-shrink-0">
+                <Phone className="w-5 h-5" />
+              </span>
+              <span className="flex-1 min-w-0">
+                <span className="block text-sm font-bold text-alliance-900 leading-tight">
+                  Contact
+                </span>
+                <span className="block text-xs text-slate-600 mt-0.5 truncate">
+                  {CHURCH_CONTACT.phone} · {CHURCH_CONTACT.email}
+                </span>
+              </span>
+              <ArrowRight className="w-4 h-4 text-alliance-600 flex-shrink-0" />
+            </button>
+          </div>
+
+          {/* Desktop 3-Card Grid (unchanged) */}
+          <div className="hidden md:grid md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
             <RevealCard delayMs={0} className="focus-stage-item">
               <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft hover:shadow-card transition-all text-center flex flex-col items-center">
                 <SwellingRing color="alliance" mode="hover" rounded="2xl" className="mb-5">
