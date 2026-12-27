@@ -23,7 +23,7 @@ export const HeroFormula1: React.FC<HeroProps> = () => {
           alt="Church Congregation Worship at Hendrina Alliance Church"
           priority
           sizes="100vw"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-[center_62%]"
         />
         {/* Blue-to-crimson gradient veil */}
         <div className="absolute inset-0 bg-gradient-to-r from-[#133485]/80 via-[#2a2768]/65 to-[#a81c24]/80" />

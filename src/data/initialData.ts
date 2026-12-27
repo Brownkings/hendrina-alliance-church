@@ -133,9 +133,9 @@ export const initialImages: ImageAsset[] = [
     url: '/images/hero-worship.jpg',
     category: 'hero',
     targetSlot: 'Hero Background',
-    description: 'Warm, sunlit sanctuary congregation worshipping together.',
-    uploadedAt: '2026-12-25',
-    size: '16:9 JPG'
+    description: 'Hendrina Alliance Church sanctuary congregation gathered for worship.',
+    uploadedAt: '2026-12-27',
+    size: '4:3 JPG'
   },
   {
     id: 'img-community',
