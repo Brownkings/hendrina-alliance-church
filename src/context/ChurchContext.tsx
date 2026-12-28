@@ -17,8 +17,14 @@ import {
   Ministry,
   PrayerRequest,
   ContactMessage,
-  AuditLog
+  AuditLog,
+  Calendar2027Event,
+  Calendar2027Settings
 } from '../types';
+import {
+  initialCalendar2027Events,
+  initialCalendar2027Settings
+} from '../data/calendar2027Data';
 import {
   initialUsers,
   initialFeatureFlags,
@@ -110,6 +116,13 @@ interface ChurchContextType {
   deleteEvent: (id: string) => void;
   rsvpEvent: (id: string) => void;
 
+  calendar2027Events: Calendar2027Event[];
+  addCalendar2027Event: (event: Omit<Calendar2027Event, 'id'>) => void;
+  updateCalendar2027Event: (id: string, event: Partial<Calendar2027Event>) => void;
+  deleteCalendar2027Event: (id: string) => void;
+  calendar2027Settings: Calendar2027Settings;
+  updateCalendar2027Settings: (settings: Partial<Calendar2027Settings>) => void;
+
   staff: StaffMember[];
   elders: Elder[];
   ministryLeaders: MinistryLeaderItem[];
@@ -172,7 +185,9 @@ const KEYS = {
   prayers: 'hac_v5_prayers',
   messages: 'hac_v5_messages',
   audit: 'hac_v5_audit',
-  sermonNotes: 'hac_v5_sermon_notes'
+  sermonNotes: 'hac_v5_sermon_notes',
+  cal2027Events: 'hac_v5_cal2027_events',
+  cal2027Settings: 'hac_v5_cal2027_settings'
 };
 
 export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -212,6 +227,12 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   );
   const [sermons, setSermons] = useState<Sermon[]>(() => loadStored(KEYS.sermons, initialSermons));
   const [events, setEvents] = useState<ChurchEvent[]>(() => loadStored(KEYS.events, initialEvents));
+  const [calendar2027Events, setCalendar2027Events] = useState<Calendar2027Event[]>(() =>
+    loadStored(KEYS.cal2027Events, initialCalendar2027Events)
+  );
+  const [calendar2027Settings, setCalendar2027Settings] = useState<Calendar2027Settings>(() =>
+    loadStored(KEYS.cal2027Settings, initialCalendar2027Settings)
+  );
   const [staff, setStaff] = useState<StaffMember[]>(() => loadStored(KEYS.staff, initialStaff));
   const [elders] = useState<Elder[]>(initialElders);
   const [ministryLeaders] = useState<MinistryLeaderItem[]>(initialMinistryLeaders);
@@ -282,6 +303,14 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   useEffect(() => {
     localStorage.setItem(KEYS.sermonNotes, JSON.stringify(sermonNotesAnswers));
   }, [sermonNotesAnswers]);
+
+  useEffect(() => {
+    localStorage.setItem(KEYS.cal2027Events, JSON.stringify(calendar2027Events));
+  }, [calendar2027Events]);
+
+  useEffect(() => {
+    localStorage.setItem(KEYS.cal2027Settings, JSON.stringify(calendar2027Settings));
+  }, [calendar2027Settings]);
 
   const setSermonNoteAnswer = (sermonId: string, noteId: string, value: string) => {
     setSermonNotesAnswers(prev => ({
@@ -473,6 +502,28 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   };
 
+  const addCalendar2027Event = (newEv: Omit<Calendar2027Event, 'id'>) => {
+    const entry: Calendar2027Event = { ...newEv, id: `c27-${Date.now()}` };
+    setCalendar2027Events(prev => [...prev, entry]);
+    logAction('CREATE_CAL2027_EVENT', `Added 2027 calendar event "${entry.title}" (${entry.scope})`);
+  };
+
+  const updateCalendar2027Event = (id: string, updated: Partial<Calendar2027Event>) => {
+    setCalendar2027Events(prev => prev.map(e => (e.id === id ? { ...e, ...updated } : e)));
+    logAction('UPDATE_CAL2027_EVENT', `Updated 2027 calendar event ${id}`);
+  };
+
+  const deleteCalendar2027Event = (id: string) => {
+    const target = calendar2027Events.find(e => e.id === id);
+    setCalendar2027Events(prev => prev.filter(e => e.id !== id));
+    logAction('DELETE_CAL2027_EVENT', `Deleted 2027 calendar event "${target?.title || id}"`);
+  };
+
+  const updateCalendar2027Settings = (next: Partial<Calendar2027Settings>) => {
+    setCalendar2027Settings(prev => ({ ...prev, ...next }));
+    logAction('UPDATE_CAL2027_SETTINGS', `Updated 2027 calendar settings: ${Object.keys(next).join(', ')}`);
+  };
+
   const addStaff = (member: Omit<StaffMember, 'id'>) => {
     const stf: StaffMember = { ...member, id: `stf-${Date.now()}` };
     setStaff(prev => [...prev, stf]);
@@ -544,6 +595,8 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setPrayerRequests(initialPrayerRequests);
     setContactMessages([]);
     setAuditLogs(initialAuditLogs);
+    setCalendar2027Events(initialCalendar2027Events);
+    setCalendar2027Settings(initialCalendar2027Settings);
     alert('System reset to default Hendrina Alliance Church state!');
   };
 
@@ -586,6 +639,12 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         updateEvent,
         deleteEvent,
         rsvpEvent,
+        calendar2027Events,
+        addCalendar2027Event,
+        updateCalendar2027Event,
+        deleteCalendar2027Event,
+        calendar2027Settings,
+        updateCalendar2027Settings,
         staff: resolvedStaff,
         elders,
         ministryLeaders,

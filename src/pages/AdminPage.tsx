@@ -7,6 +7,7 @@ import {
   UserCheck,
   Video,
   Calendar,
+  CalendarDays,
   Heart,
   Mail,
   Upload,
@@ -43,6 +44,7 @@ import {
 } from '../types';
 import { IMAGE_SLOTS } from '../data/initialData';
 import { ChurchLogo } from '../components/common/ChurchLogo';
+import { ChurchCalendar2027Studio } from '../components/admin/ChurchCalendar2027';
 import { LeaderAvatar, isRealPortrait } from '../components/common/LeaderAvatar';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
@@ -65,6 +67,7 @@ type AdminTab =
   | 'images'
   | 'sermons'
   | 'events'
+  | 'calendar2027'
   | 'staff'
   | 'prayers'
   | 'messages'
@@ -209,6 +212,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     addEvent,
     updateEvent,
     deleteEvent,
+    calendar2027Events,
     staff,
     addStaff,
     updateStaff,
@@ -338,6 +342,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
           icon: Calendar,
           reqPerm: 'manage_events',
           badge: events.length,
+          badgeTone: 'alliance'
+        },
+        {
+          id: 'calendar2027',
+          label: '2027 Calendar',
+          icon: CalendarDays,
+          reqPerm: 'manage_events',
+          badge: calendar2027Events.length,
           badgeTone: 'alliance'
         },
         {
@@ -988,12 +1000,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   return (
     <div className="min-h-screen bg-cream-50 text-slate-900 flex flex-col lg:flex-row">
       {/* Desktop Sticky Left Sidebar (240px) */}
-      <aside className="hidden lg:flex lg:w-60 lg:flex-shrink-0 lg:sticky lg:top-0 lg:h-screen z-30">
+      <aside className="no-print hidden lg:flex lg:w-60 lg:flex-shrink-0 lg:sticky lg:top-0 lg:h-screen z-30">
         <div className="w-full h-full">{renderSidebarContent(false)}</div>
       </aside>
 
       {/* Mobile Sticky Top Header */}
-      <header className="lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-3 h-14 flex items-center justify-between gap-2">
+      <header className="no-print lg:hidden sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-3 h-14 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
@@ -1054,7 +1066,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       <div
         aria-hidden={!sidebarOpen}
         onClick={() => setSidebarOpen(false)}
-        className={`lg:hidden fixed inset-0 z-50 flex overflow-hidden transition-all duration-250 ${
+        className={`no-print lg:hidden fixed inset-0 z-50 flex overflow-hidden transition-all duration-250 ${
           sidebarOpen
             ? 'opacity-100 pointer-events-auto bg-alliance-950/50 backdrop-blur-sm'
             : 'opacity-0 pointer-events-none bg-alliance-950/0'
@@ -1072,7 +1084,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       {/* Main Content Area — Full Width */}
       <div className="flex-1 min-w-0 flex flex-col">
         {/* Slim Single-Row Desktop Top Toolbar */}
-        <header className="hidden lg:flex items-center justify-between gap-4 sticky top-0 z-20 h-14 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-5">
+        <header className="no-print hidden lg:flex items-center justify-between gap-4 sticky top-0 z-20 h-14 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-5">
           <div className="flex items-center gap-2 min-w-0">
             <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-400 whitespace-nowrap">
               {currentMeta.group}
@@ -1163,9 +1175,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         </header>
 
         {/* Full-Width High-Density Workspace */}
-        <main className="flex-1 w-full px-4 sm:px-5 py-4 space-y-4 pb-12">
+        <main className="flex-1 w-full px-4 sm:px-5 py-4 space-y-4 pb-12 print:p-0 print:space-y-0">
           {/* Mobile inline primary action strip */}
-          <div className="lg:hidden flex items-center justify-between gap-2">
+          <div className="no-print lg:hidden flex items-center justify-between gap-2">
             <div className="min-w-0">
               <p className="text-[10px] font-bold uppercase tracking-wider text-alliance-600">
                 {currentMeta.group}
@@ -2220,6 +2232,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
             </div>
           )}
 
+          {/* PANEL 4B: 2027 BRANDED CHURCH CALENDAR */}
+          {activeTab === 'calendar2027' && (
+            <ChurchCalendar2027Studio
+              canEdit={hasPermission('manage_events')}
+              onNotify={notify}
+            />
+          )}
+
           {/* PANEL 5: STAFF & LEADERS (NEW FULL CRUD) */}
           {activeTab === 'staff' && (
             <div className="space-y-3">
@@ -3047,7 +3067,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
 
       {/* Live SuccessPulse Feedback Toast */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50">
+        <div className="no-print fixed bottom-5 right-5 z-50">
           <SuccessPulse triggerKey={toastPulseKey} tone="emerald" rounded="xl">
             <div className="px-3.5 py-2.5 rounded-xl bg-alliance-900 text-white text-xs font-semibold shadow-2xl flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-emerald-400 flex-shrink-0" />

@@ -614,3 +614,45 @@
     filter: none !important;
   }
 }
+
+/* ============================================================================
+   2027 Branded Church Calendar — A4 Landscape Print Output
+   ============================================================================ */
+.print-only-calendar {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 7mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only-calendar {
+    display: block !important;
+  }
+
+  .calendar-print-page {
+    break-after: page;
+    page-break-after: always;
+    width: 100%;
+  }
+
+  .calendar-print-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

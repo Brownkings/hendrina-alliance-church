@@ -195,3 +195,25 @@ export interface AuditLog {
   action: string;
   details: string;
 }
+
+export type CalendarScope = 'district' | 'national' | 'local';
+
+export interface Calendar2027Event {
+  id: string;
+  month: number; // 0..11 (Jan..Dec 2027)
+  days: number[]; // highlighted day numbers in this month
+  overflowNextDays?: number[]; // e.g. [1, 2] shown as 1/7, 2/7
+  dateLabel: string; // e.g. '6', '12 - 14', '6, 13, 20', '28 - 2'
+  title: string;
+  scope: CalendarScope;
+  notes?: string;
+}
+
+export interface Calendar2027Settings {
+  year: number;
+  theme: string;
+  scripture: string;
+  npoReg: string;
+  districtName: string;
+  churchName: string;
+}
