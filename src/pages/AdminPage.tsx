@@ -38,7 +38,8 @@ import {
   ImageAsset,
   ChurchEvent,
   StaffMember,
-  Sermon
+  Sermon,
+  FillBlankItem
 } from '../types';
 import { IMAGE_SLOTS } from '../data/initialData';
 import { ChurchLogo } from '../components/common/ChurchLogo';
@@ -123,7 +124,8 @@ const EMPTY_SERMON_FORM = {
   videoUrl: '',
   audioUrl: '',
   summary: '',
-  isFeatured: false
+  isFeatured: false,
+  fillInTheBlankNotes: [] as FillBlankItem[]
 };
 
 const EMPTY_EVENT_FORM = {
@@ -438,7 +440,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       videoUrl: s.videoUrl,
       audioUrl: s.audioUrl,
       summary: s.summary,
-      isFeatured: Boolean(s.isFeatured)
+      isFeatured: Boolean(s.isFeatured),
+      fillInTheBlankNotes: s.fillInTheBlankNotes ? [...s.fillInTheBlankNotes] : []
     });
     setShowSermonForm(true);
   };
@@ -446,10 +449,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   const handleSaveSermon = (e: React.FormEvent) => {
     e.preventDefault();
     if (!sermonForm.title.trim() || !sermonForm.speaker.trim()) return;
+    const cleanedNotes = sermonForm.fillInTheBlankNotes.filter(
+      n => n.prefixText.trim() || n.blankAnswer.trim() || n.suffixText.trim()
+    );
     if (editingSermonId) {
       updateSermon(editingSermonId, {
         ...sermonForm,
-        fullDescription: sermonForm.summary
+        fullDescription: sermonForm.summary,
+        fillInTheBlankNotes: cleanedNotes
       });
       notify(`Updated sermon "${sermonForm.title}"`);
     } else {
@@ -457,7 +464,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         ...sermonForm,
         thumbnail: '/images/worship-service.jpg',
         fullDescription: sermonForm.summary,
-        fillInTheBlankNotes: []
+        fillInTheBlankNotes: cleanedNotes
       });
       notify(`Added sermon "${sermonForm.title}"`);
     }
@@ -1724,6 +1731,111 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                       value={sermonForm.summary}
                       onChange={e => setSermonForm(f => ({ ...f, summary: e.target.value }))}
                     />
+                    {/* Fill-in-the-Blank Note Builder */}
+                    <div className="p-3 rounded-lg bg-cream-50 border border-cream-200 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-alliance-900">
+                          Fill-in-the-Blank Notes ({sermonForm.fillInTheBlankNotes.length})
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setSermonForm(f => ({
+                              ...f,
+                              fillInTheBlankNotes: [
+                                ...f.fillInTheBlankNotes,
+                                {
+                                  id: `n-${Date.now()}-${f.fillInTheBlankNotes.length}`,
+                                  prefixText: '',
+                                  blankAnswer: '',
+                                  suffixText: ''
+                                }
+                              ]
+                            }))
+                          }
+                          className="h-7 px-2.5 rounded-lg bg-alliance-600 hover:bg-alliance-700 text-white text-[11px] font-semibold inline-flex items-center gap-1 transition-colors"
+                        >
+                          <Plus className="w-3 h-3" />
+                          <span>Add Blank</span>
+                        </button>
+                      </div>
+
+                      {sermonForm.fillInTheBlankNotes.length === 0 ? (
+                        <p className="text-[11px] text-slate-500">
+                          No note blanks yet. Click &ldquo;Add Blank&rdquo; to create interactive prompts for the congregation.
+                        </p>
+                      ) : (
+                        <div className="space-y-2">
+                          {sermonForm.fillInTheBlankNotes.map((note, idx) => (
+                            <div
+                              key={note.id}
+                              className="grid grid-cols-1 md:grid-cols-12 gap-2 items-center bg-white p-2 rounded-lg border border-slate-200/80"
+                            >
+                              <input
+                                type="text"
+                                aria-label={`Note ${idx + 1} prefix`}
+                                placeholder="Text before blank..."
+                                value={note.prefixText}
+                                onChange={e =>
+                                  setSermonForm(f => ({
+                                    ...f,
+                                    fillInTheBlankNotes: f.fillInTheBlankNotes.map(n =>
+                                      n.id === note.id ? { ...n, prefixText: e.target.value } : n
+                                    )
+                                  }))
+                                }
+                                className="md:col-span-4 h-8 px-2.5 rounded border border-slate-200 text-xs focus:outline-none focus:border-alliance-500"
+                              />
+                              <input
+                                type="text"
+                                aria-label={`Note ${idx + 1} blank answer`}
+                                placeholder="Blank Answer *"
+                                value={note.blankAnswer}
+                                onChange={e =>
+                                  setSermonForm(f => ({
+                                    ...f,
+                                    fillInTheBlankNotes: f.fillInTheBlankNotes.map(n =>
+                                      n.id === note.id ? { ...n, blankAnswer: e.target.value } : n
+                                    )
+                                  }))
+                                }
+                                className="md:col-span-3 h-8 px-2.5 rounded border-2 border-alliance-200 bg-alliance-50/40 text-xs font-semibold text-alliance-900 focus:outline-none focus:border-alliance-500"
+                              />
+                              <input
+                                type="text"
+                                aria-label={`Note ${idx + 1} suffix`}
+                                placeholder="Text after blank..."
+                                value={note.suffixText}
+                                onChange={e =>
+                                  setSermonForm(f => ({
+                                    ...f,
+                                    fillInTheBlankNotes: f.fillInTheBlankNotes.map(n =>
+                                      n.id === note.id ? { ...n, suffixText: e.target.value } : n
+                                    )
+                                  }))
+                                }
+                                className="md:col-span-4 h-8 px-2.5 rounded border border-slate-200 text-xs focus:outline-none focus:border-alliance-500"
+                              />
+                              <button
+                                type="button"
+                                aria-label={`Remove blank ${idx + 1}`}
+                                onClick={() =>
+                                  setSermonForm(f => ({
+                                    ...f,
+                                    fillInTheBlankNotes: f.fillInTheBlankNotes.filter(
+                                      n => n.id !== note.id
+                                    )
+                                  }))
+                                }
+                                className="md:col-span-1 h-8 flex items-center justify-center rounded text-crimson-600 hover:bg-crimson-50 transition-colors"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
                     <div className="flex justify-end gap-2">
                       <DirectionalButton
                         type="button"
@@ -1820,9 +1932,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                             {s.speaker}
                           </td>
                           <td className="py-2 px-3 whitespace-nowrap">
-                            <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 font-semibold text-[10px]">
-                              {s.scripture}
-                            </span>
+                            <div className="flex items-center gap-1.5">
+                              <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 font-semibold text-[10px]">
+                                {s.scripture}
+                              </span>
+                              <span className="px-1.5 py-0.5 rounded bg-cream-100 text-slate-600 font-semibold text-[10px]">
+                                {s.fillInTheBlankNotes.length} notes
+                              </span>
+                            </div>
                           </td>
                           <td className="py-2 px-3 whitespace-nowrap text-slate-500">{s.date}</td>
                           {hasPermission('manage_sermons') && (
