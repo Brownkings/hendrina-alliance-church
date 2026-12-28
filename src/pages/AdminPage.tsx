@@ -42,6 +42,7 @@ import {
 } from '../types';
 import { IMAGE_SLOTS } from '../data/initialData';
 import { ChurchLogo } from '../components/common/ChurchLogo';
+import { LeaderAvatar, isRealPortrait } from '../components/common/LeaderAvatar';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { SplitButton } from '../components/ui/SplitButton';
@@ -141,6 +142,7 @@ const EMPTY_STAFF_FORM = {
   name: '',
   role: '',
   department: 'Pastoral' as StaffMember['department'],
+  image: '',
   email: '',
   phone: '',
   officeHours: '',
@@ -149,6 +151,38 @@ const EMPTY_STAFF_FORM = {
   summary: '',
   isSeniorPastor: false
 };
+
+function resizePortraitFile(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Failed to read image file'));
+    reader.onload = () => {
+      const dataUrl = reader.result as string;
+      const img = new Image();
+      img.onerror = () => resolve(dataUrl);
+      img.onload = () => {
+        try {
+          const maxDim = 480;
+          const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.max(1, Math.round(img.width * scale));
+          canvas.height = Math.max(1, Math.round(img.height * scale));
+          const ctx = canvas.getContext('2d');
+          if (!ctx) {
+            resolve(dataUrl);
+            return;
+          }
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/jpeg', 0.82));
+        } catch {
+          resolve(dataUrl);
+        }
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  });
+}
 
 export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   const {
@@ -495,6 +529,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       name: m.name,
       role: m.role,
       department: m.department,
+      image: isRealPortrait(m.image) ? m.image : '',
       email: m.email,
       phone: m.phone,
       officeHours: m.officeHours || '',
@@ -510,11 +545,13 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     e.preventDefault();
     if (!staffForm.name.trim() || !staffForm.role.trim()) return;
     const years = Math.max(0, Number(staffForm.yearsOfService) || 0);
+    const portraitUrl = staffForm.image.trim() || '/images/tacsa-logo.png';
     if (editingStaffId) {
       updateStaff(editingStaffId, {
         name: staffForm.name,
         role: staffForm.role,
         department: staffForm.department,
+        image: portraitUrl,
         email: staffForm.email,
         phone: staffForm.phone,
         officeHours: staffForm.officeHours || undefined,
@@ -530,7 +567,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         name: staffForm.name,
         role: staffForm.role,
         department: staffForm.department,
-        image: '/images/tacsa-logo.png',
+        image: portraitUrl,
         email: staffForm.email,
         phone: staffForm.phone,
         officeHours: staffForm.officeHours || undefined,
@@ -2176,6 +2213,91 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                         }
                       />
                     </div>
+                    {/* Portrait Photo Upload / Library Picker */}
+                    <div className="p-3 rounded-lg bg-cream-50 border border-cream-200 flex flex-col md:flex-row md:items-center gap-3">
+                      <div className="flex items-center gap-3 flex-shrink-0">
+                        <LeaderAvatar
+                          name={staffForm.name || 'New Leader'}
+                          src={staffForm.image}
+                          size="md"
+                          tone={staffForm.isSeniorPastor ? 'crimson' : 'alliance'}
+                        />
+                        <div className="text-[11px] text-slate-600 leading-snug">
+                          <p className="font-bold text-alliance-900">Portrait Photo</p>
+                          <p>
+                            {isRealPortrait(staffForm.image)
+                              ? 'Custom portrait active'
+                              : 'Using monogram medallion'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 items-end">
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Upload Portrait (auto-resized)
+                          </label>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async e => {
+                              const file = e.target.files?.[0];
+                              if (!file) return;
+                              try {
+                                const resized = await resizePortraitFile(file);
+                                setStaffForm(f => ({ ...f, image: resized }));
+                                notify(`Loaded portrait "${file.name}"`);
+                              } catch {
+                                notify('Could not read portrait file');
+                              }
+                            }}
+                            className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer"
+                          />
+                        </div>
+
+                        <DrawnSelect
+                          id="stf-lib-img"
+                          label="Or Pick from Media Library"
+                          value=""
+                          className="lg:min-h-[34px] py-1 text-xs"
+                          onChange={e => {
+                            if (e.target.value) {
+                              setStaffForm(f => ({ ...f, image: e.target.value }));
+                            }
+                          }}
+                        >
+                          <option value="">Choose library image…</option>
+                          {images.map(img => (
+                            <option key={img.id} value={img.url}>
+                              {img.title}
+                            </option>
+                          ))}
+                        </DrawnSelect>
+
+                        <div className="flex items-end gap-2">
+                          <DrawnInput
+                            id="stf-img-url"
+                            label="Image URL"
+                            placeholder="https://... or /images/..."
+                            value={staffForm.image.startsWith('data:') ? '' : staffForm.image}
+                            onChange={e =>
+                              setStaffForm(f => ({ ...f, image: e.target.value }))
+                            }
+                            className="lg:min-h-[34px] py-1 text-xs"
+                          />
+                          {isRealPortrait(staffForm.image) && (
+                            <button
+                              type="button"
+                              onClick={() => setStaffForm(f => ({ ...f, image: '' }))}
+                              className="h-9 px-2.5 rounded-lg border border-slate-200 bg-white text-[11px] font-semibold text-slate-700 hover:bg-slate-100 whitespace-nowrap flex-shrink-0"
+                            >
+                              Use Monogram
+                            </button>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+
                     <ResizingTextarea
                       id="stf-summary"
                       label="Bio Summary"
@@ -2242,16 +2364,28 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                     <tbody className="divide-y divide-slate-100">
                       {filteredStaff.map(m => (
                         <tr key={m.id} className="hover:bg-cream-50/70 transition-colors">
-                          <td className="py-2 px-3 min-w-[200px]">
-                            <div className="flex items-center gap-2">
-                              <span className="font-bold text-alliance-900">{m.name}</span>
-                              {m.isSeniorPastor && (
-                                <span className="px-1.5 py-0.2 rounded bg-crimson-50 text-crimson-700 text-[9px] font-bold uppercase">
-                                  Senior
-                                </span>
-                              )}
+                          <td className="py-2 px-3 min-w-[220px]">
+                            <div className="flex items-center gap-2.5">
+                              <LeaderAvatar
+                                name={m.name}
+                                src={m.image}
+                                size="sm"
+                                tone={m.isSeniorPastor ? 'crimson' : 'alliance'}
+                              />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-1.5">
+                                  <span className="font-bold text-alliance-900 truncate">
+                                    {m.name}
+                                  </span>
+                                  {m.isSeniorPastor && (
+                                    <span className="px-1.5 py-0.2 rounded bg-crimson-50 text-crimson-700 text-[9px] font-bold uppercase flex-shrink-0">
+                                      Senior
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-[11px] text-slate-500 truncate">{m.role}</p>
+                              </div>
                             </div>
-                            <p className="text-[11px] text-slate-500">{m.role}</p>
                           </td>
                           <td className="py-2 px-3 whitespace-nowrap">
                             <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 font-semibold text-[10px]">

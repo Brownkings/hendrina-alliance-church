@@ -1,15 +1,38 @@
-import React from 'react';
-import { X, Mail, Phone, BookOpen, Clock } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { X, Mail, Phone, BookOpen, Clock, Copy, Check, Heart } from 'lucide-react';
 import { useChurch } from '../../context/ChurchContext';
-import { OptimizedImage } from '../ui/OptimizedImage';
-import { ChurchLogo } from './ChurchLogo';
+import { LeaderAvatar } from './LeaderAvatar';
+import { SuccessPulse } from '../ui/SuccessPulse';
+import { BlurIconSwap } from '../ui/BlurIconSwap';
 
 export const StaffModal: React.FC = () => {
-  const { selectedStaff, closeStaffModal } = useChurch();
+  const { selectedStaff, closeStaffModal, openPrayer } = useChurch();
+  const [copied, setCopied] = useState(false);
+  const [pulseKey, setPulseKey] = useState(0);
+
+  useEffect(() => {
+    if (!selectedStaff) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeStaffModal();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedStaff, closeStaffModal]);
+
+  useEffect(() => {
+    setCopied(false);
+  }, [selectedStaff?.id]);
 
   if (!selectedStaff) return null;
 
-  const isLogo = selectedStaff.image.includes('tacsa-logo');
+  const handleCopyEmail = () => {
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(selectedStaff.email).catch(() => undefined);
+    }
+    setCopied(true);
+    setPulseKey(k => k + 1);
+    window.setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
     <div
@@ -17,6 +40,9 @@ export const StaffModal: React.FC = () => {
       onClick={closeStaffModal}
     >
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${selectedStaff.name} profile`}
         className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full overflow-hidden border border-slate-100"
         onClick={e => e.stopPropagation()}
       >
@@ -31,27 +57,21 @@ export const StaffModal: React.FC = () => {
           </button>
 
           <div className="flex flex-col sm:flex-row items-center sm:items-start gap-5">
-            <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden bg-white p-1.5 shadow-lg flex-shrink-0">
-              {isLogo ? (
-                <ChurchLogo
-                  src={selectedStaff.image}
-                  alt={selectedStaff.name}
-                  className="w-full h-full p-1 block"
-                />
-              ) : (
-                <OptimizedImage
-                  src={selectedStaff.image}
-                  alt={selectedStaff.name}
-                  sizes="112px"
-                  className="w-full h-full rounded-xl object-cover"
-                />
-              )}
-            </div>
-            <div className="text-center sm:text-left">
+            <LeaderAvatar
+              name={selectedStaff.name}
+              src={selectedStaff.image}
+              size="lg"
+              tone={selectedStaff.isSeniorPastor ? 'crimson' : 'alliance'}
+              badge={selectedStaff.yearsOfService ? `${selectedStaff.yearsOfService} yrs` : undefined}
+              className="ring-2 ring-white/25 rounded-2xl"
+            />
+            <div className="text-center sm:text-left min-w-0">
               <span className="inline-block px-3 py-1 rounded-full bg-white/15 text-alliance-100 font-semibold text-xs uppercase tracking-wider mb-2">
                 {selectedStaff.department} Ministry
               </span>
-              <h3 className="text-2xl sm:text-3xl font-bold text-white">{selectedStaff.name}</h3>
+              <h3 className="text-2xl sm:text-3xl font-bold text-white leading-tight">
+                {selectedStaff.name}
+              </h3>
               <p className="text-alliance-100 font-medium text-base mt-1">{selectedStaff.role}</p>
               {selectedStaff.officeHours && (
                 <p className="text-alliance-200 text-xs mt-2 flex items-center justify-center sm:justify-start gap-1.5">
@@ -63,7 +83,7 @@ export const StaffModal: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-6 sm:p-8 space-y-6 max-h-[60vh] overflow-y-auto custom-scrollbar">
+        <div className="p-6 sm:p-8 space-y-5 max-h-[60vh] overflow-y-auto custom-scrollbar">
           <div>
             <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider mb-2">
               About
@@ -74,8 +94,8 @@ export const StaffModal: React.FC = () => {
           </div>
 
           {selectedStaff.favoriteScripture && (
-            <div className="p-4 rounded-xl bg-alliance-50 border border-alliance-100 flex items-start gap-3">
-              <BookOpen className="w-5 h-5 text-alliance-600 flex-shrink-0 mt-0.5" />
+            <div className="p-4 rounded-xl bg-alliance-50 border-l-[3px] border-[#b91c1c] flex items-start gap-3">
+              <BookOpen className="w-5 h-5 text-[#b91c1c] flex-shrink-0 mt-0.5" />
               <div>
                 <h5 className="text-xs font-bold text-alliance-900 uppercase tracking-wider">
                   Guiding Scripture
@@ -87,26 +107,58 @@ export const StaffModal: React.FC = () => {
             </div>
           )}
 
-          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <a
               href={`mailto:${selectedStaff.email}`}
-              className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-alliance-50 border border-slate-200 hover:border-alliance-300 transition-all text-slate-700 hover:text-alliance-800 text-sm font-medium"
+              className="flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-alliance-50 border border-slate-200 hover:border-alliance-300 transition-all text-slate-700 hover:text-alliance-800 text-xs font-semibold min-h-[44px]"
             >
-              <Mail className="w-4 h-4 text-alliance-600" />
+              <Mail className="w-4 h-4 text-alliance-600 flex-shrink-0" />
               <span className="truncate">{selectedStaff.email}</span>
             </a>
+
+            <SuccessPulse triggerKey={pulseKey} tone="emerald" rounded="xl">
+              <button
+                type="button"
+                onClick={handleCopyEmail}
+                className={`w-full flex items-center justify-center gap-2 px-3.5 py-3 rounded-xl border transition-all text-xs font-semibold min-h-[44px] ${
+                  copied
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                    : 'bg-slate-50 hover:bg-alliance-50 border-slate-200 hover:border-alliance-300 text-slate-700 hover:text-alliance-800'
+                }`}
+              >
+                <BlurIconSwap
+                  active={copied}
+                  idleIcon={<Copy className="w-4 h-4 text-alliance-600" />}
+                  activeIcon={<Check className="w-4 h-4 text-emerald-600" />}
+                  className="w-4 h-4 flex-shrink-0"
+                />
+                <span>{copied ? 'Copied!' : 'Copy Email'}</span>
+              </button>
+            </SuccessPulse>
+
             <a
               href={`tel:${selectedStaff.phone.replace(/[^+\d]/g, '')}`}
-              className="flex items-center gap-3 p-3.5 rounded-xl bg-slate-50 hover:bg-alliance-50 border border-slate-200 hover:border-alliance-300 transition-all text-slate-700 hover:text-alliance-800 text-sm font-medium"
+              className="flex items-center justify-center sm:justify-start gap-2.5 px-3.5 py-3 rounded-xl bg-slate-50 hover:bg-alliance-50 border border-slate-200 hover:border-alliance-300 transition-all text-slate-700 hover:text-alliance-800 text-xs font-semibold min-h-[44px]"
             >
-              <Phone className="w-4 h-4 text-alliance-600" />
-              <span>{selectedStaff.phone}</span>
+              <Phone className="w-4 h-4 text-alliance-600 flex-shrink-0" />
+              <span className="truncate">{selectedStaff.phone}</span>
             </a>
           </div>
         </div>
 
-        <div className="p-4 sm:px-8 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
-          <span className="text-xs text-slate-500">Hendrina Alliance Church Leadership</span>
+        <div className="p-4 sm:px-8 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              closeStaffModal();
+              openPrayer();
+            }}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-[#b91c1c] font-semibold text-xs sm:text-sm transition-colors"
+          >
+            <Heart className="w-4 h-4" />
+            <span>Request Meeting / Prayer</span>
+          </button>
+
           <button
             type="button"
             onClick={closeStaffModal}
