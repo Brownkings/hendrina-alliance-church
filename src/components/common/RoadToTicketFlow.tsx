@@ -60,7 +60,7 @@ export const RoadToTicketFlow: React.FC<RoadToTicketFlowProps> = ({
   notchBgClass = 'bg-white',
   onDone
 }) => {
-  const { getImageBySlot } = useChurch();
+  const { getImageBySlot, submitContactMessage } = useChurch();
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -212,6 +212,24 @@ END:VCALENDAR`;
         <form
           onSubmit={e => {
             e.preventDefault();
+            const parts = name.trim().split(/\s+/);
+            const firstName = parts[0] || 'Guest';
+            const lastName = parts.slice(1).join(' ');
+            submitContactMessage({
+              firstName,
+              lastName,
+              email: email.trim(),
+              subject: 'visit',
+              message: [
+                `Welcome Pass: ${passCode}`,
+                `Service: ${serviceObj.title} (${serviceObj.subtitle})`,
+                `Kids: ${kids}`,
+                questions.trim() ? `Questions: ${questions.trim()}` : ''
+              ]
+                .filter(Boolean)
+                .join(' | '),
+              newsletter: false
+            });
             setStep(3);
           }}
           className="space-y-4 animate-in fade-in duration-200"

@@ -43,6 +43,33 @@ import {
   initialAuditLogs
 } from '../data/initialData';
 import { assetUrl } from '../utils/assetUrl';
+import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import {
+  fetchPublicChurchData,
+  fetchAdminChurchData,
+  claimAdminProfile,
+  saveSiteSetting,
+  upsertMediaAsset,
+  deleteMediaAssetDb,
+  replaceMediaSlotUrlDb,
+  assignMediaSlotDb,
+  upsertSermonDb,
+  deleteSermonDb,
+  upsertEventDb,
+  deleteEventDb,
+  incrementEventRsvpRpc,
+  upsertCalendar2027EventDb,
+  deleteCalendar2027EventDb,
+  upsertStaffDb,
+  deleteStaffDb,
+  insertPrayerRequestDb,
+  updatePrayerRequestDb,
+  insertContactMessageDb,
+  upsertAdminProfileDb,
+  updateAdminProfileRoleDb,
+  updateAdminProfileStatusDb,
+  insertAuditLogDb
+} from '../lib/supabaseData';
 
 export type Permission =
   | 'manage_users'
@@ -86,6 +113,15 @@ const ROLE_PERMISSIONS: Record<Role, Permission[]> = {
 };
 
 interface ChurchContextType {
+  backendMode: 'supabase' | 'local';
+  authLoading: boolean;
+  isAdminAuthenticated: boolean;
+  authError: string | null;
+  signInAdmin: (email: string, password: string) => Promise<{ error: string | null }>;
+  signOutAdmin: () => Promise<void>;
+  syncError: string | null;
+  clearSyncError: () => void;
+
   currentUser: User;
   setCurrentUser: (user: User) => void;
   users: User[];
@@ -200,16 +236,38 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
-  const [users, setUsers] = useState<User[]>(() => loadStored(KEYS.users, initialUsers));
+  const backendMode: 'supabase' | 'local' = isSupabaseConfigured ? 'supabase' : 'local';
+  const [authLoading, setAuthLoading] = useState<boolean>(isSupabaseConfigured);
+  const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(!isSupabaseConfigured);
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [syncError, setSyncError] = useState<string | null>(null);
+
+  const reportSyncError = (label: string, err: unknown) => {
+    const message = err instanceof Error ? err.message : String(err);
+    setSyncError(`${label}: ${message}`);
+    console.error(`[Supabase sync] ${label}:`, err);
+  };
+
+  const clearSyncError = () => setSyncError(null);
+
+  const persistAsync = (label: string, task: Promise<unknown>) => {
+    if (!isSupabaseConfigured) return;
+    void task.catch(err => reportSyncError(label, err));
+  };
+
+  const [users, setUsers] = useState<User[]>(() =>
+    isSupabaseConfigured ? [] : loadStored(KEYS.users, initialUsers)
+  );
   const [currentUser, setCurrentUser] = useState<User>(() => {
+    if (isSupabaseConfigured) return initialUsers[0];
     const stored = loadStored(KEYS.currentUser, initialUsers[0]);
     return initialUsers.find(u => u.id === stored.id) || initialUsers[0];
   });
   const [featureFlags, setFeatureFlags] = useState<FeatureFlags>(() =>
-    loadStored(KEYS.features, initialFeatureFlags)
+    isSupabaseConfigured ? initialFeatureFlags : loadStored(KEYS.features, initialFeatureFlags)
   );
   const [images, setImages] = useState<ImageAsset[]>(() =>
-    loadStored<ImageAsset[]>(KEYS.images, initialImages)
+    (isSupabaseConfigured ? initialImages : loadStored<ImageAsset[]>(KEYS.images, initialImages))
       .filter(
         img =>
           img.id !== 'img-old-community' &&
@@ -225,15 +283,25 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
           : img
       )
   );
-  const [sermons, setSermons] = useState<Sermon[]>(() => loadStored(KEYS.sermons, initialSermons));
-  const [events, setEvents] = useState<ChurchEvent[]>(() => loadStored(KEYS.events, initialEvents));
+  const [sermons, setSermons] = useState<Sermon[]>(() =>
+    isSupabaseConfigured ? initialSermons : loadStored(KEYS.sermons, initialSermons)
+  );
+  const [events, setEvents] = useState<ChurchEvent[]>(() =>
+    isSupabaseConfigured ? initialEvents : loadStored(KEYS.events, initialEvents)
+  );
   const [calendar2027Events, setCalendar2027Events] = useState<Calendar2027Event[]>(() =>
-    loadStored(KEYS.cal2027Events, initialCalendar2027Events)
+    isSupabaseConfigured
+      ? initialCalendar2027Events
+      : loadStored(KEYS.cal2027Events, initialCalendar2027Events)
   );
   const [calendar2027Settings, setCalendar2027Settings] = useState<Calendar2027Settings>(() =>
-    loadStored(KEYS.cal2027Settings, initialCalendar2027Settings)
+    isSupabaseConfigured
+      ? initialCalendar2027Settings
+      : loadStored(KEYS.cal2027Settings, initialCalendar2027Settings)
   );
-  const [staff, setStaff] = useState<StaffMember[]>(() => loadStored(KEYS.staff, initialStaff));
+  const [staff, setStaff] = useState<StaffMember[]>(() =>
+    isSupabaseConfigured ? initialStaff : loadStored(KEYS.staff, initialStaff)
+  );
   const [elders] = useState<Elder[]>(initialElders);
   const [ministryLeaders] = useState<MinistryLeaderItem[]>(initialMinistryLeaders);
   const [regularPrograms] = useState<RegularProgram[]>(initialRegularPrograms);
@@ -242,13 +310,13 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [beliefs] = useState<ChurchBelief[]>(initialBeliefs);
   const [ministries] = useState<Ministry[]>(initialMinistries);
   const [prayerRequests, setPrayerRequests] = useState<PrayerRequest[]>(() =>
-    loadStored(KEYS.prayers, initialPrayerRequests)
+    isSupabaseConfigured ? [] : loadStored(KEYS.prayers, initialPrayerRequests)
   );
   const [contactMessages, setContactMessages] = useState<ContactMessage[]>(() =>
-    loadStored(KEYS.messages, [])
+    isSupabaseConfigured ? [] : loadStored(KEYS.messages, [])
   );
   const [auditLogs, setAuditLogs] = useState<AuditLog[]>(() =>
-    loadStored(KEYS.audit, initialAuditLogs)
+    isSupabaseConfigured ? [] : loadStored(KEYS.audit, initialAuditLogs)
   );
 
   const [isPlanVisitOpen, setIsPlanVisitOpen] = useState(false);
@@ -260,43 +328,169 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [isPrayerOpen, setIsPrayerOpen] = useState(false);
   const [selectedStaff, setSelectedStaff] = useState<StaffMember | null>(null);
 
+  // Hydrate public data + auth session from Supabase when configured
   useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    let active = true;
+
+    const loadPublic = async () => {
+      try {
+        const data = await fetchPublicChurchData();
+        if (!active) return;
+        if (data.featureFlags) {
+          setFeatureFlags(prev => ({ ...prev, ...data.featureFlags }));
+        }
+        if (data.calendar2027Settings) {
+          setCalendar2027Settings(prev => ({ ...prev, ...data.calendar2027Settings }));
+        }
+        if (data.images.length > 0) setImages(data.images);
+        if (data.sermons.length > 0) setSermons(data.sermons);
+        if (data.events.length > 0) setEvents(data.events);
+        if (data.staff.length > 0) setStaff(data.staff);
+        if (data.calendar2027Events.length > 0) setCalendar2027Events(data.calendar2027Events);
+        if (data.errors.length > 0) {
+          setSyncError(`Failed to load some live data (${data.errors.join('; ')})`);
+        }
+      } catch (err) {
+        if (active) reportSyncError('Failed to load site data', err);
+      }
+    };
+
+    const hydrateAdminSession = async (hasSession: boolean) => {
+      if (!hasSession) {
+        if (!active) return;
+        setIsAdminAuthenticated(false);
+        setAuthError(null);
+        setPrayerRequests([]);
+        setContactMessages([]);
+        setAuditLogs([]);
+        setUsers([]);
+        setAuthLoading(false);
+        return;
+      }
+
+      const { profile, error } = await claimAdminProfile();
+      if (!active) return;
+      if (error) {
+        setIsAdminAuthenticated(false);
+        setAuthError(`Could not verify admin profile: ${error}`);
+        setAuthLoading(false);
+        return;
+      }
+      if (!profile) {
+        setIsAdminAuthenticated(false);
+        setAuthError(
+          'Your account is signed in, but is not listed in admin_profiles. Ask a Super Admin to add your email.'
+        );
+        setAuthLoading(false);
+        return;
+      }
+      if (profile.status !== 'active') {
+        setIsAdminAuthenticated(false);
+        setAuthError('Your admin account is currently suspended. Contact a Super Admin.');
+        setAuthLoading(false);
+        return;
+      }
+
+      setCurrentUser(profile);
+      setAuthError(null);
+      setIsAdminAuthenticated(true);
+      try {
+        const adminData = await fetchAdminChurchData();
+        if (!active) return;
+        if (adminData.prayerRequests) setPrayerRequests(adminData.prayerRequests);
+        if (adminData.contactMessages) setContactMessages(adminData.contactMessages);
+        if (adminData.users) setUsers(adminData.users);
+        if (adminData.auditLogs) setAuditLogs(adminData.auditLogs);
+      } catch (err) {
+        if (active) reportSyncError('Failed to load admin records', err);
+      } finally {
+        if (active) setAuthLoading(false);
+      }
+    };
+
+    void loadPublic();
+    void supabase.auth.getSession().then(({ data }) => {
+      void hydrateAdminSession(Boolean(data.session));
+    });
+
+    const { data: authListener } = supabase.auth.onAuthStateChange((_event, session) => {
+      void hydrateAdminSession(Boolean(session));
+    });
+
+    return () => {
+      active = false;
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  const signInAdmin = async (email: string, password: string): Promise<{ error: string | null }> => {
+    if (!isSupabaseConfigured || !supabase) {
+      return { error: null };
+    }
+    setAuthError(null);
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error) {
+      setAuthError(error.message);
+      return { error: error.message };
+    }
+    return { error: null };
+  };
+
+  const signOutAdmin = async () => {
+    if (!isSupabaseConfigured || !supabase) return;
+    await supabase.auth.signOut();
+    setIsAdminAuthenticated(false);
+    setAuthError(null);
+  };
+
+  useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.users, JSON.stringify(users));
   }, [users]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.currentUser, JSON.stringify(currentUser));
   }, [currentUser]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.features, JSON.stringify(featureFlags));
   }, [featureFlags]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.images, JSON.stringify(images));
   }, [images]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.sermons, JSON.stringify(sermons));
   }, [sermons]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.events, JSON.stringify(events));
   }, [events]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.staff, JSON.stringify(staff));
   }, [staff]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.prayers, JSON.stringify(prayerRequests));
   }, [prayerRequests]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.messages, JSON.stringify(contactMessages));
   }, [contactMessages]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.audit, JSON.stringify(auditLogs));
   }, [auditLogs]);
 
@@ -305,10 +499,12 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, [sermonNotesAnswers]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.cal2027Events, JSON.stringify(calendar2027Events));
   }, [calendar2027Events]);
 
   useEffect(() => {
+    if (isSupabaseConfigured) return;
     localStorage.setItem(KEYS.cal2027Settings, JSON.stringify(calendar2027Settings));
   }, [calendar2027Settings]);
 
@@ -332,7 +528,7 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const logAction = (action: string, details: string) => {
     const newLog: AuditLog = {
-      id: `log-${Date.now()}`,
+      id: `log-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       timestamp: new Date().toLocaleString(),
       userId: currentUser.id,
       userName: currentUser.name,
@@ -341,6 +537,9 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       details
     };
     setAuditLogs(prev => [newLog, ...prev]);
+    if (isAdminAuthenticated) {
+      persistAsync('Save audit log', insertAuditLogDb(newLog));
+    }
   };
 
   const hasPermission = (permission: Permission): boolean => {
@@ -355,6 +554,7 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       lastLogin: 'Never'
     };
     setUsers(prev => [...prev, user]);
+    persistAsync('Create admin profile', upsertAdminProfileDb(user));
     logAction('CREATE_USER', `Created user ${user.name} (${user.email}) with role ${user.role}`);
   };
 
@@ -363,29 +563,27 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     if (currentUser.id === userId) {
       setCurrentUser(prev => ({ ...prev, role: newRole }));
     }
+    persistAsync('Update user role', updateAdminProfileRoleDb(userId, newRole));
     const target = users.find(u => u.id === userId);
     logAction('UPDATE_ROLE', `Updated role for ${target?.name || userId} to ${newRole}`);
   };
 
   const toggleUserStatus = (userId: string) => {
+    const target = users.find(u => u.id === userId);
+    if (!target) return;
+    const nextStatus: 'active' | 'suspended' = target.status === 'active' ? 'suspended' : 'active';
     setUsers(prev =>
-      prev.map(u => {
-        if (u.id === userId) {
-          const nextStatus = u.status === 'active' ? 'suspended' : 'active';
-          logAction('TOGGLE_USER_STATUS', `Set status of ${u.name} to ${nextStatus}`);
-          return { ...u, status: nextStatus };
-        }
-        return u;
-      })
+      prev.map(u => (u.id === userId ? { ...u, status: nextStatus } : u))
     );
+    persistAsync('Toggle user status', updateAdminProfileStatusDb(userId, nextStatus));
+    logAction('TOGGLE_USER_STATUS', `Set status of ${target.name} to ${nextStatus}`);
   };
 
   const updateFeatureFlags = (newFlags: Partial<FeatureFlags>) => {
-    setFeatureFlags(prev => {
-      const updated = { ...prev, ...newFlags };
-      logAction('UPDATE_FEATURE_FLAGS', `Changed feature flags: ${Object.keys(newFlags).join(', ')}`);
-      return updated;
-    });
+    const updated: FeatureFlags = { ...featureFlags, ...newFlags };
+    setFeatureFlags(updated);
+    persistAsync('Save feature flags', saveSiteSetting('feature_flags', updated));
+    logAction('UPDATE_FEATURE_FLAGS', `Changed feature flags: ${Object.keys(newFlags).join(', ')}`);
   };
 
   const setHeroFormula = (formula: HeroFormula) => {
@@ -408,12 +606,14 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         : prev;
       return [img, ...cleared];
     });
+    persistAsync('Save media asset', upsertMediaAsset(img));
     logAction('UPLOAD_IMAGE', `Uploaded new image "${img.title}" in category ${img.category}`);
   };
 
   const deleteImage = (imageId: string) => {
     const img = images.find(i => i.id === imageId);
     setImages(prev => prev.filter(i => i.id !== imageId));
+    persistAsync('Delete media asset', deleteMediaAssetDb(imageId));
     logAction('DELETE_IMAGE', `Deleted image "${img?.title || imageId}"`);
   };
 
@@ -421,6 +621,7 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setImages(prev =>
       prev.map(img => (img.targetSlot === targetSlot ? { ...img, url: newUrl } : img))
     );
+    persistAsync('Replace image slot', replaceMediaSlotUrlDb(targetSlot, newUrl));
     logAction('REPLACE_IMAGE_SLOT', `Replaced slot "${targetSlot}" with ${newUrl}`);
   };
 
@@ -437,6 +638,7 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         return img;
       })
     );
+    persistAsync('Assign image slot', assignMediaSlotDb(imageId, targetSlot));
     logAction(
       'ASSIGN_IMAGE_SLOT',
       targetSlot
@@ -459,40 +661,52 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } else {
       setSermons(prev => [s, ...prev]);
     }
+    persistAsync('Save sermon', upsertSermonDb(s));
     logAction('CREATE_SERMON', `Added sermon "${s.title}" by ${s.speaker}`);
   };
 
   const updateSermon = (id: string, updated: Partial<Sermon>) => {
+    const existing = sermons.find(s => s.id === id);
+    if (!existing) return;
+    const merged: Sermon = { ...existing, ...updated };
     setSermons(prev =>
       prev.map(s => {
-        if (s.id === id) return { ...s, ...updated };
+        if (s.id === id) return merged;
         if (updated.isFeatured) return { ...s, isFeatured: false };
         return s;
       })
     );
+    persistAsync('Update sermon', upsertSermonDb(merged));
     logAction('UPDATE_SERMON', `Updated sermon id ${id}`);
   };
 
   const deleteSermon = (id: string) => {
     const s = sermons.find(item => item.id === id);
     setSermons(prev => prev.filter(item => item.id !== id));
+    persistAsync('Delete sermon', deleteSermonDb(id));
     logAction('DELETE_SERMON', `Deleted sermon "${s?.title || id}"`);
   };
 
   const addEvent = (newEvent: Omit<ChurchEvent, 'id' | 'rsvpCount'>) => {
     const ev: ChurchEvent = { ...newEvent, id: `evt-${Date.now()}`, rsvpCount: 0 };
     setEvents(prev => [...prev, ev]);
+    persistAsync('Save event', upsertEventDb(ev));
     logAction('CREATE_EVENT', `Created event "${ev.title}"`);
   };
 
   const updateEvent = (id: string, updated: Partial<ChurchEvent>) => {
-    setEvents(prev => prev.map(e => (e.id === id ? { ...e, ...updated } : e)));
+    const existing = events.find(e => e.id === id);
+    if (!existing) return;
+    const merged: ChurchEvent = { ...existing, ...updated };
+    setEvents(prev => prev.map(e => (e.id === id ? merged : e)));
+    persistAsync('Update event', upsertEventDb(merged));
     logAction('UPDATE_EVENT', `Updated event id ${id}`);
   };
 
   const deleteEvent = (id: string) => {
     const e = events.find(item => item.id === id);
     setEvents(prev => prev.filter(item => item.id !== id));
+    persistAsync('Delete event', deleteEventDb(id));
     logAction('DELETE_EVENT', `Deleted event "${e?.title || id}"`);
   };
 
@@ -500,44 +714,70 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setEvents(prev =>
       prev.map(e => (e.id === id ? { ...e, rsvpCount: (e.rsvpCount || 0) + 1 } : e))
     );
+    if (isSupabaseConfigured) {
+      void incrementEventRsvpRpc(id)
+        .then(newCount => {
+          if (typeof newCount === 'number') {
+            setEvents(prev =>
+              prev.map(e => (e.id === id ? { ...e, rsvpCount: newCount } : e))
+            );
+          }
+        })
+        .catch(err => reportSyncError('RSVP update failed', err));
+    }
   };
 
   const addCalendar2027Event = (newEv: Omit<Calendar2027Event, 'id'>) => {
     const entry: Calendar2027Event = { ...newEv, id: `c27-${Date.now()}` };
     setCalendar2027Events(prev => [...prev, entry]);
+    persistAsync('Save 2027 calendar event', upsertCalendar2027EventDb(entry));
     logAction('CREATE_CAL2027_EVENT', `Added 2027 calendar event "${entry.title}" (${entry.scope})`);
   };
 
   const updateCalendar2027Event = (id: string, updated: Partial<Calendar2027Event>) => {
-    setCalendar2027Events(prev => prev.map(e => (e.id === id ? { ...e, ...updated } : e)));
+    const existing = calendar2027Events.find(e => e.id === id);
+    if (!existing) return;
+    const merged: Calendar2027Event = { ...existing, ...updated };
+    setCalendar2027Events(prev => prev.map(e => (e.id === id ? merged : e)));
+    persistAsync('Update 2027 calendar event', upsertCalendar2027EventDb(merged));
     logAction('UPDATE_CAL2027_EVENT', `Updated 2027 calendar event ${id}`);
   };
 
   const deleteCalendar2027Event = (id: string) => {
     const target = calendar2027Events.find(e => e.id === id);
     setCalendar2027Events(prev => prev.filter(e => e.id !== id));
+    persistAsync('Delete 2027 calendar event', deleteCalendar2027EventDb(id));
     logAction('DELETE_CAL2027_EVENT', `Deleted 2027 calendar event "${target?.title || id}"`);
   };
 
   const updateCalendar2027Settings = (next: Partial<Calendar2027Settings>) => {
-    setCalendar2027Settings(prev => ({ ...prev, ...next }));
+    const updated: Calendar2027Settings = { ...calendar2027Settings, ...next };
+    setCalendar2027Settings(updated);
+    persistAsync('Save 2027 calendar settings', saveSiteSetting('calendar_2027_settings', updated));
     logAction('UPDATE_CAL2027_SETTINGS', `Updated 2027 calendar settings: ${Object.keys(next).join(', ')}`);
   };
 
   const addStaff = (member: Omit<StaffMember, 'id'>) => {
     const stf: StaffMember = { ...member, id: `stf-${Date.now()}` };
+    const sortOrder = staff.length;
     setStaff(prev => [...prev, stf]);
+    persistAsync('Save staff member', upsertStaffDb(stf, sortOrder));
     logAction('CREATE_STAFF', `Added staff member ${stf.name} (${stf.role})`);
   };
 
   const updateStaff = (id: string, member: Partial<StaffMember>) => {
-    setStaff(prev => prev.map(s => (s.id === id ? { ...s, ...member } : s)));
+    const existing = staff.find(s => s.id === id);
+    if (!existing) return;
+    const merged: StaffMember = { ...existing, ...member };
+    setStaff(prev => prev.map(s => (s.id === id ? merged : s)));
+    persistAsync('Update staff member', upsertStaffDb(merged));
     logAction('UPDATE_STAFF', `Updated staff member ${id}`);
   };
 
   const deleteStaff = (id: string) => {
     const stf = staff.find(s => s.id === id);
     setStaff(prev => prev.filter(s => s.id !== id));
+    persistAsync('Delete staff member', deleteStaffDb(id));
     logAction('DELETE_STAFF', `Deleted staff member "${stf?.name || id}"`);
   };
 
@@ -546,11 +786,12 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   ) => {
     const p: PrayerRequest = {
       ...req,
-      id: `pr-${Date.now()}`,
+      id: `pr-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       status: 'new',
       submittedAt: new Date().toLocaleString()
     };
     setPrayerRequests(prev => [p, ...prev]);
+    persistAsync('Submit prayer request', insertPrayerRequestDb(p));
   };
 
   const updatePrayerStatus = (
@@ -558,19 +799,23 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     status: 'new' | 'praying' | 'answered',
     notes?: string
   ) => {
+    const existing = prayerRequests.find(p => p.id === id);
+    const nextNotes = notes !== undefined ? notes : existing?.pastorNotes;
     setPrayerRequests(prev =>
-      prev.map(p => (p.id === id ? { ...p, status, pastorNotes: notes || p.pastorNotes } : p))
+      prev.map(p => (p.id === id ? { ...p, status, pastorNotes: nextNotes } : p))
     );
+    persistAsync('Update prayer request', updatePrayerRequestDb(id, status, nextNotes));
     logAction('UPDATE_PRAYER', `Marked prayer request ${id} as ${status}`);
   };
 
   const submitContactMessage = (msg: Omit<ContactMessage, 'id' | 'submittedAt'>) => {
     const entry: ContactMessage = {
       ...msg,
-      id: `msg-${Date.now()}`,
+      id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
       submittedAt: new Date().toLocaleString()
     };
     setContactMessages(prev => [entry, ...prev]);
+    persistAsync('Submit contact message', insertContactMessageDb(entry));
     if (msg.subject === 'prayer') {
       submitPrayerRequest({
         requesterName: `${msg.firstName} ${msg.lastName}`.trim() || 'Website Visitor',
@@ -614,6 +859,14 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   return (
     <ChurchContext.Provider
       value={{
+        backendMode,
+        authLoading,
+        isAdminAuthenticated,
+        authError,
+        signInAdmin,
+        signOutAdmin,
+        syncError,
+        clearSyncError,
         currentUser,
         setCurrentUser,
         users,

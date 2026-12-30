@@ -4,3 +4,6 @@ Docs/
 .DS_Store
 *.log
 graphify-out/
+.env
+.env.local
+.env.*.local

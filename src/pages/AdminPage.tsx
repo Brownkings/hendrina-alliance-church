@@ -30,9 +30,14 @@ import {
   Pencil,
   Search,
   MessageSquarePlus,
-  Save
+  Save,
+  LogOut,
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
 import { useChurch, Permission } from '../context/ChurchContext';
+import { uploadChurchMedia } from '../lib/supabaseStorage';
+import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import {
   Role,
   HeroFormula,
@@ -191,6 +196,12 @@ function resizePortraitFile(file: File): Promise<string> {
 
 export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   const {
+    backendMode,
+    authLoading,
+    isAdminAuthenticated,
+    signOutAdmin,
+    syncError,
+    clearSyncError,
     currentUser,
     setCurrentUser,
     users,
@@ -239,6 +250,9 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   const [showUploadPanel, setShowUploadPanel] = useState(false);
   const [newImageTitle, setNewImageTitle] = useState('');
   const [newImageUrl, setNewImageUrl] = useState('');
+  const [newImageSize, setNewImageSize] = useState('Custom');
+  const [uploadingMedia, setUploadingMedia] = useState(false);
+  const [uploadingPortrait, setUploadingPortrait] = useState(false);
   const [newImageCategory, setNewImageCategory] = useState<ImageAsset['category']>('hero');
   const [newImageSlot, setNewImageSlot] = useState('');
   const [imageCategoryFilter, setImageCategoryFilter] = useState('all');
@@ -411,13 +425,29 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   };
 
   // --- Media handlers ---
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      const reader = new FileReader();
-      reader.onloadend = () => setNewImageUrl(reader.result as string);
-      reader.readAsDataURL(file);
+    if (!file) return;
+    if (backendMode === 'supabase') {
+      setUploadingMedia(true);
+      try {
+        const { url, sizeLabel } = await uploadChurchMedia(file, 'media');
+        setNewImageUrl(url);
+        setNewImageSize(sizeLabel);
+        notify(`Uploaded "${file.name}" (${sizeLabel})`);
+      } catch (err) {
+        notify(`Upload failed: ${err instanceof Error ? err.message : 'Unknown error'}`);
+      } finally {
+        setUploadingMedia(false);
+      }
+      return;
     }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setNewImageUrl(reader.result as string);
+      setNewImageSize(`${Math.max(1, Math.round(file.size / 1024))} KB`);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleAddImage = (e: React.FormEvent) => {
@@ -429,11 +459,12 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       category: newImageCategory,
       targetSlot: newImageSlot || undefined,
       description: `Uploaded via Admin Console by ${currentUser.name}`,
-      size: 'Custom'
+      size: newImageSize || 'Custom'
     });
     notify(`Added "${newImageTitle}"`);
     setNewImageTitle('');
     setNewImageUrl('');
+    setNewImageSize('Custom');
     setNewImageSlot('');
     setShowUploadPanel(false);
   };
@@ -744,7 +775,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         </DirectionalButton>
       );
     }
-    if (activeTab === 'logs' && hasPermission('system_settings')) {
+    if (activeTab === 'logs' && backendMode === 'local' && hasPermission('system_settings')) {
       return (
         <DirectionalButton
           variant="crimson"
@@ -849,10 +880,21 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
               <p className="text-[13px] font-bold text-alliance-900 truncate leading-tight">
                 Hendrina Alliance
               </p>
-              <div className="flex items-center gap-1 mt-0.5">
+              <div className="flex items-center gap-1.5 mt-0.5">
                 <span className="text-[10px] font-medium text-slate-500">Admin</span>
-                <span className="px-1 py-px rounded bg-alliance-50 text-alliance-700 text-[9px] font-bold uppercase tracking-wider">
-                  RBAC
+                <span
+                  className={`inline-flex items-center gap-1 px-1.5 py-px rounded text-[9px] font-bold uppercase tracking-wider ${
+                    backendMode === 'supabase'
+                      ? 'bg-emerald-50 text-emerald-700'
+                      : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      backendMode === 'supabase' ? 'bg-emerald-500' : 'bg-amber-500'
+                    }`}
+                  />
+                  {backendMode === 'supabase' ? 'Live' : 'Demo'}
                 </span>
               </div>
             </div>
@@ -951,37 +993,59 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
           ))}
         </nav>
 
-        {/* Compact Anchored Footer: Role Switcher + View Live Site */}
+        {/* Compact Anchored Footer: Auth / Role Switcher + View Live Site */}
         <div className="p-3 border-t border-slate-100 bg-cream-50/70 space-y-2">
-          <div className="space-y-1.5">
-            <div className="flex items-center justify-between gap-1.5">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
-                <Shield className="w-3 h-3 text-alliance-600" />
-                Role
-              </span>
-              <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 text-[9px] font-bold uppercase truncate">
-                {ROLE_LABELS[currentUser.role]}
-              </span>
+          {backendMode === 'supabase' ? (
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-1.5">
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-alliance-900 truncate">{currentUser.name}</p>
+                  <p className="text-[10px] text-slate-500 truncate">{currentUser.email}</p>
+                </div>
+                <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 text-[9px] font-bold uppercase flex-shrink-0">
+                  {ROLE_LABELS[currentUser.role]}
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => void signOutAdmin()}
+                className="w-full min-h-[34px] px-2.5 rounded-lg border border-slate-200 bg-white hover:bg-crimson-50 hover:border-crimson-200 hover:text-crimson-700 text-slate-700 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors"
+              >
+                <LogOut className="w-3.5 h-3.5" />
+                <span>Sign Out</span>
+              </button>
             </div>
-            <DrawnSelect
-              aria-label="Switch active admin user"
-              value={currentUser.id}
-              className="lg:min-h-[36px] py-1.5 text-xs"
-              onChange={e => {
-                const target = users.find(u => u.id === e.target.value);
-                if (target) {
-                  setCurrentUser(target);
-                  notify(`Switched to ${target.name} (${ROLE_LABELS[target.role]})`);
-                }
-              }}
-            >
-              {users.map(u => (
-                <option key={u.id} value={u.id}>
-                  {u.name} ({ROLE_LABELS[u.role]})
-                </option>
-              ))}
-            </DrawnSelect>
-          </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 flex items-center gap-1">
+                  <Shield className="w-3 h-3 text-alliance-600" />
+                  Role
+                </span>
+                <span className="px-1.5 py-0.5 rounded bg-alliance-50 text-alliance-700 text-[9px] font-bold uppercase truncate">
+                  {ROLE_LABELS[currentUser.role]}
+                </span>
+              </div>
+              <DrawnSelect
+                aria-label="Switch active admin user"
+                value={currentUser.id}
+                className="lg:min-h-[36px] py-1.5 text-xs"
+                onChange={e => {
+                  const target = users.find(u => u.id === e.target.value);
+                  if (target) {
+                    setCurrentUser(target);
+                    notify(`Switched to ${target.name} (${ROLE_LABELS[target.role]})`);
+                  }
+                }}
+              >
+                {users.map(u => (
+                  <option key={u.id} value={u.id}>
+                    {u.name} ({ROLE_LABELS[u.role]})
+                  </option>
+                ))}
+              </DrawnSelect>
+            </div>
+          )}
 
           <DirectionalButton
             variant="outline-alliance"
@@ -996,6 +1060,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       </div>
     );
   };
+
+  if (backendMode === 'supabase' && authLoading) {
+    return (
+      <div className="min-h-screen bg-cream-50 flex flex-col items-center justify-center gap-3 p-4 text-alliance-900">
+        <Loader2 className="w-7 h-7 animate-spin text-alliance-600" />
+        <p className="text-sm font-semibold">Checking admin session...</p>
+      </div>
+    );
+  }
+
+  if (backendMode === 'supabase' && !isAdminAuthenticated) {
+    return <AdminAuthGate onNavigateHome={onNavigateHome} />;
+  }
 
   return (
     <div className="min-h-screen bg-cream-50 text-slate-900 flex flex-col lg:flex-row">
@@ -1156,7 +1233,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                   icon: <Mail className="w-4 h-4" />,
                   onClick: () => handleSelectTab('messages')
                 },
-                ...(hasPermission('system_settings')
+                ...(backendMode === 'local' && hasPermission('system_settings')
                   ? [
                       {
                         label: 'Reset Demo Defaults',
@@ -1176,6 +1253,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
 
         {/* Full-Width High-Density Workspace */}
         <main className="flex-1 w-full px-4 sm:px-5 py-4 space-y-4 pb-12 print:p-0 print:space-y-0">
+          {syncError && (
+            <div
+              role="alert"
+              className="no-print px-3.5 py-2.5 rounded-lg bg-crimson-50 border border-crimson-200 text-crimson-800 flex items-center justify-between gap-3 text-xs"
+            >
+              <span className="flex items-center gap-2 min-w-0">
+                <AlertCircle className="w-4 h-4 flex-shrink-0 text-crimson-600" />
+                <span className="truncate">{syncError}</span>
+              </span>
+              <button
+                type="button"
+                aria-label="Dismiss sync error"
+                onClick={clearSyncError}
+                className="p-1 rounded hover:bg-crimson-100 text-crimson-700 flex-shrink-0"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
           {/* Mobile inline primary action strip */}
           <div className="no-print lg:hidden flex items-center justify-between gap-2">
             <div className="min-w-0">
@@ -1492,17 +1589,26 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                       />
                     </div>
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <input
-                        type="file"
-                        accept="image/*"
-                        onChange={handleFileUpload}
-                        className="text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer"
-                      />
+                      <div className="flex items-center gap-2.5">
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingMedia}
+                          onChange={handleFileUpload}
+                          className="text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer disabled:opacity-60"
+                        />
+                        {uploadingMedia && (
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-alliance-700">
+                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            Uploading...
+                          </span>
+                        )}
+                      </div>
                       <DirectionalButton
                         type="submit"
                         variant="crimson"
                         size="sm"
-                        disabled={!newImageTitle || !newImageUrl}
+                        disabled={!newImageTitle || !newImageUrl || uploadingMedia}
                         className="h-9 px-4 text-xs"
                       >
                         <Plus className="w-3.5 h-3.5" />
@@ -2377,9 +2483,27 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                           <input
                             type="file"
                             accept="image/*"
+                            disabled={uploadingPortrait}
                             onChange={async e => {
                               const file = e.target.files?.[0];
                               if (!file) return;
+                              if (backendMode === 'supabase') {
+                                setUploadingPortrait(true);
+                                try {
+                                  const { url } = await uploadChurchMedia(file, 'portraits');
+                                  setStaffForm(f => ({ ...f, image: url }));
+                                  notify(`Uploaded portrait "${file.name}"`);
+                                } catch (err) {
+                                  notify(
+                                    `Portrait upload failed: ${
+                                      err instanceof Error ? err.message : 'Unknown error'
+                                    }`
+                                  );
+                                } finally {
+                                  setUploadingPortrait(false);
+                                }
+                                return;
+                              }
                               try {
                                 const resized = await resizePortraitFile(file);
                                 setStaffForm(f => ({ ...f, image: resized }));
@@ -2388,8 +2512,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                                 notify('Could not read portrait file');
                               }
                             }}
-                            className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer"
+                            className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer disabled:opacity-60"
                           />
+                          {uploadingPortrait && (
+                            <span className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-alliance-700">
+                              <Loader2 className="w-3 h-3 animate-spin" />
+                              Uploading portrait...
+                            </span>
+                          )}
                         </div>
 
                         <DrawnSelect
