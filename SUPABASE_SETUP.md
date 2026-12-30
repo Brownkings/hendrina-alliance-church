@@ -65,27 +65,27 @@ Go to **Project Settings → API** and copy:
 
 ---
 
-## Step 5: Deploy as a Free Render Static Site
-1. In [dashboard.render.com](https://dashboard.render.com) (using the church's Gmail), click **`+ New` → Static Site**.
-   *(Do **not** choose Web Service — that costs `$7/month`. Static Site is **`$0/month` free**.)*
+## Step 5: Deploy as a Render Web Service (Path A)
+1. In [dashboard.render.com](https://dashboard.render.com) (using the church's Gmail), click **`+ New` → Web Service**.
 2. Connect **`Brownkings/hendrina-alliance-church`** and configure:
    | Field | Value |
    |---|---|
    | **Name** | `hendrina-alliance-church` |
+   | **Language** | `Node` |
    | **Branch** | `main` |
    | **Root Directory** | *(leave blank)* |
-   | **Build Command** | `npm run build` |
-   | **Publish Directory** | `dist` |
+   | **Build Command** | `npm install && npm run build` |
+   | **Start Command** | `npm start` |
+   | **Health Check Path** | `/health` *(under Advanced)* |
 3. Under **Environment Variables**, add:
    - `VITE_SUPABASE_URL` = *(your Supabase Project URL)*
    - `VITE_SUPABASE_ANON_KEY` = *(your Supabase Anon/Publishable Key)*
-   *(Note: `vite.config.ts` automatically detects Render's built-in `RENDER=true` flag and builds with `base: '/'`.)*
-4. Click **Deploy Static Site**.
-5. Once created, go to **Redirects/Rewrites** in the left menu and add:
-   - **Source:** `/*`
-   - **Destination:** `/index.html`
-   - **Action:** `Rewrite`
-   - Save Changes *(so `/admin` loads cleanly on direct navigation)*.
+   *(Note: `vite.config.ts` automatically detects Render's built-in `RENDER=true` flag and builds with `base: '/'`. `server.mjs` automatically handles SPA fallback for `/admin` — no separate Redirects/Rewrites rule needed.)*
+   *(Later, when we add server-side `/api/*` routes for member invites/management, add `SUPABASE_SECRET_KEY` as a server-only Render env var — never prefix it with `VITE_`.)*
+4. Click **Deploy web service**.
+5. **Keep-alive ping:** Point your uptime monitor (e.g., UptimeRobot / cron-job.org every 10–14 min) at:
+   `https://<your-service>.onrender.com/health`
+   *(Returns `200 OK` JSON `{ "status": "ok", ... }` with `Cache-Control: no-store`.)*
 
 ---
 
