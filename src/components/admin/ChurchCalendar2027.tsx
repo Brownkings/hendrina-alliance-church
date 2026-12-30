@@ -29,13 +29,13 @@ const DAY_HEADERS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FR
 
 function getScopeColorHex(scope: CalendarScope): string {
   if (scope === 'national') return '#b91c1c';
-  if (scope === 'local') return '#047857';
+  if (scope === 'district') return '#047857';
   return '#15438b';
 }
 
 function getScopeBadgeClasses(scope: CalendarScope): string {
   if (scope === 'national') return 'bg-crimson-50 text-[#b91c1c] border-crimson-200';
-  if (scope === 'local') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+  if (scope === 'district') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
   return 'bg-alliance-50 text-alliance-700 border-alliance-200';
 }
 
@@ -150,8 +150,8 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
     return monthEvents.filter(e => e.days.includes(cell.day));
   };
 
-  const extraNatDistLines = Math.max(0, 7 - nationalDistrictEvents.length);
-  const extraLocalLines = Math.max(0, 6 - localEvents.length);
+  const extraNatDistLines = Math.max(0, 5 - nationalDistrictEvents.length);
+  const extraLocalLines = Math.max(0, 7 - localEvents.length);
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden text-slate-900 print:rounded-none print:border-0 print:shadow-none">
@@ -315,7 +315,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
           <div className="xl:w-64 print:w-56 flex-shrink-0 flex flex-col gap-3">
             {/* National & District Events */}
             <div>
-              <div className="bg-[#e8edf5] border-l-4 border-[#15438b] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#15438b]">
+              <div className="bg-crimson-50 border-l-4 border-[#b91c1c] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#b91c1c]">
                 National &amp; District Events
               </div>
               <div className="divide-y divide-slate-200 border-b border-slate-200">
@@ -365,7 +365,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
 
             {/* Local Hendrina Events */}
             <div>
-              <div className="bg-emerald-50 border-l-4 border-emerald-700 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-emerald-800">
+              <div className="bg-[#e8edf5] border-l-4 border-[#15438b] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-[#15438b]">
                 Local Hendrina Events
               </div>
               <div className="divide-y divide-slate-200 border-b border-slate-200">
@@ -374,7 +374,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
                     key={ev.id}
                     className="py-1.5 px-1 flex items-start justify-between gap-1.5 group"
                   >
-                    <p className="text-[10px] font-extrabold uppercase leading-snug text-emerald-800">
+                    <p className="text-[10px] font-extrabold uppercase leading-snug text-[#15438b]">
                       <span>{ev.dateLabel}</span>{' '}
                       <span className="font-bold">{ev.title}</span>
                     </p>
@@ -385,7 +385,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
                             type="button"
                             aria-label={`Edit ${ev.title}`}
                             onClick={() => onEditEvent(ev)}
-                            className="p-0.5 rounded hover:bg-emerald-50 text-emerald-700"
+                            className="p-0.5 rounded hover:bg-alliance-50 text-[#15438b]"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
@@ -436,7 +436,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
           <div className="flex items-center gap-3 text-[9.5px] font-bold uppercase tracking-wider">
             <span className="inline-flex items-center gap-1 text-[#15438b]">
               <span className="w-2 h-2 rounded-full bg-[#15438b]" />
-              <span>District</span>
+              <span>Local Church</span>
             </span>
             <span className="inline-flex items-center gap-1 text-[#b91c1c]">
               <span className="w-2 h-2 rounded-full bg-[#b91c1c]" />
@@ -444,7 +444,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
             </span>
             <span className="inline-flex items-center gap-1 text-emerald-800">
               <span className="w-2 h-2 rounded-full bg-emerald-700" />
-              <span>Local Church</span>
+              <span>District</span>
             </span>
           </div>
         </div>
@@ -689,7 +689,7 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
                     id="cal-ev-day"
                     label="Day(s) *"
                     required
-                    placeholder="e.g. 15 or 12-14"
+                    placeholder="e.g. 15, 12-14, or TBC"
                     value={formDateLabel}
                     onChange={e => setFormDateLabel(e.target.value)}
                   />

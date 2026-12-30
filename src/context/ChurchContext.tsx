@@ -222,7 +222,7 @@ const KEYS = {
   messages: 'hac_v5_messages',
   audit: 'hac_v5_audit',
   sermonNotes: 'hac_v5_sermon_notes',
-  cal2027Events: 'hac_v5_cal2027_events',
+  cal2027Events: 'hac_v6_cal2027_events',
   cal2027Settings: 'hac_v5_cal2027_settings'
 };
 
