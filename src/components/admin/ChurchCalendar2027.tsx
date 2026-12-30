@@ -154,73 +154,85 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
   const extraLocalLines = Math.max(0, 7 - localEvents.length);
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden text-slate-900 print:rounded-none print:border-0 print:shadow-none">
-      <div className="p-3 sm:p-4 lg:p-5 print:p-3 flex flex-col gap-2.5">
-        {/* Top Header */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b-2 border-[#15438b]/15 pb-2.5">
-          {/* Left: Emblem + Church Branding */}
+    <div
+      style={{ WebkitPrintColorAdjust: 'exact', printColorAdjust: 'exact' }}
+      className="bg-white rounded-xl border border-slate-200 shadow-soft overflow-hidden text-slate-900 print:rounded-none print:border-0 print:shadow-none"
+    >
+      {/* Decorative Geometric Top Banner */}
+      <div className="bg-alliance-poly relative px-4 py-3.5 sm:px-5 sm:py-4 print:px-4 print:py-3 text-white overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0f2559]/35 via-transparent to-[#7f1d1d]/30 pointer-events-none"
+        />
+        <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-3">
+          {/* Left: Emblem + Church Branding + Year Theme */}
           <div className="flex items-center gap-3 min-w-0">
-            <TacsaLogoSvg
-              variant="blue"
-              mode="static"
-              className="h-14 sm:h-16 print:h-14 w-auto flex-shrink-0"
-            />
+            <div className="bg-white rounded-xl p-1.5 shadow-md flex-shrink-0">
+              <TacsaLogoSvg
+                variant="blue"
+                mode="static"
+                className="h-12 sm:h-14 print:h-12 w-auto block"
+              />
+            </div>
             <div className="min-w-0">
-              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#b91c1c] leading-tight">
+              <p className="text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-white/85 leading-tight">
                 The Alliance Church in South Africa • {settings.npoReg}
               </p>
-              <h2 className="text-xl sm:text-2xl print:text-[22px] font-extrabold text-[#15438b] leading-tight tracking-tight">
+              <h2 className="text-xl sm:text-2xl print:text-[22px] font-extrabold text-white leading-tight tracking-tight drop-shadow-sm">
                 {settings.churchName}
               </h2>
-              <p className="text-xs font-semibold text-alliance-700 leading-tight">
-                {settings.districtName}
+              <p className="text-xs font-semibold text-amber-200 leading-tight mt-0.5">
+                {settings.year} Theme: {settings.theme}
               </p>
             </div>
           </div>
 
-          {/* Right: Year / Month + 2027 Theme & Scripture */}
-          <div className="flex items-end justify-between md:justify-end gap-5 flex-shrink-0">
+          {/* Right: Year / Month + Theme & Side Note Callout */}
+          <div className="flex items-end justify-between md:justify-end gap-4 flex-shrink-0">
             <div className="text-left md:text-right leading-none">
-              <p className="text-xl sm:text-2xl font-extrabold text-slate-300 tracking-wider">
+              <p className="text-xl sm:text-2xl font-extrabold text-white/55 tracking-wider">
                 {settings.year}
               </p>
-              <p className="text-2xl sm:text-3xl print:text-2xl font-serif italic font-bold text-[#15438b] -mt-0.5">
+              <p className="text-2xl sm:text-3xl print:text-2xl font-serif italic font-bold text-white -mt-0.5 drop-shadow-sm">
                 {MONTH_NAMES[month]}
               </p>
             </div>
-            <div className="border-l-2 border-[#b91c1c] pl-3 text-left max-w-[200px]">
-              <p className="text-xs sm:text-sm font-serif italic font-semibold text-slate-900 leading-snug">
+            <div className="bg-white/15 backdrop-blur-sm border-l-2 border-white/85 rounded-r-lg px-3 py-1.5 text-left max-w-[235px]">
+              <p className="text-xs sm:text-[13px] font-serif italic font-semibold text-white leading-snug">
                 &lsquo;{settings.theme}&rsquo;
               </p>
-              <p className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-[#b91c1c] mt-0.5">
+              <p className="text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-white/90 mt-0.5">
                 {settings.scripture}
               </p>
             </div>
           </div>
         </div>
+      </div>
 
+      <div className="p-3 sm:p-4 lg:p-5 print:p-3 flex flex-col gap-2.5">
         {/* Main Body: Left Vertical Spine + 7-Col Grid + Right Events Sidebar */}
         <div className="flex flex-col xl:flex-row print:flex-row gap-3">
           {/* Calendar Grid Wrapper */}
           <div className="flex-1 min-w-0 flex gap-1.5">
-            {/* Vertical Brand Spine */}
-            <div className="hidden sm:flex print:flex items-center justify-center w-5 flex-shrink-0">
+            {/* Vertical Brand Spine + Geometric Accent Bar */}
+            <div className="hidden sm:flex print:flex items-center justify-center gap-1 w-6 flex-shrink-0">
+              <span aria-hidden="true" className="w-1 self-stretch rounded-full bg-alliance-poly" />
               <span
                 style={{ writingMode: 'vertical-rl', transform: 'rotate(180deg)' }}
-                className="text-[8px] font-bold uppercase tracking-[0.14em] text-[#15438b]/70 whitespace-nowrap"
+                className="text-[8px] font-bold uppercase tracking-[0.14em] text-[#15438b]/80 whitespace-nowrap"
               >
-                {settings.churchName} • {settings.districtName}
+                {settings.scripture} • {settings.churchName}
               </span>
             </div>
 
             <div className="flex-1 min-w-0 overflow-x-auto">
               <table className="w-full min-w-[540px] print:min-w-0 border-collapse table-fixed border border-slate-300">
                 <thead>
-                  <tr className="bg-[#e8edf5]">
+                  <tr className="bg-alliance-poly text-white">
                     {DAY_HEADERS.map(d => (
                       <th
                         key={d}
-                        className="py-1.5 px-1 text-[9px] sm:text-[10px] font-extrabold tracking-wider text-[#15438b] border border-slate-300 text-center"
+                        className="py-1.5 px-1 text-[9px] sm:text-[10px] font-extrabold tracking-wider text-white border border-white/25 text-center bg-transparent"
                       >
                         {d}
                       </th>
@@ -449,6 +461,9 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Bottom Geometric Accent Trim */}
+      <div aria-hidden="true" className="h-1.5 w-full bg-alliance-poly" />
     </div>
   );
 };
@@ -652,7 +667,7 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
               />
               <DrawnInput
                 id="cal-scripture"
-                label="Scripture Reference"
+                label="Side Note / Motto"
                 value={calendar2027Settings.scripture}
                 onChange={e => updateCalendar2027Settings({ scripture: e.target.value })}
               />

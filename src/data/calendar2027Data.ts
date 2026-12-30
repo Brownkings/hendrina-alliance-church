@@ -32,10 +32,10 @@ export const MONTH_SHORT_NAMES = [
 
 export const initialCalendar2027Settings: Calendar2027Settings = {
   year: 2027,
-  theme: 'Resting on His unlimited Power',
-  scripture: 'EPHESIANS 3:20',
+  theme: 'Revival and Breaking Hard Grounds',
+  scripture: 'Shaping Your World Through the Word',
   npoReg: 'NPO Reg: 145-380',
-  districtName: 'eMalahleni Central District',
+  districtName: '',
   churchName: 'Hendrina Alliance Church'
 };
 

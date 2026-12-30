@@ -5,7 +5,7 @@
 -- 1. Site Settings
 insert into public.site_settings (key, value) values
   ('feature_flags', '{"heroFormula":"formula-1","enableFillInTheBlankNotes":true,"enableOnlineGiving":true,"enableLiveStreamBanner":true,"enableEventRSVP":true,"enablePublicPrayerForm":true,"valuesDisplayMode":"grid","showAnnouncementBar":false,"announcementText":"Join us this Sunday at 9:00 AM & 11:00 AM for Worship at Hendrina Alliance Church!","announcementLinkText":"Plan Your Visit","announcementUrl":"#services","enableKidsCheckinHighlight":true,"enableMaintenanceBanner":false}'::jsonb),
-  ('calendar_2027_settings', '{"year":2027,"theme":"Resting on His unlimited Power","scripture":"EPHESIANS 3:20","npoReg":"NPO Reg: 145-380","districtName":"eMalahleni Central District","churchName":"Hendrina Alliance Church"}'::jsonb)
+  ('calendar_2027_settings', '{"year":2027,"theme":"Revival and Breaking Hard Grounds","scripture":"Shaping Your World Through the Word","npoReg":"NPO Reg: 145-380","districtName":"","churchName":"Hendrina Alliance Church"}'::jsonb)
 on conflict (key) do nothing;
 
 -- 2. Media Assets (9 rows)
