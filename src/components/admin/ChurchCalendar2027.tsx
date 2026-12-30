@@ -5,8 +5,6 @@ import {
   Download,
   Trash2,
   Pencil,
-  Save,
-  X,
   SlidersHorizontal,
   Phone,
   Mail,
@@ -20,9 +18,10 @@ import { MONTH_NAMES, MONTH_SHORT_NAMES } from '../../data/calendar2027Data';
 import { CHURCH_CONTACT } from '../../data/initialData';
 import { TacsaLogoSvg } from '../ui/TacsaLogoSvg';
 import { DirectionalButton } from '../ui/DirectionalButton';
-import { DrawnInput, DrawnSelect } from '../ui/FormFields';
+import { DrawnInput } from '../ui/FormFields';
 import { ExpandableSurface } from '../ui/ExpandableSurface';
 import { RubberBandStrip } from '../ui/RubberBandStrip';
+import { CalendarEventModal } from './CalendarEventModal';
 import { assetUrl } from '../../utils/assetUrl';
 
 const DAY_HEADERS = ['SUNDAY', 'MONDAY', 'TUESDAY', 'WEDNESDAY', 'THURSDAY', 'FRIDAY', 'SATURDAY'];
@@ -37,34 +36,6 @@ function getScopeBadgeClasses(scope: CalendarScope): string {
   if (scope === 'national') return 'bg-crimson-50 text-[#b91c1c] border-crimson-200';
   if (scope === 'district') return 'bg-emerald-50 text-emerald-800 border-emerald-200';
   return 'bg-alliance-50 text-alliance-700 border-alliance-200';
-}
-
-function parseDaysExpression(rawLabel: string, month: number, year: number): number[] {
-  const maxDay = new Date(year, month + 1, 0).getDate();
-  const result = new Set<number>();
-  const trimmed = rawLabel.trim();
-  if (!trimmed) return [];
-
-  for (const part of trimmed.split(',')) {
-    const seg = part.trim();
-    const rangeMatch = seg.match(/^(\d{1,2})\s*[-–]\s*(\d{1,2})$/);
-    if (rangeMatch) {
-      const start = Number(rangeMatch[1]);
-      const end = Number(rangeMatch[2]);
-      if (start >= 1 && start <= maxDay) {
-        if (end >= start) {
-          for (let d = start; d <= Math.min(end, maxDay); d++) result.add(d);
-        } else {
-          // Cross-month range e.g. 28 - 2: highlight start..endOfMonth
-          for (let d = start; d <= maxDay; d++) result.add(d);
-        }
-      }
-    } else if (/^\d{1,2}$/.test(seg)) {
-      const d = Number(seg);
-      if (d >= 1 && d <= maxDay) result.add(d);
-    }
-  }
-  return Array.from(result).sort((a, b) => a - b);
 }
 
 interface CalendarGridCell {
@@ -98,6 +69,7 @@ interface CalendarMonthSheetProps {
   settings: Calendar2027Settings;
   scopeFilter?: 'all' | CalendarScope;
   interactive?: boolean;
+  selectedDay?: number | null;
   onDayClick?: (day: number) => void;
   onEditEvent?: (event: Calendar2027Event) => void;
   onDeleteEvent?: (id: string) => void;
@@ -109,6 +81,7 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
   settings,
   scopeFilter = 'all',
   interactive = false,
+  selectedDay = null,
   onDayClick,
   onEditEvent,
   onDeleteEvent
@@ -252,6 +225,12 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
                           ? getScopeColorHex(primaryEvent.scope)
                           : '#334155';
 
+                        const isSelected =
+                          interactive &&
+                          Boolean(cell) &&
+                          !cell?.isOverflow &&
+                          selectedDay === cell?.day;
+
                         return (
                           <td
                             key={cIdx}
@@ -260,10 +239,12 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
                                 onDayClick(cell.day);
                               }
                             }}
-                            className={`align-top border border-slate-300 p-1 sm:p-1.5 h-16 sm:h-[72px] print:h-[68px] transition-colors ${
-                              cell
+                            className={`group/cell align-top border border-slate-300 p-1 sm:p-1.5 h-16 sm:h-[72px] print:h-[68px] transition-all ${
+                              isSelected
+                                ? 'bg-crimson-50/45 ring-2 ring-inset ring-[#b91c1c] cursor-pointer'
+                                : cell
                                 ? interactive && !cell.isOverflow
-                                  ? 'bg-white hover:bg-alliance-50/40 cursor-pointer'
+                                  ? 'bg-white hover:bg-alliance-50/50 active:scale-[0.97] active:bg-alliance-50/80 cursor-pointer'
                                   : 'bg-white'
                                 : 'bg-slate-50/70'
                             }`}
@@ -280,6 +261,11 @@ export const CalendarMonthSheet: React.FC<CalendarMonthSheetProps> = ({
                                         className="w-1.5 h-1.5 rounded-full inline-block"
                                       />
                                     ))}
+                                    {interactive && !cell.isOverflow && cellEvents.length === 0 && (
+                                      <span className="no-print text-[10px] font-bold leading-none text-alliance-400 opacity-0 group-hover/cell:opacity-100 transition-opacity">
+                                        +
+                                      </span>
+                                    )}
                                   </span>
                                   <span
                                     style={{ color: numColor }}
@@ -490,63 +476,59 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
   const [scopeFilter, setScopeFilter] = useState<'all' | CalendarScope>('all');
   const [printMode, setPrintMode] = useState<'single' | 'all'>('single');
 
-  const [showEventForm, setShowEventForm] = useState(false);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [modalInitialDay, setModalInitialDay] = useState<number | null>(null);
+  const [editingEvent, setEditingEvent] = useState<Calendar2027Event | null>(null);
   const [showSettingsForm, setShowSettingsForm] = useState(false);
-  const [editingEventId, setEditingEventId] = useState<string | null>(null);
-
-  const [formTitle, setFormTitle] = useState('');
-  const [formDateLabel, setFormDateLabel] = useState('1');
-  const [formScope, setFormScope] = useState<CalendarScope>('local');
-  const [formNotes, setFormNotes] = useState('');
 
   const handleOpenAddForDay = (day: number) => {
     if (!canEdit) return;
-    setEditingEventId(null);
-    setFormDateLabel(String(day));
-    setFormTitle('');
-    setFormScope('local');
-    setFormNotes('');
-    setShowEventForm(true);
+    setEditingEvent(null);
+    setModalInitialDay(day);
+    setModalOpen(true);
+  };
+
+  const handleOpenAddBlank = () => {
+    if (!canEdit) return;
+    setEditingEvent(null);
+    setModalInitialDay(null);
+    setModalOpen(true);
   };
 
   const handleStartEdit = (ev: Calendar2027Event) => {
-    setEditingEventId(ev.id);
-    setFormDateLabel(ev.dateLabel);
-    setFormTitle(ev.title);
-    setFormScope(ev.scope);
-    setFormNotes(ev.notes || '');
-    setShowEventForm(true);
+    if (!canEdit) return;
+    setEditingEvent(ev);
+    setModalInitialDay(ev.days[0] ?? null);
+    setModalOpen(true);
   };
 
-  const handleSaveEvent = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formTitle.trim() || !formDateLabel.trim()) return;
-    const days = parseDaysExpression(formDateLabel, activeMonth, calendar2027Settings.year);
-    if (editingEventId) {
-      updateCalendar2027Event(editingEventId, {
-        month: activeMonth,
-        days,
-        dateLabel: formDateLabel.trim(),
-        title: formTitle.trim(),
-        scope: formScope,
-        notes: formNotes.trim() || undefined
-      });
-      onNotify(`Updated "${formTitle.trim()}"`);
+  const handleCloseModal = () => {
+    setModalOpen(false);
+    setEditingEvent(null);
+    setModalInitialDay(null);
+  };
+
+  const handleSaveModalEvent = (
+    payload: Omit<Calendar2027Event, 'id'>,
+    editingId: string | null
+  ) => {
+    if (editingId) {
+      updateCalendar2027Event(editingId, payload);
+      onNotify(`Updated "${payload.title}"`);
     } else {
-      addCalendar2027Event({
-        month: activeMonth,
-        days,
-        dateLabel: formDateLabel.trim(),
-        title: formTitle.trim(),
-        scope: formScope,
-        notes: formNotes.trim() || undefined
-      });
-      onNotify(`Added "${formTitle.trim()}" to ${MONTH_NAMES[activeMonth]}`);
+      addCalendar2027Event(payload);
+      onNotify(`Added "${payload.title}" to ${MONTH_NAMES[payload.month]}`);
     }
-    setEditingEventId(null);
-    setFormTitle('');
-    setFormNotes('');
-    setShowEventForm(false);
+    if (payload.month !== activeMonth) {
+      setActiveMonth(payload.month);
+    }
+    handleCloseModal();
+  };
+
+  const handleDeleteEvent = (id: string) => {
+    const target = calendar2027Events.find(e => e.id === id);
+    deleteCalendar2027Event(id);
+    if (target) onNotify(`Deleted "${target.title}"`);
   };
 
   const handlePrint = (mode: 'single' | 'all') => {
@@ -584,25 +566,13 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
             {canEdit && (
               <>
                 <DirectionalButton
-                  variant={showEventForm ? 'outline-alliance' : 'crimson'}
+                  variant="crimson"
                   size="sm"
                   className="h-8 px-3 text-xs"
-                  onClick={() => {
-                    if (showEventForm) {
-                      setShowEventForm(false);
-                      setEditingEventId(null);
-                    } else {
-                      setEditingEventId(null);
-                      setFormDateLabel('1');
-                      setFormTitle('');
-                      setFormScope('local');
-                      setFormNotes('');
-                      setShowEventForm(true);
-                    }
-                  }}
+                  onClick={handleOpenAddBlank}
                 >
-                  {showEventForm ? <X className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
-                  <span>{showEventForm ? 'Close' : 'Add Event'}</span>
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Event</span>
                 </DirectionalButton>
 
                 <button
@@ -681,81 +651,6 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
           </ExpandableSurface>
         )}
 
-        {/* Collapsible Add / Edit Event Form */}
-        {canEdit && (
-          <ExpandableSurface open={showEventForm}>
-            <form
-              onSubmit={handleSaveEvent}
-              className="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-soft space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-alliance-900">
-                  {editingEventId
-                    ? `Edit Event — ${MONTH_NAMES[activeMonth]}`
-                    : `Add Event to ${MONTH_NAMES[activeMonth]} ${calendar2027Settings.year}`}
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  Tip: Click any day cell below to pre-fill date
-                </span>
-              </div>
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div className="md:col-span-2">
-                  <DrawnInput
-                    id="cal-ev-day"
-                    label="Day(s) *"
-                    required
-                    placeholder="e.g. 15, 12-14, or TBC"
-                    value={formDateLabel}
-                    onChange={e => setFormDateLabel(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <DrawnSelect
-                    id="cal-ev-scope"
-                    label="Category"
-                    value={formScope}
-                    onChange={e => setFormScope(e.target.value as CalendarScope)}
-                  >
-                    <option value="local">Local Church</option>
-                    <option value="district">District</option>
-                    <option value="national">National</option>
-                  </DrawnSelect>
-                </div>
-                <div className="md:col-span-4">
-                  <DrawnInput
-                    id="cal-ev-title"
-                    label="Event Title *"
-                    required
-                    placeholder="e.g. Youth Praise Night"
-                    value={formTitle}
-                    onChange={e => setFormTitle(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <DrawnInput
-                    id="cal-ev-notes"
-                    label="Notes"
-                    placeholder="Optional"
-                    value={formNotes}
-                    onChange={e => setFormNotes(e.target.value)}
-                  />
-                </div>
-                <div className="md:col-span-2">
-                  <DirectionalButton
-                    type="submit"
-                    variant="crimson"
-                    size="sm"
-                    className="w-full h-11 text-xs"
-                  >
-                    <Save className="w-3.5 h-3.5" />
-                    <span>{editingEventId ? 'Save' : 'Add'}</span>
-                  </DirectionalButton>
-                </div>
-              </div>
-            </form>
-          </ExpandableSurface>
-        )}
-
         {/* 12-Month Switcher + Scope Filter */}
         <div className="bg-white rounded-xl px-3 py-2 border border-slate-200/80 shadow-soft flex flex-col lg:flex-row lg:items-center justify-between gap-2">
           <RubberBandStrip innerClassName="flex items-center gap-1 py-0.5">
@@ -787,7 +682,7 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
           </RubberBandStrip>
 
           <div className="flex items-center gap-1 flex-shrink-0">
-            {(['all', 'district', 'national', 'local'] as const).map(sc => {
+            {(['all', 'local', 'national', 'district'] as const).map(sc => {
               const active = scopeFilter === sc;
               return (
                 <button
@@ -810,6 +705,14 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
           </div>
         </div>
 
+        {/* Clear Touch Affordance Hint */}
+        {canEdit && (
+          <p className="text-[11px] font-medium text-slate-600 px-1 flex items-center gap-1.5">
+            <span className="w-1.5 h-1.5 rounded-full bg-alliance-600 flex-shrink-0" />
+            <span>Tap any date on the calendar to add or edit events.</span>
+          </p>
+        )}
+
         {/* Interactive Active Month Sheet */}
         <CalendarMonthSheet
           month={activeMonth}
@@ -817,19 +720,33 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
           settings={calendar2027Settings}
           scopeFilter={scopeFilter}
           interactive={canEdit}
+          selectedDay={modalOpen ? modalInitialDay : null}
           onDayClick={handleOpenAddForDay}
           onEditEvent={canEdit ? handleStartEdit : undefined}
-          onDeleteEvent={
-            canEdit
-              ? id => {
-                  const target = calendar2027Events.find(e => e.id === id);
-                  deleteCalendar2027Event(id);
-                  if (target) onNotify(`Deleted "${target.title}"`);
-                }
-              : undefined
-          }
+          onDeleteEvent={canEdit ? handleDeleteEvent : undefined}
         />
       </div>
+
+      {/* Overlay Event Modal (Bottom Sheet on Mobile / Centered Modal on Desktop) */}
+      {canEdit && (
+        <CalendarEventModal
+          isOpen={modalOpen}
+          year={calendar2027Settings.year}
+          initialMonth={activeMonth}
+          initialDay={modalInitialDay}
+          editingEvent={editingEvent}
+          allEvents={calendar2027Events}
+          onClose={handleCloseModal}
+          onSave={handleSaveModalEvent}
+          onDelete={handleDeleteEvent}
+          onSelectEditEvent={ev => {
+            setEditingEvent(ev);
+            if (ev) {
+              setModalInitialDay(ev.days[0] ?? null);
+            }
+          }}
+        />
+      )}
 
       {/* Print-Only Container (single month or all 12 months A4 landscape) */}
       <div className="print-only-calendar">
