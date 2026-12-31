@@ -17,6 +17,8 @@ import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { SwellingRing } from '../components/ui/SwellingRing';
 import { VisionPoster } from '../components/common/VisionPoster';
 import { ChurchLogo } from '../components/common/ChurchLogo';
+import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { RubberBandStrip, RubberBandStripHandle } from '../components/ui/RubberBandStrip';
 import { ExpandableSurface } from '../components/ui/ExpandableSurface';
 import { useInteractionFrequency } from '../hooks/useInteractionFrequency';
@@ -33,6 +35,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
   const beliefFreq = useInteractionFrequency('about-belief');
 
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
+  const buildingImage = getImageBySlot('Kids Ministry', '/images/kids-ministry.jpg');
 
   const getValueIcon = (name: string) => {
     switch (name) {
@@ -190,14 +193,33 @@ export const AboutPage: React.FC<AboutPageProps> = ({ onPlanVisit, onNavigate })
             </RevealCard>
 
             <RevealCard variant="mask-up" delayMs={120} className="lg:col-span-5 flex justify-center">
-              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-soft p-10 flex flex-col items-center text-center max-w-xs w-full">
-                <ChurchLogo
-                  src={logoUrl}
-                  alt="TACSA Official Emblem"
-                  className="w-32 h-36 object-contain mb-4 block"
-                />
-                <p className="text-sm font-bold text-alliance-900">The Alliance Church of South Africa</p>
-                <p className="text-xs text-slate-500 mt-1">Hendrina • KwaZamokuhle</p>
+              <div className="bg-white rounded-2xl border border-slate-200/80 shadow-card overflow-hidden max-w-md w-full">
+                <ViewfinderFrame label="OUR SANCTUARY" className="aspect-[4/3] bg-alliance-950">
+                  <OptimizedImage
+                    src={buildingImage}
+                    alt="Hendrina Alliance Church building and children's ministry"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                    className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-105"
+                  />
+                </ViewfinderFrame>
+                <div className="p-5 flex items-center gap-4 bg-cream-50/70 border-t border-slate-100">
+                  <ChurchLogo
+                    src={logoUrl}
+                    alt="TACSA Official Emblem"
+                    className="w-12 h-14 object-contain flex-shrink-0 block"
+                  />
+                  <div className="text-left min-w-0">
+                    <p className="text-xs font-bold uppercase tracking-wider text-crimson-600 mb-0.5">
+                      Our Home in Hendrina
+                    </p>
+                    <p className="text-sm font-bold text-alliance-900 leading-snug">
+                      The Alliance Church of South Africa
+                    </p>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      438 Ackermans St • Hendrina • KwaZamokuhle
+                    </p>
+                  </div>
+                </div>
               </div>
             </RevealCard>
           </div>

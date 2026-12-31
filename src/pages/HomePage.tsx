@@ -20,6 +20,7 @@ import { SpinningStamp } from '../components/ui/SpinningStamp';
 import { AssembledLink } from '../components/ui/AssembledLink';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { VisionPoster } from '../components/common/VisionPoster';
+import { ChurchMediaGallery } from '../components/common/ChurchMediaGallery';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
 
 interface HomePageProps {
@@ -228,7 +229,7 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                     src={communityImage}
                     alt="Community Gathering at Hendrina Alliance Church"
                     sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="w-full h-[360px] object-cover transition-transform duration-700 group-hover:scale-105"
+                    className="w-full h-[360px] object-cover object-[50%_25%] transition-transform duration-700 group-hover:scale-105"
                   />
                 </ViewfinderFrame>
 
@@ -449,6 +450,9 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
           </div>
         </div>
       </section>
+
+      {/* 5b. Life at Hendrina Alliance — Editorial Photo Gallery */}
+      <ChurchMediaGallery />
 
       {/* 6. Call to Action Band (Geometric + Directional Fill Buttons) */}
       <section className="py-12 sm:py-16 lg:py-20 bg-alliance-poly text-white text-center relative overflow-hidden">

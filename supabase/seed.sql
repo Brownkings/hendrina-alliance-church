@@ -8,17 +8,27 @@ insert into public.site_settings (key, value) values
   ('calendar_2027_settings', '{"year":2027,"theme":"Revival and Breaking Hard Grounds","scripture":"Shaping Your World Through the Word","npoReg":"NPO Reg: 145-380","districtName":"","churchName":"Hendrina Alliance Church"}'::jsonb)
 on conflict (key) do nothing;
 
--- 2. Media Assets (9 rows)
+-- 2. Media Assets (19 rows)
 insert into public.media_assets (id, title, url, category, target_slot, description, uploaded_at, size) values
   ('img-logo', 'TACSA Official Church Logo', '/images/tacsa-logo.png', 'general', 'Church Logo', 'Official Hendrina Alliance Church / TACSA cross and fourfold diamond emblem.', '2026-12-25', 'PNG (Official)'),
   ('img-vision', 'Vision Statement Poster (Vector)', '/images/vision-poster.svg', 'general', 'Vision Poster', 'Clean vector recreation: Follow Jesus • Find Freedom • Discover Purpose • Make a Difference and Share the same.', '2026-12-26', '600x600 SVG'),
   ('img-hero-1', 'Sunday Worship Community', '/images/hero-worship.jpg', 'hero', 'Hero Background', 'Hendrina Alliance Church sanctuary congregation gathered for worship.', '2026-12-27', '4:3 JPG'),
-  ('img-community', 'Community Fellowship Gathering', '/images/community-fellowship.jpg', 'collage', 'Community Fellowship', 'Church family smiling and sharing fellowship after Sunday worship.', '2026-12-25', '4:3 JPG'),
+  ('img-community', 'Mega Ladies Fellowship', '/images/community-fellowship.jpg', 'collage', 'Community Fellowship', 'Real Hendrina Alliance Church Mega Ladies gathered in our main sanctuary.', '2027-01-01', '4:3 JPG'),
   ('img-geometric', 'Blue-to-Crimson Geometric Banner BG', '/images/geometric-bg.jpg', 'general', null, 'Low-poly blue-to-crimson geometric background for CTA banners.', '2026-12-25', 'Original JPG'),
   ('img-worship', 'Worship Service Team', '/images/worship-service.jpg', 'sermon', 'Worship Service', 'Worship team leading praise in a warm sanctuary atmosphere.', '2026-12-25', '16:9 JPG'),
-  ('img-youth', 'Youth Fellowship Circle', '/images/youth-fellowship.jpg', 'ministry', 'Youth Fellowship', 'Youth and young adults growing together in Bible study and laughter.', '2026-12-25', '16:9 JPG'),
+  ('img-youth', 'Youth Holding "GREAT"', '/images/youth-fellowship.jpg', 'ministry', 'Youth Fellowship', 'Hendrina Alliance Church youth celebrating joyfully on the sanctuary stage.', '2027-01-01', '4:3 JPG'),
   ('img-prayer', 'Hands in Prayer & Open Bible', '/images/prayer-hands.jpg', 'general', 'Prayer Hands', 'Peaceful hands joined in prayer beside an open Bible in morning light.', '2026-12-25', '4:3 JPG'),
-  ('img-kids', 'Children''s Church Classroom', '/images/kids-ministry.jpg', 'ministry', 'Kids Ministry', 'Warm, welcoming children''s ministry classroom with crafts and Bible stories.', '2026-12-25', '4:3 JPG')
+  ('img-kids', 'Children''s Church Outside Our Sanctuary', '/images/kids-ministry.jpg', 'ministry', 'Kids Ministry', 'Kids ministry gathered in front of the real Hendrina Alliance Church building.', '2027-01-01', '4:3 JPG'),
+  ('img-mens-fellowship', 'Mega Men''s Fellowship', '/images/mens-fellowship.jpg', 'collage', null, 'Hendrina Alliance Church men gathered in suits inside the main sanctuary.', '2027-01-01', '3:2 JPG'),
+  ('img-ladies-celebration', 'Ladies Special Day Celebration', '/images/ladies-celebration.jpg', 'event', 'Special Celebration', 'Colourful hats and floral celebration during Mega Ladies Special Day.', '2027-01-01', '4:3 JPG'),
+  ('img-family-soccer', 'Family Fun Day Soccer Teams', '/images/family-fun-soccer.jpg', 'event', null, 'Friendly soccer match bringing families and youth together outdoors.', '2027-01-01', '4:3 JPG'),
+  ('img-bokaap-trip', 'Bo-Kaap Trip in Red Vision Shirts', '/images/bokaap-vision-trip.jpg', 'collage', null, 'Church members wearing red Hendrina Alliance Vision shirts on fellowship trip.', '2027-01-01', '4:3 JPG'),
+  ('img-civic-prayer', 'Civic & Community Prayer Gathering', '/images/civic-prayer.jpg', 'event', null, 'Standing together in prayer for leaders and families across Hendrina.', '2027-01-01', '4:3 JPG'),
+  ('img-sack-race', 'Family Fun Day Sack Race', '/images/family-fun-sack-race.jpg', 'event', 'Church Picnic', 'Laughter and energy during the outdoor Family Fun Day sack race.', '2027-01-01', '3:4 JPG'),
+  ('img-jumping-castle', 'Kids Jumping Castle Fun', '/images/kids-jumping-castle.jpg', 'ministry', null, 'Children enjoying the jumping castle at Hendrina Alliance Family Fun Day.', '2027-01-01', '3:4 JPG'),
+  ('img-kids-thumbs-up', 'Smiling Next Generation', '/images/kids-thumbs-up.jpg', 'ministry', null, 'Two joyful boys giving a thumbs-up at church Family Fun Day.', '2027-01-01', '3:4 JPG'),
+  ('img-health-outreach', 'Community Health Screening Outreach', '/images/health-outreach.jpg', 'ministry', null, 'Practical blood-pressure screening outreach serving our local neighbours.', '2027-01-01', '3:4 JPG'),
+  ('img-family-fellowship', 'Outdoor Family Fellowship', '/images/family-fun-fellowship.jpg', 'collage', null, 'Generations smiling and connecting outdoors during Family Fun Day.', '2027-01-01', '3:4 JPG')
 on conflict (id) do nothing;
 
 -- 3. Sermons (4 rows)
@@ -31,10 +41,10 @@ on conflict (id) do nothing;
 
 -- 4. Events (4 rows)
 insert into public.events (id, title, category, date, day, month, year, time, location, summary, full_details, speaker_or_leader, capacity, rsvp_count, image, is_featured) values
-  ('evt-1', 'Community Outreach Day', 'Outreach', 'Saturday, 05 July', '05', 'JUL', '2026', '10:00 AM - 2:00 PM', 'Church Grounds & Community', 'Join us as we serve our local community with food distribution and fellowship.', 'Join us as we serve our local community with food distribution, clothing drive, and fellowship. We''ll be providing meals to families in need and offering prayer and support to anyone who needs it.', 'Susan Mthembu & Outreach Ministry', 200, 68, '/images/community-fellowship.jpg', true),
+  ('evt-1', 'Community Outreach Day', 'Outreach', 'Saturday, 05 July', '05', 'JUL', '2026', '10:00 AM - 2:00 PM', 'Church Grounds & Community', 'Join us as we serve our local community with food distribution and fellowship.', 'Join us as we serve our local community with food distribution, clothing drive, and fellowship. We''ll be providing meals to families in need and offering prayer and support to anyone who needs it.', 'Susan Mthembu & Outreach Ministry', 200, 68, '/images/health-outreach.jpg', true),
   ('evt-2', 'Youth Group Fellowship Evening', 'Youth', 'Saturday, 12 July', '12', 'JUL', '2026', '6:00 PM - 8:00 PM', 'Youth Hall', 'An evening of games, worship, and connection for our young people.', 'An evening of games, worship, and connection for our young people ages 13-18. We''ll have refreshments, fellowship time, and a special message about living boldly for Christ.', 'Pastor Sarah Mitchell', 120, 45, '/images/youth-fellowship.jpg', false),
   ('evt-3', 'Prayer & Worship Night', 'Prayer & Intercession', 'Saturday, 19 July', '19', 'JUL', '2026', '7:00 PM - 9:00 PM', 'Main Sanctuary', 'A special evening dedicated to prayer, worship, and spiritual renewal.', 'A special evening dedicated to prayer, worship, and spiritual renewal. Come seeking God''s presence and join us as we pray for our church, community, and world.', 'Prophet Mfundo Masuku & Worship Team', 300, 112, '/images/worship-service.jpg', true),
-  ('evt-4', 'Family Fun Day', 'Family', 'Saturday, 26 July', '26', 'JUL', '2026', '2:00 PM - 6:00 PM', 'Church Grounds', 'Bring the whole family for an afternoon of games, food, and fellowship.', 'Bring the whole family for an afternoon of games, food, and fellowship. We''ll have activities for all ages, including face painting, children''s games, and a shared braai dinner.', 'Pastor David Thompson & Hospitality Team', 250, 84, '/images/kids-ministry.jpg', false)
+  ('evt-4', 'Family Fun Day', 'Family', 'Saturday, 26 July', '26', 'JUL', '2026', '2:00 PM - 6:00 PM', 'Church Grounds', 'Bring the whole family for an afternoon of games, food, and fellowship.', 'Bring the whole family for an afternoon of games, food, and fellowship. We''ll have activities for all ages, including face painting, children''s games, and a shared braai dinner.', 'Pastor David Thompson & Hospitality Team', 250, 84, '/images/family-fun-soccer.jpg', false)
 on conflict (id) do nothing;
 
 -- 5. Staff & Leaders (4 rows)

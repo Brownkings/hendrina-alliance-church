@@ -6,6 +6,7 @@ import { ViewfinderFrame } from '../components/ui/ViewfinderFrame';
 import { DirectionalButton } from '../components/ui/DirectionalButton';
 import { RoadToTicketFlow } from '../components/common/RoadToTicketFlow';
 import { OptimizedImage } from '../components/ui/OptimizedImage';
+import { assetUrl } from '../utils/assetUrl';
 
 interface ServicesPageProps {
   onNavigate: (page: string) => void;
@@ -14,6 +15,9 @@ interface ServicesPageProps {
 export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
   const { featureFlags, getImageBySlot, openGive, openPrayer } = useChurch();
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
+  const kidsImage = getImageBySlot('Kids Ministry', '/images/kids-ministry.jpg');
+  const youthImage = getImageBySlot('Youth Fellowship', '/images/youth-fellowship.jpg');
+  const nurseryImage = assetUrl('/images/kids-thumbs-up.jpg');
   const [selectedServicePreset, setSelectedServicePreset] = useState<string>('9am');
 
   const handleReserveService = (serviceId: string) => {
@@ -163,7 +167,7 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
                   src={communityImage}
                   alt="Church Worship Service"
                   sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="w-full h-[400px] object-cover group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-[400px] object-cover object-[50%_25%] group-hover:scale-105 transition-transform duration-500"
                 />
               </ViewfinderFrame>
             </RevealCard>
@@ -179,41 +183,58 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           </h2>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 focus-stage">
-            <RevealCard delayMs={0}>
-              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                  <User className="w-8 h-8" />
+            {[
+              {
+                title: 'Nursery (0-3 years)',
+                desc: 'Safe, loving care for your little ones with trained volunteers during all services.',
+                image: nurseryImage,
+                alt: 'Smiling children at Hendrina Alliance Church',
+                focal: 'object-[50%_82%]',
+                tag: 'AGES 0–3',
+                icon: <User className="w-5 h-5" />,
+                delay: 0
+              },
+              {
+                title: "Children's Church (4-12 years)",
+                desc: 'Age-appropriate Bible lessons, songs, and activities that make learning about God fun.',
+                image: kidsImage,
+                alt: "Children's Church gathered outside Hendrina Alliance Church",
+                focal: 'object-[50%_45%]',
+                tag: 'AGES 4–12',
+                icon: <Layers className="w-5 h-5" />,
+                delay: 90
+              },
+              {
+                title: 'Youth Group (13-18 years)',
+                desc: 'Engaging programs that help teens grow in faith while building lasting friendships.',
+                image: youthImage,
+                alt: 'Hendrina Alliance Church Youth holding GREAT letters',
+                focal: 'object-[50%_35%]',
+                tag: 'AGES 13–18',
+                icon: <Sparkles className="w-5 h-5" />,
+                delay: 180
+              }
+            ].map(card => (
+              <RevealCard key={card.title} delayMs={card.delay} className="focus-stage-item h-full">
+                <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col group">
+                  <ViewfinderFrame label={card.tag} className="aspect-[16/10] bg-alliance-950">
+                    <OptimizedImage
+                      src={card.image}
+                      alt={card.alt}
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className={`w-full h-full object-cover ${card.focal} transition-transform duration-500 group-hover:scale-105`}
+                    />
+                  </ViewfinderFrame>
+                  <div className="p-6 pt-3 flex-1 flex flex-col">
+                    <div className="-mt-9 mb-3 relative z-10 w-12 h-12 rounded-xl bg-white shadow-md border border-slate-100 text-alliance-600 flex items-center justify-center">
+                      {card.icon}
+                    </div>
+                    <h3 className="text-xl font-bold text-alliance-900 mb-2">{card.title}</h3>
+                    <p className="text-slate-600 text-sm leading-relaxed">{card.desc}</p>
+                  </div>
                 </div>
-                <h3 className="text-xl font-bold text-alliance-900 mb-2">Nursery (0-3 years)</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  Safe, loving care for your little ones with trained volunteers during all services.
-                </p>
-              </div>
-            </RevealCard>
-
-            <RevealCard delayMs={90}>
-              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                  <Layers className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold text-alliance-900 mb-2">Children's Church (4-12 years)</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  Age-appropriate Bible lessons, songs, and activities that make learning about God fun.
-                </p>
-              </div>
-            </RevealCard>
-
-            <RevealCard delayMs={180}>
-              <div className="h-full bg-white rounded-2xl p-8 border border-slate-200/70 shadow-soft text-center">
-                <div className="w-16 h-16 rounded-2xl bg-alliance-50 text-alliance-600 flex items-center justify-center mx-auto mb-5">
-                  <Sparkles className="w-8 h-8" />
-                </div>
-                <h3 className="text-xl font-bold text-alliance-900 mb-2">Youth Group (13-18 years)</h3>
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  Engaging programs that help teens grow in faith while building lasting friendships.
-                </p>
-              </div>
-            </RevealCard>
+              </RevealCard>
+            ))}
           </div>
         </div>
       </section>

@@ -191,7 +191,13 @@ END:VCALENDAR`;
                               src={ev.image}
                               alt={ev.title}
                               sizes="(max-width: 768px) 100vw, 40vw"
-                              className="w-full h-full object-cover"
+                              className={`w-full h-full object-cover ${
+                                ev.image.includes('sack-race')
+                                  ? 'object-[50%_68%]'
+                                  : ev.image.includes('health-outreach')
+                                  ? 'object-[50%_22%]'
+                                  : 'object-[50%_32%]'
+                              }`}
                             />
                           </ViewfinderFrame>
                           <div className="md:col-span-7 space-y-3">
@@ -299,12 +305,24 @@ END:VCALENDAR`;
               <RevealCard key={ev.id} delayMs={idx * 60} className="focus-stage-item">
                 <div className="h-full bg-white rounded-2xl overflow-hidden border border-slate-200/70 shadow-soft hover:shadow-card transition-all flex flex-col">
                   <ViewfinderFrame label="ANNUAL EVENT" className="h-44">
-                    <OptimizedImage
-                      src={getImageBySlot(ev.imageSlot, ev.fallbackImage)}
-                      alt={ev.title}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
+                    {(() => {
+                      const annualImg = getImageBySlot(ev.imageSlot, ev.fallbackImage);
+                      const focalClass = annualImg.includes('sack-race')
+                        ? 'object-[50%_68%]'
+                        : annualImg.includes('ladies-celebration')
+                        ? 'object-[50%_45%]'
+                        : annualImg.includes('kids-ministry')
+                        ? 'object-[50%_45%]'
+                        : 'object-center';
+                      return (
+                        <OptimizedImage
+                          src={annualImg}
+                          alt={ev.title}
+                          sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                          className={`w-full h-full object-cover ${focalClass} group-hover:scale-105 transition-transform duration-500`}
+                        />
+                      );
+                    })()}
                   </ViewfinderFrame>
                   <div className="p-5 flex-1 flex flex-col">
                     <h3 className="text-lg font-bold text-alliance-900 mb-2">{ev.title}</h3>

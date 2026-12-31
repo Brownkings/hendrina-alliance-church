@@ -23,6 +23,8 @@ export const IMAGE_SLOTS = [
   'Youth Fellowship',
   'Prayer Hands',
   'Kids Ministry',
+  'Church Picnic',
+  'Special Celebration',
   'Church Logo',
   'Vision Poster'
 ] as const;
@@ -139,12 +141,12 @@ export const initialImages: ImageAsset[] = [
   },
   {
     id: 'img-community',
-    title: 'Community Fellowship Gathering',
+    title: 'Mega Ladies Fellowship',
     url: '/images/community-fellowship.jpg',
     category: 'collage',
     targetSlot: 'Community Fellowship',
-    description: 'Church family smiling and sharing fellowship after Sunday worship.',
-    uploadedAt: '2026-12-25',
+    description: 'Real Hendrina Alliance Church Mega Ladies gathered in our main sanctuary.',
+    uploadedAt: '2027-01-01',
     size: '4:3 JPG'
   },
   {
@@ -168,13 +170,13 @@ export const initialImages: ImageAsset[] = [
   },
   {
     id: 'img-youth',
-    title: 'Youth Fellowship Circle',
+    title: 'Youth Holding "GREAT"',
     url: '/images/youth-fellowship.jpg',
     category: 'ministry',
     targetSlot: 'Youth Fellowship',
-    description: 'Youth and young adults growing together in Bible study and laughter.',
-    uploadedAt: '2026-12-25',
-    size: '16:9 JPG'
+    description: 'Hendrina Alliance Church youth celebrating joyfully on the sanctuary stage.',
+    uploadedAt: '2027-01-01',
+    size: '4:3 JPG'
   },
   {
     id: 'img-prayer',
@@ -188,13 +190,105 @@ export const initialImages: ImageAsset[] = [
   },
   {
     id: 'img-kids',
-    title: "Children's Church Classroom",
+    title: "Children's Church Outside Our Sanctuary",
     url: '/images/kids-ministry.jpg',
     category: 'ministry',
     targetSlot: 'Kids Ministry',
-    description: "Warm, welcoming children's ministry classroom with crafts and Bible stories.",
-    uploadedAt: '2026-12-25',
+    description: "Kids ministry gathered in front of the real Hendrina Alliance Church building.",
+    uploadedAt: '2027-01-01',
     size: '4:3 JPG'
+  },
+  {
+    id: 'img-mens-fellowship',
+    title: "Mega Men's Fellowship",
+    url: '/images/mens-fellowship.jpg',
+    category: 'collage',
+    description: "Hendrina Alliance Church men gathered in suits inside the main sanctuary.",
+    uploadedAt: '2027-01-01',
+    size: '3:2 JPG'
+  },
+  {
+    id: 'img-ladies-celebration',
+    title: 'Ladies Special Day Celebration',
+    url: '/images/ladies-celebration.jpg',
+    category: 'event',
+    targetSlot: 'Special Celebration',
+    description: 'Colourful hats and floral celebration during Mega Ladies Special Day.',
+    uploadedAt: '2027-01-01',
+    size: '4:3 JPG'
+  },
+  {
+    id: 'img-family-soccer',
+    title: 'Family Fun Day Soccer Teams',
+    url: '/images/family-fun-soccer.jpg',
+    category: 'event',
+    description: 'Friendly soccer match bringing families and youth together outdoors.',
+    uploadedAt: '2027-01-01',
+    size: '4:3 JPG'
+  },
+  {
+    id: 'img-bokaap-trip',
+    title: 'Bo-Kaap Trip in Red Vision Shirts',
+    url: '/images/bokaap-vision-trip.jpg',
+    category: 'collage',
+    description: 'Church members wearing red Hendrina Alliance Vision shirts on fellowship trip.',
+    uploadedAt: '2027-01-01',
+    size: '4:3 JPG'
+  },
+  {
+    id: 'img-civic-prayer',
+    title: 'Civic & Community Prayer Gathering',
+    url: '/images/civic-prayer.jpg',
+    category: 'event',
+    description: 'Standing together in prayer for leaders and families across Hendrina.',
+    uploadedAt: '2027-01-01',
+    size: '4:3 JPG'
+  },
+  {
+    id: 'img-sack-race',
+    title: 'Family Fun Day Sack Race',
+    url: '/images/family-fun-sack-race.jpg',
+    category: 'event',
+    targetSlot: 'Church Picnic',
+    description: 'Laughter and energy during the outdoor Family Fun Day sack race.',
+    uploadedAt: '2027-01-01',
+    size: '3:4 JPG'
+  },
+  {
+    id: 'img-jumping-castle',
+    title: 'Kids Jumping Castle Fun',
+    url: '/images/kids-jumping-castle.jpg',
+    category: 'ministry',
+    description: 'Children enjoying the jumping castle at Hendrina Alliance Family Fun Day.',
+    uploadedAt: '2027-01-01',
+    size: '3:4 JPG'
+  },
+  {
+    id: 'img-kids-thumbs-up',
+    title: 'Smiling Next Generation',
+    url: '/images/kids-thumbs-up.jpg',
+    category: 'ministry',
+    description: 'Two joyful boys giving a thumbs-up at church Family Fun Day.',
+    uploadedAt: '2027-01-01',
+    size: '3:4 JPG'
+  },
+  {
+    id: 'img-health-outreach',
+    title: 'Community Health Screening Outreach',
+    url: '/images/health-outreach.jpg',
+    category: 'ministry',
+    description: 'Practical blood-pressure screening outreach serving our local neighbours.',
+    uploadedAt: '2027-01-01',
+    size: '3:4 JPG'
+  },
+  {
+    id: 'img-family-fellowship',
+    title: 'Outdoor Family Fellowship',
+    url: '/images/family-fun-fellowship.jpg',
+    category: 'collage',
+    description: 'Generations smiling and connecting outdoors during Family Fun Day.',
+    uploadedAt: '2027-01-01',
+    size: '3:4 JPG'
   }
 ];
 
@@ -352,7 +446,7 @@ export const initialEvents: ChurchEvent[] = [
     speakerOrLeader: 'Susan Mthembu & Outreach Ministry',
     capacity: 200,
     rsvpCount: 68,
-    image: '/images/community-fellowship.jpg',
+    image: '/images/health-outreach.jpg',
     isFeatured: true
   },
   {
@@ -409,7 +503,7 @@ export const initialEvents: ChurchEvent[] = [
     speakerOrLeader: 'Pastor David Thompson & Hospitality Team',
     capacity: 250,
     rsvpCount: 84,
-    image: '/images/kids-ministry.jpg',
+    image: '/images/family-fun-soccer.jpg',
     isFeatured: false
   }
 ];
@@ -625,8 +719,8 @@ export const initialAnnualEvents: AnnualEvent[] = [
     description:
       'Our annual church-wide picnic brings our entire community together for food, games, and fellowship in a beautiful outdoor setting.',
     timing: 'Usually held in August',
-    imageSlot: 'Community Fellowship',
-    fallbackImage: '/images/community-fellowship.jpg'
+    imageSlot: 'Church Picnic',
+    fallbackImage: '/images/family-fun-sack-race.jpg'
   },
   {
     id: 'ae-2',
@@ -634,8 +728,8 @@ export const initialAnnualEvents: AnnualEvent[] = [
     description:
       "Special Christmas services including our children's Christmas program, candlelight service, and Christmas Eve celebration.",
     timing: 'December',
-    imageSlot: 'Worship Service',
-    fallbackImage: '/images/worship-service.jpg'
+    imageSlot: 'Special Celebration',
+    fallbackImage: '/images/ladies-celebration.jpg'
   },
   {
     id: 'ae-3',

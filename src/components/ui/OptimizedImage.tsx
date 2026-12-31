@@ -7,7 +7,17 @@ const RESPONSIVE_WEBP_WIDTHS: Record<string, number> = {
   'kids-ministry': 1152,
   'prayer-hands': 1152,
   'worship-service': 1200,
-  'youth-fellowship': 1200,
+  'youth-fellowship': 1152,
+  'mens-fellowship': 1248,
+  'ladies-celebration': 1152,
+  'family-fun-soccer': 1280,
+  'bokaap-vision-trip': 1280,
+  'civic-prayer': 1152,
+  'family-fun-sack-race': 960,
+  'kids-jumping-castle': 864,
+  'kids-thumbs-up': 960,
+  'health-outreach': 960,
+  'family-fun-fellowship': 960,
 };
 
 const SINGLE_WEBP_STEMS = new Set(['tacsa-logo']);
