@@ -1,0 +1,1 @@
+import{j as e}from"./index-BWltFotP.js";const i=({open:a,motionScale:r,className:s="",children:n})=>{const t=typeof r=="number"?{transitionDuration:`${Math.max(60,Math.round(260*r))}ms`}:void 0;return e.jsx("div",{"data-open":a?"true":"false","aria-hidden":!a,style:t,className:`expand-grid ${s}`,children:e.jsx("div",{className:"expand-grid-inner",children:n})})};export{i as E};
