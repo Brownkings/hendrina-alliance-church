@@ -183,6 +183,7 @@ export interface ContactMessage {
   subject: string;
   message: string;
   newsletter: boolean;
+  isRead?: boolean;
   submittedAt: string;
 }
 

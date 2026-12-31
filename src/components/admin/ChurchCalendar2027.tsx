@@ -480,6 +480,11 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
   const [modalInitialDay, setModalInitialDay] = useState<number | null>(null);
   const [editingEvent, setEditingEvent] = useState<Calendar2027Event | null>(null);
   const [showSettingsForm, setShowSettingsForm] = useState(false);
+  const [settingsDraft, setSettingsDraft] = useState(calendar2027Settings);
+
+  React.useEffect(() => {
+    setSettingsDraft(calendar2027Settings);
+  }, [calendar2027Settings]);
 
   const handleOpenAddForDay = (day: number) => {
     if (!canEdit) return;
@@ -611,6 +616,7 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
             <a
               href={pdfHref}
               download="Hendrina-Alliance-Church-2027-Calendar.pdf"
+              title="Downloads pre-built 2027 PDF (use 'Print All 12' -> Save as PDF to include live edits)"
               className="h-8 px-3 rounded-lg bg-alliance-600 hover:bg-alliance-700 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
@@ -619,35 +625,68 @@ export const ChurchCalendar2027Studio: React.FC<ChurchCalendar2027StudioProps> =
           </div>
         </div>
 
-        {/* Collapsible Branding / Theme Editor */}
+        {/* Collapsible Branding / Theme Editor (saves on submit to avoid per-keystroke DB/audit spam) */}
         {canEdit && (
           <ExpandableSurface open={showSettingsForm}>
-            <div className="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-soft grid grid-cols-1 md:grid-cols-4 gap-3">
-              <DrawnInput
-                id="cal-church-name"
-                label="Church Name"
-                value={calendar2027Settings.churchName}
-                onChange={e => updateCalendar2027Settings({ churchName: e.target.value })}
-              />
-              <DrawnInput
-                id="cal-theme"
-                label="2027 Theme"
-                value={calendar2027Settings.theme}
-                onChange={e => updateCalendar2027Settings({ theme: e.target.value })}
-              />
-              <DrawnInput
-                id="cal-scripture"
-                label="Side Note / Motto"
-                value={calendar2027Settings.scripture}
-                onChange={e => updateCalendar2027Settings({ scripture: e.target.value })}
-              />
-              <DrawnInput
-                id="cal-npo"
-                label="NPO / Registration"
-                value={calendar2027Settings.npoReg}
-                onChange={e => updateCalendar2027Settings({ npoReg: e.target.value })}
-              />
-            </div>
+            <form
+              onSubmit={e => {
+                e.preventDefault();
+                updateCalendar2027Settings(settingsDraft);
+                onNotify('Saved 2027 calendar theme & branding');
+                setShowSettingsForm(false);
+              }}
+              className="bg-white rounded-xl p-3.5 border border-slate-200/80 shadow-soft space-y-3"
+            >
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
+                <DrawnInput
+                  id="cal-church-name"
+                  label="Church Name"
+                  value={settingsDraft.churchName}
+                  onChange={e =>
+                    setSettingsDraft(prev => ({ ...prev, churchName: e.target.value }))
+                  }
+                />
+                <DrawnInput
+                  id="cal-theme"
+                  label="2027 Theme"
+                  value={settingsDraft.theme}
+                  onChange={e =>
+                    setSettingsDraft(prev => ({ ...prev, theme: e.target.value }))
+                  }
+                />
+                <DrawnInput
+                  id="cal-scripture"
+                  label="Side Note / Motto"
+                  value={settingsDraft.scripture}
+                  onChange={e =>
+                    setSettingsDraft(prev => ({ ...prev, scripture: e.target.value }))
+                  }
+                />
+                <DrawnInput
+                  id="cal-npo"
+                  label="NPO / Registration"
+                  value={settingsDraft.npoReg}
+                  onChange={e =>
+                    setSettingsDraft(prev => ({ ...prev, npoReg: e.target.value }))
+                  }
+                />
+              </div>
+              <div className="flex items-center justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsDraft(calendar2027Settings);
+                    setShowSettingsForm(false);
+                  }}
+                  className="h-9 px-3 rounded-lg border border-slate-200 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                >
+                  Cancel
+                </button>
+                <DirectionalButton type="submit" variant="crimson" size="sm" className="h-9 px-4 text-xs">
+                  <span>Save Theme</span>
+                </DirectionalButton>
+              </div>
+            </form>
           </ExpandableSurface>
         )}
 

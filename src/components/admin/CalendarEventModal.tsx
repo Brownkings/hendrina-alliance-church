@@ -456,7 +456,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                         id="cal-modal-day"
                         value={startDay}
                         onChange={e => handleStartDayChange(Number(e.target.value))}
-                        className="flex-1 min-h-[44px] px-3 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-alliance-500/30 focus:border-alliance-500"
+                        className="flex-1 h-11 px-3 py-0 leading-normal rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-alliance-500/30 focus:border-alliance-500"
                       >
                         {Array.from({ length: maxDay }, (_, i) => i + 1).map(d => (
                           <option key={d} value={d}>

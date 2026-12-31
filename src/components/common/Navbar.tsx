@@ -275,12 +275,16 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage, onNavigate, hideLog
                       icon: <Copy className="w-4 h-4" />,
                       onClick: handleCopyEFT
                     },
-                    {
-                      label: 'Request Prayer',
-                      description: 'Confidential pastoral team',
-                      icon: <Sparkles className="w-4 h-4" />,
-                      onClick: openPrayer
-                    }
+                    ...(featureFlags.enablePublicPrayerForm
+                      ? [
+                          {
+                            label: 'Request Prayer',
+                            description: 'Confidential pastoral team',
+                            icon: <Sparkles className="w-4 h-4" />,
+                            onClick: openPrayer
+                          }
+                        ]
+                      : [])
                   ]}
                 />
               </div>

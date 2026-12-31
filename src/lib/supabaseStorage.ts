@@ -12,11 +12,12 @@ function sanitizeFilename(name: string): string {
   const dotIdx = name.lastIndexOf('.');
   const rawBase = dotIdx >= 0 ? name.slice(0, dotIdx) : name;
   const rawExt = dotIdx >= 0 ? name.slice(dotIdx + 1) : 'jpg';
-  const base = rawBase
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]+/g, '-')
-    .replace(/^-+|-+$/g, '')
-    .slice(0, 48) || 'upload';
+  const base =
+    rawBase
+      .toLowerCase()
+      .replace(/[^a-z0-9-_]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48) || 'upload';
   const ext = rawExt.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'jpg';
   return `${base}.${ext}`;
 }
@@ -49,4 +50,23 @@ export async function uploadChurchMedia(
     url: data.publicUrl,
     sizeLabel: formatFileSize(file.size)
   };
+}
+
+export function extractStorageObjectPath(url: string): string | null {
+  if (!url) return null;
+  const marker = `/storage/v1/object/public/${CHURCH_MEDIA_BUCKET}/`;
+  const idx = url.indexOf(marker);
+  if (idx === -1) return null;
+  const rawPath = url.slice(idx + marker.length).split('?')[0];
+  return rawPath ? decodeURIComponent(rawPath) : null;
+}
+
+export async function deleteChurchMediaByUrl(url: string): Promise<void> {
+  if (!supabase) return;
+  const objectPath = extractStorageObjectPath(url);
+  if (!objectPath) return;
+  const { error } = await supabase.storage.from(CHURCH_MEDIA_BUCKET).remove([objectPath]);
+  if (error && !/not found/i.test(error.message)) {
+    throw new Error(error.message);
+  }
 }

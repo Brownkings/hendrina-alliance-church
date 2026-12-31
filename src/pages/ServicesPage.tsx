@@ -12,7 +12,7 @@ interface ServicesPageProps {
 }
 
 export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
-  const { getImageBySlot, openGive, openPrayer } = useChurch();
+  const { featureFlags, getImageBySlot, openGive, openPrayer } = useChurch();
   const communityImage = getImageBySlot('Community Fellowship', '/images/community-fellowship.jpg');
   const [selectedServicePreset, setSelectedServicePreset] = useState<string>('9am');
 
@@ -259,9 +259,11 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onNavigate }) => {
           </div>
 
           <div className="mt-14 pt-10 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
-            <DirectionalButton variant="outline-alliance" size="md" onClick={openPrayer}>
-              Submit a Prayer Request
-            </DirectionalButton>
+            {featureFlags.enablePublicPrayerForm && (
+              <DirectionalButton variant="outline-alliance" size="md" onClick={openPrayer}>
+                Submit a Prayer Request
+              </DirectionalButton>
+            )}
             <DirectionalButton variant="outline-alliance" size="md" onClick={() => onNavigate('sermons')}>
               Browse Sermons
             </DirectionalButton>

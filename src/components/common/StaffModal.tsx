@@ -6,7 +6,7 @@ import { SuccessPulse } from '../ui/SuccessPulse';
 import { BlurIconSwap } from '../ui/BlurIconSwap';
 
 export const StaffModal: React.FC = () => {
-  const { selectedStaff, closeStaffModal, openPrayer } = useChurch();
+  const { featureFlags, selectedStaff, closeStaffModal, openPrayer } = useChurch();
   const [copied, setCopied] = useState(false);
   const [pulseKey, setPulseKey] = useState(0);
 
@@ -147,17 +147,21 @@ export const StaffModal: React.FC = () => {
         </div>
 
         <div className="p-4 sm:px-8 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              closeStaffModal();
-              openPrayer();
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-[#b91c1c] font-semibold text-xs sm:text-sm transition-colors"
-          >
-            <Heart className="w-4 h-4" />
-            <span>Request Meeting / Prayer</span>
-          </button>
+          {featureFlags.enablePublicPrayerForm ? (
+            <button
+              type="button"
+              onClick={() => {
+                closeStaffModal();
+                openPrayer();
+              }}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-crimson-50 hover:bg-crimson-100 text-[#b91c1c] font-semibold text-xs sm:text-sm transition-colors"
+            >
+              <Heart className="w-4 h-4" />
+              <span>Request Meeting / Prayer</span>
+            </button>
+          ) : (
+            <span />
+          )}
 
           <button
             type="button"

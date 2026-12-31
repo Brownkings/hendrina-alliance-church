@@ -80,8 +80,8 @@ Go to **Project Settings → API** and copy:
 3. Under **Environment Variables**, add:
    - `VITE_SUPABASE_URL` = *(your Supabase Project URL)*
    - `VITE_SUPABASE_ANON_KEY` = *(your Supabase Anon/Publishable Key)*
+   - `SUPABASE_SECRET_KEY` = *(your Supabase Secret / `service_role` Key — **NO `VITE_` prefix!** Enables 1-click real Auth user creation & deletion inside `/admin` → Roles & Users safely server-side.)*
    *(Note: `vite.config.ts` automatically detects Render's built-in `RENDER=true` flag and builds with `base: '/'`. `server.mjs` automatically handles SPA fallback for `/admin` — no separate Redirects/Rewrites rule needed.)*
-   *(Later, when we add server-side `/api/*` routes for member invites/management, add `SUPABASE_SECRET_KEY` as a server-only Render env var — never prefix it with `VITE_`.)*
 4. Click **Deploy web service**.
 5. **Keep-alive ping:** Point your uptime monitor (e.g., UptimeRobot / cron-job.org every 10–14 min) at:
    `https://<your-service>.onrender.com/health`

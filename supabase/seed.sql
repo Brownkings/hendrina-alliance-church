@@ -47,7 +47,25 @@ Under his leadership, our church has grown spiritually and numerically, reaching
   ('stf-4', 'Pastor Grace Williams', 'Women''s Ministry / Counseling', 'Women', '/images/community-fellowship.jpg', 'women@hendrinachurch.org', '(013) 205-1234', null, 'Pastor Grace leads our women''s ministry and provides biblical counseling services.', 'Pastor Grace leads our women''s ministry and provides biblical counseling services. She has a gift for encouragement and helps women grow in their faith through various programs and Bible studies.', 'Proverbs 31:25 — "She is clothed with strength and dignity; she can laugh at the days to come."', 7, false, 3)
 on conflict (id) do nothing;
 
--- 6. 2027 Church Calendar Events (44 rows)
+-- 6. Elders (4 rows)
+insert into public.elders (id, name, title, bio, sort_order) values
+  ('eld-1', 'Michael Roberts', 'Chairman of Elders', 'Michael has been serving as an elder for 8 years and brings wisdom from his experience in business and ministry.', 0),
+  ('eld-2', 'Robert van der Merwe', 'Elder', 'Robert oversees our missions and outreach programs, with a heart for evangelism and community service.', 1),
+  ('eld-3', 'James Nkomo', 'Elder', 'James provides leadership in our discipleship and small group ministries, helping people grow in their faith.', 2),
+  ('eld-4', 'Peter Botha', 'Elder', 'Peter serves as our treasurer and oversees the church''s financial stewardship and administrative matters.', 3)
+on conflict (id) do nothing;
+
+-- 7. Ministry Leaders (6 rows)
+insert into public.ministry_leaders (id, ministry, leader, description, icon_name, sort_order) values
+  ('ml-1', 'Worship Ministry', 'Mark & Lisa Van Zyl', 'Our worship team leads us in meaningful worship through contemporary and traditional music, creating an atmosphere where hearts can connect with God.', 'Music', 0),
+  ('ml-2', 'Outreach Ministry', 'Susan Mthembu', 'Our outreach team coordinates community service projects, food distribution, and evangelistic efforts to reach our neighbors with God''s love.', 'Users', 1),
+  ('ml-3', 'Small Groups', 'Tom & Nancy Clarke', 'Our small group coordinators help facilitate home-based Bible studies and fellowship groups throughout the community.', 'Layers', 2),
+  ('ml-4', 'Hospitality', 'Marie Steyn', 'Our hospitality team ensures visitors feel welcome and coordinates fellowship meals, coffee services, and special event catering.', 'Heart', 3),
+  ('ml-5', 'Prayer Ministry', 'Elizabeth Dlamini', 'Our prayer warriors coordinate prayer chains, organize prayer meetings, and provide support through intercessory prayer.', 'Sparkles', 4),
+  ('ml-6', 'Men''s Ministry', 'Paul Johnson', 'Our men''s ministry provides opportunities for fellowship, accountability, and service through monthly breakfasts and special events.', 'Handshake', 5)
+on conflict (id) do nothing;
+
+-- 8. 2027 Church Calendar Events (44 rows)
 insert into public.calendar_2027_events (id, month, days, overflow_next_days, date_label, title, scope, notes) values
   ('c27-jan-l1', 0, ARRAY[11, 12, 13, 14, 15]::integer[], null, '11 - 15', 'Fasting and Prayer Revival', 'local', null),
   ('c27-jan-l2', 0, ARRAY[26]::integer[], null, '26', 'Deaconate & In-house Pastors Empowerment', 'local', null),

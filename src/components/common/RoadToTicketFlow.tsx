@@ -60,7 +60,7 @@ export const RoadToTicketFlow: React.FC<RoadToTicketFlowProps> = ({
   notchBgClass = 'bg-white',
   onDone
 }) => {
-  const { getImageBySlot, submitContactMessage } = useChurch();
+  const { featureFlags, getImageBySlot, submitContactMessage } = useChurch();
   const logoUrl = getImageBySlot('Church Logo', '/images/tacsa-logo.png');
 
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -276,6 +276,14 @@ END:VCALENDAR`;
                 </button>
               ))}
             </div>
+            {featureFlags.enableKidsCheckinHighlight && (
+              <p className="mt-2 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-medium flex items-center gap-1.5">
+                <Check className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                <span>
+                  Secure Kids Check-In &amp; vetted teachers available during every Sunday service.
+                </span>
+              </p>
+            )}
           </div>
 
           <ResizingTextarea

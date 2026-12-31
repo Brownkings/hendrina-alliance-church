@@ -36,6 +36,7 @@ type DirectoryTab = 'all' | 'pastors' | 'elders' | 'ministries';
 
 export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
   const {
+    featureFlags,
     staff,
     elders,
     ministryLeaders,
@@ -680,24 +681,26 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
               <ArrowRight className="w-4 h-4 text-alliance-600 flex-shrink-0" />
             </button>
 
-            <button
-              type="button"
-              onClick={openPrayer}
-              className="min-h-[64px] w-full px-4 py-3.5 flex items-center gap-3.5 text-left active:bg-cream-50 transition-colors"
-            >
-              <span className="w-10 h-10 rounded-xl bg-crimson-50 text-[#b91c1c] flex items-center justify-center flex-shrink-0">
-                <Heart className="w-5 h-5" />
-              </span>
-              <span className="flex-1 min-w-0">
-                <span className="block text-sm font-bold text-alliance-900 leading-tight">
-                  Prayer Requests
+            {featureFlags.enablePublicPrayerForm && (
+              <button
+                type="button"
+                onClick={openPrayer}
+                className="min-h-[64px] w-full px-4 py-3.5 flex items-center gap-3.5 text-left active:bg-cream-50 transition-colors"
+              >
+                <span className="w-10 h-10 rounded-xl bg-crimson-50 text-[#b91c1c] flex items-center justify-center flex-shrink-0">
+                  <Heart className="w-5 h-5" />
                 </span>
-                <span className="block text-xs text-slate-600 mt-0.5 truncate">
-                  Confidential prayer &amp; pastoral support
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-bold text-alliance-900 leading-tight">
+                    Prayer Requests
+                  </span>
+                  <span className="block text-xs text-slate-600 mt-0.5 truncate">
+                    Confidential prayer &amp; pastoral support
+                  </span>
                 </span>
-              </span>
-              <ArrowRight className="w-4 h-4 text-[#b91c1c] flex-shrink-0" />
-            </button>
+                <ArrowRight className="w-4 h-4 text-[#b91c1c] flex-shrink-0" />
+              </button>
+            )}
 
             <a
               href={`mailto:${CHURCH_CONTACT.eldersEmail}`}
@@ -736,17 +739,19 @@ export const StaffPage: React.FC<StaffPageProps> = ({ onNavigate }) => {
               </div>
             </RevealCard>
 
-            <RevealCard delayMs={80}>
-              <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3 flex flex-col items-center">
-                <h3 className="text-lg font-bold text-alliance-900">Prayer Requests</h3>
-                <p className="text-sm text-slate-600 flex-1">
-                  Our pastors and elders are available to pray with you and provide spiritual support during difficult times.
-                </p>
-                <DirectionalButton variant="outline-alliance" size="sm" onClick={openPrayer}>
-                  Send Prayer Request
-                </DirectionalButton>
-              </div>
-            </RevealCard>
+            {featureFlags.enablePublicPrayerForm && (
+              <RevealCard delayMs={80}>
+                <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3 flex flex-col items-center">
+                  <h3 className="text-lg font-bold text-alliance-900">Prayer Requests</h3>
+                  <p className="text-sm text-slate-600 flex-1">
+                    Our pastors and elders are available to pray with you and provide spiritual support during difficult times.
+                  </p>
+                  <DirectionalButton variant="outline-alliance" size="sm" onClick={openPrayer}>
+                    Send Prayer Request
+                  </DirectionalButton>
+                </div>
+              </RevealCard>
+            )}
 
             <RevealCard delayMs={160}>
               <div className="h-full bg-white rounded-2xl p-7 border border-slate-200/70 shadow-soft space-y-3 flex flex-col items-center">

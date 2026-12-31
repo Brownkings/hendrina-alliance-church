@@ -164,6 +164,14 @@ const AppContent: React.FC = () => {
           />
           {/* Spacer matching the fixed Navbar height so content never shifts on scroll */}
           <div className="h-20 flex-shrink-0" />
+          {featureFlags.enableMaintenanceBanner && (
+            <div
+              role="status"
+              className="bg-amber-50 border-b border-amber-200 text-amber-900 px-4 py-2 text-center text-xs font-semibold"
+            >
+              Scheduled website maintenance is underway — some online forms may be temporarily unavailable. Thank you for your patience.
+            </div>
+          )}
           {featureFlags.showAnnouncementBar && (
             <AnnouncementBar onPlanVisit={openPlanVisit} />
           )}
@@ -197,7 +205,7 @@ const AppContent: React.FC = () => {
       <Suspense fallback={null}>
         {isPlanVisitOpen && <PlanVisitModal />}
         {isGiveOpen && <GiveModal />}
-        {isPrayerOpen && <PrayerRequestModal />}
+        {featureFlags.enablePublicPrayerForm && isPrayerOpen && <PrayerRequestModal />}
         {selectedStaff && <StaffModal />}
       </Suspense>
 

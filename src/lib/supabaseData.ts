@@ -8,6 +8,8 @@ import {
   FillBlankItem,
   ChurchEvent,
   StaffMember,
+  Elder,
+  MinistryLeaderItem,
   PrayerRequest,
   ContactMessage,
   AuditLog,
@@ -134,7 +136,25 @@ interface ContactMessageRow {
   subject: string;
   message: string;
   newsletter: boolean;
+  is_read?: boolean;
   submitted_at: string;
+}
+
+interface ElderRow {
+  id: string;
+  name: string;
+  title: string;
+  bio: string;
+  sort_order: number;
+}
+
+interface MinistryLeaderRow {
+  id: string;
+  ministry: string;
+  leader: string;
+  description: string;
+  icon_name: MinistryLeaderItem['iconName'];
+  sort_order: number;
 }
 
 interface AuditLogRow {
@@ -358,6 +378,7 @@ const fromMessageRow = (r: ContactMessageRow): ContactMessage => ({
   subject: r.subject,
   message: r.message,
   newsletter: Boolean(r.newsletter),
+  isRead: Boolean(r.is_read),
   submittedAt: r.submitted_at
 });
 
@@ -370,7 +391,40 @@ const toMessageRow = (m: ContactMessage) => ({
   subject: m.subject,
   message: m.message,
   newsletter: Boolean(m.newsletter),
+  is_read: Boolean(m.isRead),
   submitted_at: m.submittedAt
+});
+
+const fromElderRow = (r: ElderRow): Elder => ({
+  id: r.id,
+  name: r.name,
+  title: r.title,
+  bio: r.bio || ''
+});
+
+const toElderRow = (e: Elder, sortOrder?: number) => ({
+  id: e.id,
+  name: e.name,
+  title: e.title,
+  bio: e.bio || '',
+  ...(sortOrder !== undefined ? { sort_order: sortOrder } : {})
+});
+
+const fromMinistryLeaderRow = (r: MinistryLeaderRow): MinistryLeaderItem => ({
+  id: r.id,
+  ministry: r.ministry,
+  leader: r.leader,
+  description: r.description || '',
+  iconName: r.icon_name || 'Users'
+});
+
+const toMinistryLeaderRow = (m: MinistryLeaderItem, sortOrder?: number) => ({
+  id: m.id,
+  ministry: m.ministry,
+  leader: m.leader,
+  description: m.description || '',
+  icon_name: m.iconName || 'Users',
+  ...(sortOrder !== undefined ? { sort_order: sortOrder } : {})
 });
 
 const fromAuditRow = (r: AuditLogRow): AuditLog => ({
@@ -409,20 +463,25 @@ export interface PublicChurchPayload {
   sermons: Sermon[];
   events: ChurchEvent[];
   staff: StaffMember[];
+  elders: Elder[];
+  ministryLeaders: MinistryLeaderItem[];
   calendar2027Events: Calendar2027Event[];
   errors: string[];
 }
 
 export async function fetchPublicChurchData(): Promise<PublicChurchPayload> {
   const client = requireClient();
-  const [settingsRes, mediaRes, sermonsRes, eventsRes, staffRes, calRes] = await Promise.all([
-    client.from('site_settings').select('key, value'),
-    client.from('media_assets').select('*').order('created_at', { ascending: false }),
-    client.from('sermons').select('*').order('date', { ascending: false }),
-    client.from('events').select('*').order('date', { ascending: true }),
-    client.from('staff_members').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
-    client.from('calendar_2027_events').select('*').order('month', { ascending: true }).order('created_at', { ascending: true })
-  ]);
+  const [settingsRes, mediaRes, sermonsRes, eventsRes, staffRes, calRes, eldersRes, leadersRes] =
+    await Promise.all([
+      client.from('site_settings').select('key, value'),
+      client.from('media_assets').select('*').order('created_at', { ascending: false }),
+      client.from('sermons').select('*').order('date', { ascending: false }),
+      client.from('events').select('*').order('date', { ascending: true }),
+      client.from('staff_members').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+      client.from('calendar_2027_events').select('*').order('month', { ascending: true }).order('created_at', { ascending: true }),
+      client.from('elders').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true }),
+      client.from('ministry_leaders').select('*').order('sort_order', { ascending: true }).order('created_at', { ascending: true })
+    ]);
 
   const errors: string[] = [];
   if (settingsRes.error) errors.push(`Settings: ${settingsRes.error.message}`);
@@ -431,6 +490,11 @@ export async function fetchPublicChurchData(): Promise<PublicChurchPayload> {
   if (eventsRes.error) errors.push(`Events: ${eventsRes.error.message}`);
   if (staffRes.error) errors.push(`Staff: ${staffRes.error.message}`);
   if (calRes.error) errors.push(`2027 Calendar: ${calRes.error.message}`);
+  // Elders / Ministry leaders tables may not exist until migration 004 runs
+  const eldersData = eldersRes.error ? [] : ((eldersRes.data || []) as ElderRow[]).map(fromElderRow);
+  const leadersData = leadersRes.error
+    ? []
+    : ((leadersRes.data || []) as MinistryLeaderRow[]).map(fromMinistryLeaderRow);
 
   const settingsRows = (settingsRes.data || []) as SiteSettingRow[];
   const featureRow = settingsRows.find(r => r.key === 'feature_flags');
@@ -443,6 +507,8 @@ export async function fetchPublicChurchData(): Promise<PublicChurchPayload> {
     sermons: ((sermonsRes.data || []) as SermonRow[]).map(fromSermonRow),
     events: ((eventsRes.data || []) as EventRow[]).map(fromEventRow),
     staff: ((staffRes.data || []) as StaffRow[]).map(fromStaffRow),
+    elders: eldersData,
+    ministryLeaders: leadersData,
     calendar2027Events: ((calRes.data || []) as Calendar2027EventRow[]).map(fromCalendar2027Row),
     errors
   };
@@ -653,4 +719,124 @@ export async function updateAdminProfileStatusDb(userId: string, status: 'active
 export async function insertAuditLogDb(log: AuditLog) {
   const { error } = await requireClient().from('audit_logs').insert(toAuditRow(log));
   if (error) throw new Error(error.message);
+}
+
+export async function deletePrayerRequestDb(id: string) {
+  const { error } = await requireClient().from('prayer_requests').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteContactMessageDb(id: string) {
+  const { error } = await requireClient().from('contact_messages').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function updateContactMessageReadDb(id: string, isRead: boolean) {
+  const { error } = await requireClient()
+    .from('contact_messages')
+    .update({ is_read: isRead })
+    .eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteAdminProfileDb(userId: string) {
+  const { error } = await requireClient().from('admin_profiles').delete().eq('id', userId);
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertElderDb(elder: Elder, sortOrder?: number) {
+  const { error } = await requireClient()
+    .from('elders')
+    .upsert(toElderRow(elder, sortOrder), { onConflict: 'id' });
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteElderDb(id: string) {
+  const { error } = await requireClient().from('elders').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+export async function upsertMinistryLeaderDb(leader: MinistryLeaderItem, sortOrder?: number) {
+  const { error } = await requireClient()
+    .from('ministry_leaders')
+    .upsert(toMinistryLeaderRow(leader, sortOrder), { onConflict: 'id' });
+  if (error) throw new Error(error.message);
+}
+
+export async function deleteMinistryLeaderDb(id: string) {
+  const { error } = await requireClient().from('ministry_leaders').delete().eq('id', id);
+  if (error) throw new Error(error.message);
+}
+
+// =============================================================================
+// SERVER-SIDE AUTH ADMIN API (server.mjs -> /api/admin/*)
+// =============================================================================
+
+async function getAccessToken(): Promise<string | null> {
+  if (!supabase) return null;
+  const { data } = await supabase.auth.getSession();
+  return data.session?.access_token || null;
+}
+
+export async function checkAdminApiStatus(): Promise<boolean> {
+  try {
+    const token = await getAccessToken();
+    if (!token) return false;
+    const res = await fetch('/api/admin/status', {
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    if (!res.ok) return false;
+    const json = (await res.json()) as { authApiConfigured?: boolean };
+    return Boolean(json.authApiConfigured);
+  } catch {
+    return false;
+  }
+}
+
+export async function createAdminAccountViaApi(payload: {
+  name: string;
+  email: string;
+  role: Role;
+  title: string;
+  password: string;
+}): Promise<{ user: User | null; error: string | null }> {
+  try {
+    const token = await getAccessToken();
+    if (!token) return { user: null, error: 'You must be signed in as Super Admin.' };
+    const res = await fetch('/api/admin/users', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify(payload)
+    });
+    const json = (await res.json().catch(() => ({}))) as { user?: User; error?: string };
+    if (!res.ok || !json.user) {
+      return { user: null, error: json.error || `Request failed (${res.status}).` };
+    }
+    return { user: json.user, error: null };
+  } catch (err) {
+    return { user: null, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+export async function deleteAdminAccountViaApi(
+  userId: string
+): Promise<{ ok: boolean; error: string | null }> {
+  try {
+    const token = await getAccessToken();
+    if (!token) return { ok: false, error: 'You must be signed in as Super Admin.' };
+    const res = await fetch(`/api/admin/users/${encodeURIComponent(userId)}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` }
+    });
+    const json = (await res.json().catch(() => ({}))) as { deleted?: boolean; error?: string };
+    if (!res.ok) {
+      return { ok: false, error: json.error || `Request failed (${res.status}).` };
+    }
+    return { ok: true, error: null };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }

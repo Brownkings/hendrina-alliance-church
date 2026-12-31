@@ -68,8 +68,19 @@ import {
   upsertAdminProfileDb,
   updateAdminProfileRoleDb,
   updateAdminProfileStatusDb,
+  deleteAdminProfileDb,
+  deletePrayerRequestDb,
+  deleteContactMessageDb,
+  updateContactMessageReadDb,
+  upsertElderDb,
+  deleteElderDb,
+  upsertMinistryLeaderDb,
+  deleteMinistryLeaderDb,
+  createAdminAccountViaApi,
+  deleteAdminAccountViaApi,
   insertAuditLogDb
 } from '../lib/supabaseData';
+import { deleteChurchMediaByUrl } from '../lib/supabaseStorage';
 
 export type Permission =
   | 'manage_users'
@@ -126,8 +137,16 @@ interface ChurchContextType {
   setCurrentUser: (user: User) => void;
   users: User[];
   addUser: (user: Omit<User, 'id' | 'lastLogin'>) => void;
+  createAdminAccount: (payload: {
+    name: string;
+    email: string;
+    role: Role;
+    title: string;
+    password: string;
+  }) => Promise<{ error: string | null }>;
   updateUserRole: (userId: string, newRole: Role) => void;
   toggleUserStatus: (userId: string) => void;
+  deleteUser: (userId: string, useServerApi?: boolean) => Promise<{ error: string | null }>;
 
   featureFlags: FeatureFlags;
   updateFeatureFlags: (flags: Partial<FeatureFlags>) => void;
@@ -167,6 +186,12 @@ interface ChurchContextType {
   addStaff: (member: Omit<StaffMember, 'id'>) => void;
   updateStaff: (id: string, member: Partial<StaffMember>) => void;
   deleteStaff: (id: string) => void;
+  addElder: (elder: Omit<Elder, 'id'>) => void;
+  updateElder: (id: string, elder: Partial<Elder>) => void;
+  deleteElder: (id: string) => void;
+  addMinistryLeader: (leader: Omit<MinistryLeaderItem, 'id'>) => void;
+  updateMinistryLeader: (id: string, leader: Partial<MinistryLeaderItem>) => void;
+  deleteMinistryLeader: (id: string) => void;
 
   values: ChurchValue[];
   beliefs: ChurchBelief[];
@@ -175,9 +200,14 @@ interface ChurchContextType {
   prayerRequests: PrayerRequest[];
   submitPrayerRequest: (request: Omit<PrayerRequest, 'id' | 'submittedAt' | 'status'>) => void;
   updatePrayerStatus: (id: string, status: 'new' | 'praying' | 'answered', notes?: string) => void;
+  deletePrayerRequest: (id: string) => void;
 
   contactMessages: ContactMessage[];
   submitContactMessage: (msg: Omit<ContactMessage, 'id' | 'submittedAt'>) => void;
+  toggleContactMessageRead: (id: string) => void;
+  deleteContactMessage: (id: string) => void;
+
+  refreshAdminData: () => Promise<void>;
 
   auditLogs: AuditLog[];
   logAction: (action: string, details: string) => void;
@@ -223,7 +253,9 @@ const KEYS = {
   audit: 'hac_v5_audit',
   sermonNotes: 'hac_v5_sermon_notes',
   cal2027Events: 'hac_v6_cal2027_events',
-  cal2027Settings: 'hac_v6_cal2027_settings'
+  cal2027Settings: 'hac_v6_cal2027_settings',
+  elders: 'hac_v5_elders',
+  ministryLeaders: 'hac_v5_ministry_leaders'
 };
 
 export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
@@ -302,8 +334,14 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const [staff, setStaff] = useState<StaffMember[]>(() =>
     isSupabaseConfigured ? initialStaff : loadStored(KEYS.staff, initialStaff)
   );
-  const [elders] = useState<Elder[]>(initialElders);
-  const [ministryLeaders] = useState<MinistryLeaderItem[]>(initialMinistryLeaders);
+  const [elders, setElders] = useState<Elder[]>(() =>
+    isSupabaseConfigured ? initialElders : loadStored(KEYS.elders, initialElders)
+  );
+  const [ministryLeaders, setMinistryLeaders] = useState<MinistryLeaderItem[]>(() =>
+    isSupabaseConfigured
+      ? initialMinistryLeaders
+      : loadStored(KEYS.ministryLeaders, initialMinistryLeaders)
+  );
   const [regularPrograms] = useState<RegularProgram[]>(initialRegularPrograms);
   const [annualEvents] = useState<AnnualEvent[]>(initialAnnualEvents);
   const [values] = useState<ChurchValue[]>(initialValues);
@@ -347,6 +385,8 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         if (data.sermons.length > 0) setSermons(data.sermons);
         if (data.events.length > 0) setEvents(data.events);
         if (data.staff.length > 0) setStaff(data.staff);
+        if (data.elders.length > 0) setElders(data.elders);
+        if (data.ministryLeaders.length > 0) setMinistryLeaders(data.ministryLeaders);
         if (data.calendar2027Events.length > 0) setCalendar2027Events(data.calendar2027Events);
         if (data.errors.length > 0) {
           setSyncError(`Failed to load some live data (${data.errors.join('; ')})`);
@@ -508,6 +548,29 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     localStorage.setItem(KEYS.cal2027Settings, JSON.stringify(calendar2027Settings));
   }, [calendar2027Settings]);
 
+  useEffect(() => {
+    if (isSupabaseConfigured) return;
+    localStorage.setItem(KEYS.elders, JSON.stringify(elders));
+  }, [elders]);
+
+  useEffect(() => {
+    if (isSupabaseConfigured) return;
+    localStorage.setItem(KEYS.ministryLeaders, JSON.stringify(ministryLeaders));
+  }, [ministryLeaders]);
+
+  const refreshAdminData = async () => {
+    if (!isSupabaseConfigured || !isAdminAuthenticated) return;
+    try {
+      const adminData = await fetchAdminChurchData();
+      if (adminData.prayerRequests) setPrayerRequests(adminData.prayerRequests);
+      if (adminData.contactMessages) setContactMessages(adminData.contactMessages);
+      if (adminData.users) setUsers(adminData.users);
+      if (adminData.auditLogs) setAuditLogs(adminData.auditLogs);
+    } catch (err) {
+      reportSyncError('Failed to refresh admin records', err);
+    }
+  };
+
   const setSermonNoteAnswer = (sermonId: string, noteId: string, value: string) => {
     setSermonNotesAnswers(prev => ({
       ...prev,
@@ -556,6 +619,53 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setUsers(prev => [...prev, user]);
     persistAsync('Create admin profile', upsertAdminProfileDb(user));
     logAction('CREATE_USER', `Created user ${user.name} (${user.email}) with role ${user.role}`);
+  };
+
+  const createAdminAccount = async (payload: {
+    name: string;
+    email: string;
+    role: Role;
+    title: string;
+    password: string;
+  }): Promise<{ error: string | null }> => {
+    if (!isSupabaseConfigured) {
+      addUser({
+        name: payload.name,
+        email: payload.email,
+        role: payload.role,
+        title: payload.title,
+        avatar: '/images/tacsa-logo.png',
+        status: 'active'
+      });
+      return { error: null };
+    }
+    const { user, error } = await createAdminAccountViaApi(payload);
+    if (error || !user) {
+      return { error: error || 'Failed to create Auth user.' };
+    }
+    setUsers(prev => [...prev.filter(u => u.email !== user.email), user]);
+    logAction('CREATE_USER', `Created login account ${user.name} (${user.email}) as ${user.role}`);
+    return { error: null };
+  };
+
+  const deleteUser = async (
+    userId: string,
+    useServerApi = false
+  ): Promise<{ error: string | null }> => {
+    const target = users.find(u => u.id === userId);
+    if (!target) return { error: 'User not found.' };
+    if (target.id === currentUser.id) return { error: 'Cannot delete your own active account.' };
+
+    if (isSupabaseConfigured && useServerApi) {
+      const { ok, error } = await deleteAdminAccountViaApi(userId);
+      if (!ok) return { error: error || 'Failed to delete user account.' };
+    } else {
+      persistAsync('Delete admin profile', deleteAdminProfileDb(userId));
+    }
+
+    setUsers(prev => prev.filter(u => u.id !== userId));
+    logAction('DELETE_USER', `Deleted user ${target.name} (${target.email})`);
+    return { error: null };
   };
 
   const updateUserRole = (userId: string, newRole: Role) => {
@@ -614,6 +724,9 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const img = images.find(i => i.id === imageId);
     setImages(prev => prev.filter(i => i.id !== imageId));
     persistAsync('Delete media asset', deleteMediaAssetDb(imageId));
+    if (img?.url) {
+      persistAsync('Clean up storage file', deleteChurchMediaByUrl(img.url));
+    }
     logAction('DELETE_IMAGE', `Deleted image "${img?.title || imageId}"`);
   };
 
@@ -771,6 +884,9 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const merged: StaffMember = { ...existing, ...member };
     setStaff(prev => prev.map(s => (s.id === id ? merged : s)));
     persistAsync('Update staff member', upsertStaffDb(merged));
+    if (member.image !== undefined && existing.image && existing.image !== member.image) {
+      persistAsync('Clean up old portrait', deleteChurchMediaByUrl(existing.image));
+    }
     logAction('UPDATE_STAFF', `Updated staff member ${id}`);
   };
 
@@ -778,7 +894,58 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     const stf = staff.find(s => s.id === id);
     setStaff(prev => prev.filter(s => s.id !== id));
     persistAsync('Delete staff member', deleteStaffDb(id));
+    if (stf?.image) {
+      persistAsync('Clean up portrait file', deleteChurchMediaByUrl(stf.image));
+    }
     logAction('DELETE_STAFF', `Deleted staff member "${stf?.name || id}"`);
+  };
+
+  const addElder = (newElder: Omit<Elder, 'id'>) => {
+    const el: Elder = { ...newElder, id: `eld-${Date.now()}` };
+    const sortOrder = elders.length;
+    setElders(prev => [...prev, el]);
+    persistAsync('Save elder', upsertElderDb(el, sortOrder));
+    logAction('CREATE_ELDER', `Added elder ${el.name} (${el.title})`);
+  };
+
+  const updateElder = (id: string, updated: Partial<Elder>) => {
+    const existing = elders.find(e => e.id === id);
+    if (!existing) return;
+    const merged: Elder = { ...existing, ...updated };
+    setElders(prev => prev.map(e => (e.id === id ? merged : e)));
+    persistAsync('Update elder', upsertElderDb(merged));
+    logAction('UPDATE_ELDER', `Updated elder ${merged.name}`);
+  };
+
+  const deleteElder = (id: string) => {
+    const target = elders.find(e => e.id === id);
+    setElders(prev => prev.filter(e => e.id !== id));
+    persistAsync('Delete elder', deleteElderDb(id));
+    logAction('DELETE_ELDER', `Deleted elder "${target?.name || id}"`);
+  };
+
+  const addMinistryLeader = (newLeader: Omit<MinistryLeaderItem, 'id'>) => {
+    const ml: MinistryLeaderItem = { ...newLeader, id: `ml-${Date.now()}` };
+    const sortOrder = ministryLeaders.length;
+    setMinistryLeaders(prev => [...prev, ml]);
+    persistAsync('Save ministry leader', upsertMinistryLeaderDb(ml, sortOrder));
+    logAction('CREATE_MINISTRY_LEADER', `Added ministry leader ${ml.leader} (${ml.ministry})`);
+  };
+
+  const updateMinistryLeader = (id: string, updated: Partial<MinistryLeaderItem>) => {
+    const existing = ministryLeaders.find(m => m.id === id);
+    if (!existing) return;
+    const merged: MinistryLeaderItem = { ...existing, ...updated };
+    setMinistryLeaders(prev => prev.map(m => (m.id === id ? merged : m)));
+    persistAsync('Update ministry leader', upsertMinistryLeaderDb(merged));
+    logAction('UPDATE_MINISTRY_LEADER', `Updated ministry leader ${merged.leader}`);
+  };
+
+  const deleteMinistryLeader = (id: string) => {
+    const target = ministryLeaders.find(m => m.id === id);
+    setMinistryLeaders(prev => prev.filter(m => m.id !== id));
+    persistAsync('Delete ministry leader', deleteMinistryLeaderDb(id));
+    logAction('DELETE_MINISTRY_LEADER', `Deleted ministry leader "${target?.leader || id}"`);
   };
 
   const submitPrayerRequest = (
@@ -808,10 +975,18 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     logAction('UPDATE_PRAYER', `Marked prayer request ${id} as ${status}`);
   };
 
+  const deletePrayerRequest = (id: string) => {
+    const target = prayerRequests.find(p => p.id === id);
+    setPrayerRequests(prev => prev.filter(p => p.id !== id));
+    persistAsync('Delete prayer request', deletePrayerRequestDb(id));
+    logAction('DELETE_PRAYER', `Deleted prayer request from "${target?.requesterName || id}"`);
+  };
+
   const submitContactMessage = (msg: Omit<ContactMessage, 'id' | 'submittedAt'>) => {
     const entry: ContactMessage = {
       ...msg,
       id: `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      isRead: false,
       submittedAt: new Date().toLocaleString()
     };
     setContactMessages(prev => [entry, ...prev]);
@@ -828,6 +1003,21 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   };
 
+  const toggleContactMessageRead = (id: string) => {
+    const target = contactMessages.find(m => m.id === id);
+    if (!target) return;
+    const nextRead = !target.isRead;
+    setContactMessages(prev => prev.map(m => (m.id === id ? { ...m, isRead: nextRead } : m)));
+    persistAsync('Update message read state', updateContactMessageReadDb(id, nextRead));
+  };
+
+  const deleteContactMessage = (id: string) => {
+    const target = contactMessages.find(m => m.id === id);
+    setContactMessages(prev => prev.filter(m => m.id !== id));
+    persistAsync('Delete contact message', deleteContactMessageDb(id));
+    logAction('DELETE_MESSAGE', `Deleted inbox message from "${target?.email || id}"`);
+  };
+
   const resetToDefaults = () => {
     Object.values(KEYS).forEach(k => localStorage.removeItem(k));
     setUsers(initialUsers);
@@ -837,6 +1027,8 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSermons(initialSermons);
     setEvents(initialEvents);
     setStaff(initialStaff);
+    setElders(initialElders);
+    setMinistryLeaders(initialMinistryLeaders);
     setPrayerRequests(initialPrayerRequests);
     setContactMessages([]);
     setAuditLogs(initialAuditLogs);
@@ -871,8 +1063,10 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         setCurrentUser,
         users,
         addUser,
+        createAdminAccount,
         updateUserRole,
         toggleUserStatus,
+        deleteUser,
         featureFlags,
         updateFeatureFlags,
         setHeroFormula,
@@ -906,14 +1100,24 @@ export const ChurchProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addStaff,
         updateStaff,
         deleteStaff,
+        addElder,
+        updateElder,
+        deleteElder,
+        addMinistryLeader,
+        updateMinistryLeader,
+        deleteMinistryLeader,
         values,
         beliefs,
         ministries: resolvedMinistries,
         prayerRequests,
         submitPrayerRequest,
         updatePrayerStatus,
+        deletePrayerRequest,
         contactMessages,
         submitContactMessage,
+        toggleContactMessageRead,
+        deleteContactMessage,
+        refreshAdminData,
         auditLogs,
         logAction,
         hasPermission,

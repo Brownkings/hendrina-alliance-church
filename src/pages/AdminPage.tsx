@@ -33,10 +33,13 @@ import {
   Save,
   LogOut,
   AlertCircle,
-  Loader2
+  Loader2,
+  RefreshCw,
+  MailOpen
 } from 'lucide-react';
 import { useChurch, Permission } from '../context/ChurchContext';
 import { uploadChurchMedia } from '../lib/supabaseStorage';
+import { checkAdminApiStatus } from '../lib/supabaseData';
 import { AdminAuthGate } from '../components/admin/AdminAuthGate';
 import {
   Role,
@@ -44,6 +47,8 @@ import {
   ImageAsset,
   ChurchEvent,
   StaffMember,
+  Elder,
+  MinistryLeaderItem,
   Sermon,
   FillBlankItem
 } from '../types';
@@ -131,6 +136,7 @@ const EMPTY_SERMON_FORM = {
   topic: '',
   videoUrl: '',
   audioUrl: '',
+  thumbnail: '/images/worship-service.jpg',
   summary: '',
   isFeatured: false,
   fillInTheBlankNotes: [] as FillBlankItem[]
@@ -144,9 +150,39 @@ const EMPTY_EVENT_FORM = {
   location: 'Main Sanctuary',
   speakerOrLeader: '',
   capacity: '',
+  image: '/images/community-fellowship.jpg',
   summary: '',
   isFeatured: false
 };
+
+const EMPTY_ELDER_FORM = {
+  name: '',
+  title: 'Elder',
+  bio: ''
+};
+
+const EMPTY_MINISTRY_LEADER_FORM = {
+  ministry: '',
+  leader: '',
+  iconName: 'Users' as MinistryLeaderItem['iconName'],
+  description: ''
+};
+
+const MONTH_SHORT_LABELS = [
+  'JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN',
+  'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'
+];
+
+function deriveDateParts(isoDate: string): { day?: string; month?: string; year?: string } {
+  const m = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (!m) return {};
+  const monthIdx = Number(m[2]) - 1;
+  return {
+    year: m[1],
+    month: MONTH_SHORT_LABELS[monthIdx] || undefined,
+    day: String(Number(m[3]))
+  };
+}
 
 const EMPTY_STAFF_FORM = {
   name: '',
@@ -206,8 +242,10 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     setCurrentUser,
     users,
     addUser,
+    createAdminAccount,
     updateUserRole,
     toggleUserStatus,
+    deleteUser,
     featureFlags,
     updateFeatureFlags,
     setHeroFormula,
@@ -225,12 +263,24 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     deleteEvent,
     calendar2027Events,
     staff,
+    elders,
+    ministryLeaders,
     addStaff,
     updateStaff,
     deleteStaff,
+    addElder,
+    updateElder,
+    deleteElder,
+    addMinistryLeader,
+    updateMinistryLeader,
+    deleteMinistryLeader,
     prayerRequests,
     updatePrayerStatus,
+    deletePrayerRequest,
     contactMessages,
+    toggleContactMessageRead,
+    deleteContactMessage,
+    refreshAdminData,
     auditLogs,
     hasPermission,
     resetToDefaults,
@@ -270,23 +320,67 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   const [eventForm, setEventForm] = useState(EMPTY_EVENT_FORM);
   const [eventSearch, setEventSearch] = useState('');
 
-  // Staff state
+  // Staff & Leadership sub-tabs state
+  const [leadershipSubTab, setLeadershipSubTab] = useState<'staff' | 'elders' | 'ministries'>('staff');
   const [showStaffForm, setShowStaffForm] = useState(false);
   const [editingStaffId, setEditingStaffId] = useState<string | null>(null);
   const [staffForm, setStaffForm] = useState(EMPTY_STAFF_FORM);
   const [staffSearch, setStaffSearch] = useState('');
 
-  // Prayers state
+  const [showElderForm, setShowElderForm] = useState(false);
+  const [editingElderId, setEditingElderId] = useState<string | null>(null);
+  const [elderForm, setElderForm] = useState(EMPTY_ELDER_FORM);
+
+  const [showMinistryForm, setShowMinistryForm] = useState(false);
+  const [editingMinistryId, setEditingMinistryId] = useState<string | null>(null);
+  const [ministryForm, setMinistryForm] = useState(EMPTY_MINISTRY_LEADER_FORM);
+
+  // Media upload helpers for sermon & event forms
+  const [uploadingSermonThumb, setUploadingSermonThumb] = useState(false);
+  const [uploadingEventImg, setUploadingEventImg] = useState(false);
+
+  // Announcement bar draft state (saves explicitly instead of on every keystroke)
+  const [annDraft, setAnnDraft] = useState({
+    announcementText: featureFlags.announcementText,
+    announcementLinkText: featureFlags.announcementLinkText,
+    announcementUrl: featureFlags.announcementUrl
+  });
+
+  useEffect(() => {
+    setAnnDraft({
+      announcementText: featureFlags.announcementText,
+      announcementLinkText: featureFlags.announcementLinkText,
+      announcementUrl: featureFlags.announcementUrl
+    });
+  }, [
+    featureFlags.announcementText,
+    featureFlags.announcementLinkText,
+    featureFlags.announcementUrl
+  ]);
+
+  // Prayers & Inbox state
   const [prayerFilter, setPrayerFilter] = useState<'all' | 'new' | 'praying' | 'answered'>('all');
   const [openNoteId, setOpenNoteId] = useState<string | null>(null);
   const [noteDraft, setNoteDraft] = useState('');
+  const [confirmPrayerDeleteId, setConfirmPrayerDeleteId] = useState<string | null>(null);
+  const [confirmMessageDeleteId, setConfirmMessageDeleteId] = useState<string | null>(null);
+  const [refreshingInbox, setRefreshingInbox] = useState(false);
 
   // Users / RBAC state
+  const [authApiConfigured, setAuthApiConfigured] = useState<boolean>(false);
   const [showUserForm, setShowUserForm] = useState(false);
+  const [creatingUser, setCreatingUser] = useState(false);
   const [newUserName, setNewUserName] = useState('');
   const [newUserEmail, setNewUserEmail] = useState('');
+  const [newUserPassword, setNewUserPassword] = useState('');
   const [newUserTitle, setNewUserTitle] = useState('Church Leader');
   const [newUserRole, setNewUserRole] = useState<Role>('pastor_editor');
+  const [confirmUserDeleteId, setConfirmUserDeleteId] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (backendMode !== 'supabase' || !isAdminAuthenticated) return;
+    void checkAdminApiStatus().then(setAuthApiConfigured);
+  }, [backendMode, isAdminAuthenticated]);
 
   // Logs state
   const [logSearch, setLogSearch] = useState('');
@@ -317,6 +411,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
   }, [sidebarOpen]);
 
   const newPrayerCount = prayerRequests.filter(p => p.status === 'new').length;
+  const unreadMessageCount = contactMessages.filter(m => !m.isRead).length;
   const totalRsvps = events.reduce((sum, ev) => sum + (ev.rsvpCount || 0), 0);
 
   const navGroups: NavGroupConfig[] = [
@@ -386,8 +481,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
           id: 'messages',
           label: 'Inbox Messages',
           icon: Mail,
-          badge: contactMessages.length,
-          badgeTone: contactMessages.length > 0 ? 'crimson' : 'alliance'
+          badge: unreadMessageCount > 0 ? unreadMessageCount : contactMessages.length,
+          badgeTone: unreadMessageCount > 0 ? 'crimson' : 'alliance'
         }
       ]
     },
@@ -482,6 +577,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       topic: s.topic,
       videoUrl: s.videoUrl,
       audioUrl: s.audioUrl,
+      thumbnail: s.thumbnail || '/images/worship-service.jpg',
       summary: s.summary,
       isFeatured: Boolean(s.isFeatured),
       fillInTheBlankNotes: s.fillInTheBlankNotes ? [...s.fillInTheBlankNotes] : []
@@ -495,9 +591,11 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     const cleanedNotes = sermonForm.fillInTheBlankNotes.filter(
       n => n.prefixText.trim() || n.blankAnswer.trim() || n.suffixText.trim()
     );
+    const thumb = sermonForm.thumbnail.trim() || '/images/worship-service.jpg';
     if (editingSermonId) {
       updateSermon(editingSermonId, {
         ...sermonForm,
+        thumbnail: thumb,
         fullDescription: sermonForm.summary,
         fillInTheBlankNotes: cleanedNotes
       });
@@ -505,7 +603,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     } else {
       addSermon({
         ...sermonForm,
-        thumbnail: '/images/worship-service.jpg',
+        thumbnail: thumb,
         fullDescription: sermonForm.summary,
         fillInTheBlankNotes: cleanedNotes
       });
@@ -527,6 +625,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
       location: ev.location,
       speakerOrLeader: ev.speakerOrLeader,
       capacity: ev.capacity ? String(ev.capacity) : '',
+      image: ev.image || '/images/community-fellowship.jpg',
       summary: ev.summary,
       isFeatured: Boolean(ev.isFeatured)
     });
@@ -537,15 +636,19 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     e.preventDefault();
     if (!eventForm.title.trim()) return;
     const cap = eventForm.capacity ? Number(eventForm.capacity) : undefined;
+    const dateParts = deriveDateParts(eventForm.date);
+    const eventImg = eventForm.image.trim() || '/images/community-fellowship.jpg';
     if (editingEventId) {
       updateEvent(editingEventId, {
         title: eventForm.title,
         category: eventForm.category,
         date: eventForm.date,
+        ...dateParts,
         time: eventForm.time,
         location: eventForm.location,
         speakerOrLeader: eventForm.speakerOrLeader,
         capacity: cap,
+        image: eventImg,
         summary: eventForm.summary,
         fullDetails: eventForm.summary,
         isFeatured: eventForm.isFeatured
@@ -556,13 +659,14 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
         title: eventForm.title,
         category: eventForm.category,
         date: eventForm.date,
+        ...dateParts,
         time: eventForm.time,
         location: eventForm.location,
         speakerOrLeader: eventForm.speakerOrLeader || currentUser.name,
         capacity: cap,
         summary: eventForm.summary,
         fullDetails: eventForm.summary,
-        image: '/images/community-fellowship.jpg',
+        image: eventImg,
         isFeatured: eventForm.isFeatured
       });
       notify(`Added event "${eventForm.title}"`);
@@ -634,23 +738,107 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
     setShowStaffForm(false);
   };
 
+  // --- Elder & Ministry Leader handlers ---
+  const handleSaveElder = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!elderForm.name.trim()) return;
+    if (editingElderId) {
+      updateElder(editingElderId, {
+        name: elderForm.name.trim(),
+        title: elderForm.title.trim() || 'Elder',
+        bio: elderForm.bio.trim()
+      });
+      notify(`Updated elder "${elderForm.name.trim()}"`);
+    } else {
+      addElder({
+        name: elderForm.name.trim(),
+        title: elderForm.title.trim() || 'Elder',
+        bio: elderForm.bio.trim()
+      });
+      notify(`Added elder "${elderForm.name.trim()}"`);
+    }
+    setElderForm(EMPTY_ELDER_FORM);
+    setEditingElderId(null);
+    setShowElderForm(false);
+  };
+
+  const handleSaveMinistryLeader = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!ministryForm.ministry.trim() || !ministryForm.leader.trim()) return;
+    if (editingMinistryId) {
+      updateMinistryLeader(editingMinistryId, {
+        ministry: ministryForm.ministry.trim(),
+        leader: ministryForm.leader.trim(),
+        iconName: ministryForm.iconName,
+        description: ministryForm.description.trim()
+      });
+      notify(`Updated "${ministryForm.ministry.trim()}"`);
+    } else {
+      addMinistryLeader({
+        ministry: ministryForm.ministry.trim(),
+        leader: ministryForm.leader.trim(),
+        iconName: ministryForm.iconName,
+        description: ministryForm.description.trim()
+      });
+      notify(`Added "${ministryForm.ministry.trim()}"`);
+    }
+    setMinistryForm(EMPTY_MINISTRY_LEADER_FORM);
+    setEditingMinistryId(null);
+    setShowMinistryForm(false);
+  };
+
   // --- User handlers ---
-  const handleCreateUser = (e: React.FormEvent) => {
+  const handleCreateUser = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newUserName.trim() || !newUserEmail.trim()) return;
-    addUser({
-      name: newUserName.trim(),
-      email: newUserEmail.trim(),
-      role: newUserRole,
-      title: newUserTitle.trim() || 'Church Leader',
-      avatar: '/images/tacsa-logo.png',
-      status: 'active'
-    });
-    notify(`Added ${newUserName.trim()} (${ROLE_LABELS[newUserRole]})`);
+
+    if (backendMode === 'supabase' && authApiConfigured) {
+      if (newUserPassword.length < 8) {
+        notify('Password must be at least 8 characters');
+        return;
+      }
+      setCreatingUser(true);
+      const { error } = await createAdminAccount({
+        name: newUserName.trim(),
+        email: newUserEmail.trim(),
+        role: newUserRole,
+        title: newUserTitle.trim() || 'Church Leader',
+        password: newUserPassword
+      });
+      setCreatingUser(false);
+      if (error) {
+        notify(`Could not create account: ${error}`);
+        return;
+      }
+      notify(`Created login for ${newUserName.trim()} (${ROLE_LABELS[newUserRole]})`);
+    } else {
+      addUser({
+        name: newUserName.trim(),
+        email: newUserEmail.trim(),
+        role: newUserRole,
+        title: newUserTitle.trim() || 'Church Leader',
+        avatar: '/images/tacsa-logo.png',
+        status: 'active'
+      });
+      notify(
+        backendMode === 'supabase'
+          ? `Added profile for ${newUserName.trim()} (create Auth login in Supabase Dashboard or set SUPABASE_SECRET_KEY on Render)`
+          : `Added ${newUserName.trim()} (${ROLE_LABELS[newUserRole]})`
+      );
+    }
+
     setNewUserName('');
     setNewUserEmail('');
+    setNewUserPassword('');
     setNewUserTitle('Church Leader');
     setShowUserForm(false);
+  };
+
+  const handleRefreshInbox = async () => {
+    setRefreshingInbox(true);
+    await refreshAdminData();
+    setRefreshingInbox(false);
+    notify('Synced latest submissions from Supabase');
   };
 
   // --- Contextual primary action in top bar ---
@@ -1480,21 +1668,44 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                   </div>
                 </div>
 
-                {/* Expandable Announcement Bar Copy Editor */}
+                {/* Expandable Announcement Bar Copy Editor (explicit Save to avoid per-keystroke DB/audit spam) */}
                 <ExpandableSurface open={featureFlags.showAnnouncementBar}>
-                  <div className="pt-3 mt-2 border-t border-slate-100 space-y-2.5">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-alliance-900">
-                      Announcement Bar Settings
-                    </h3>
+                  <form
+                    onSubmit={e => {
+                      e.preventDefault();
+                      updateFeatureFlags({
+                        announcementText: annDraft.announcementText,
+                        announcementLinkText: annDraft.announcementLinkText,
+                        announcementUrl: annDraft.announcementUrl
+                      });
+                      notify('Saved Announcement Bar settings');
+                    }}
+                    className="pt-3 mt-2 border-t border-slate-100 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-alliance-900">
+                        Announcement Bar Settings
+                      </h3>
+                      <DirectionalButton
+                        type="submit"
+                        variant="alliance"
+                        size="sm"
+                        disabled={!hasPermission('toggle_features')}
+                        className="h-8 px-3 text-xs"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        <span>Save Banner</span>
+                      </DirectionalButton>
+                    </div>
                     <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
                       <div className="md:col-span-2">
                         <DrawnInput
                           id="ann-text"
                           label="Banner Message"
                           disabled={!hasPermission('toggle_features')}
-                          value={featureFlags.announcementText}
+                          value={annDraft.announcementText}
                           onChange={e =>
-                            updateFeatureFlags({ announcementText: e.target.value })
+                            setAnnDraft(prev => ({ ...prev, announcementText: e.target.value }))
                           }
                         />
                       </div>
@@ -1502,22 +1713,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                         id="ann-link"
                         label="Link Label"
                         disabled={!hasPermission('toggle_features')}
-                        value={featureFlags.announcementLinkText}
+                        value={annDraft.announcementLinkText}
                         onChange={e =>
-                          updateFeatureFlags({ announcementLinkText: e.target.value })
+                          setAnnDraft(prev => ({ ...prev, announcementLinkText: e.target.value }))
                         }
                       />
                       <DrawnInput
                         id="ann-url"
                         label="Link URL"
                         disabled={!hasPermission('toggle_features')}
-                        value={featureFlags.announcementUrl}
+                        value={annDraft.announcementUrl}
                         onChange={e =>
-                          updateFeatureFlags({ announcementUrl: e.target.value })
+                          setAnnDraft(prev => ({ ...prev, announcementUrl: e.target.value }))
                         }
                       />
                     </div>
-                  </div>
+                  </form>
                 </ExpandableSurface>
               </section>
             </div>
@@ -1839,6 +2050,66 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                         placeholder="https://..."
                         value={sermonForm.audioUrl}
                         onChange={e => setSermonForm(f => ({ ...f, audioUrl: e.target.value }))}
+                      />
+                    </div>
+                    <div className="p-3 rounded-lg bg-cream-50 border border-cream-200 grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                          Sermon Thumbnail
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingSermonThumb}
+                          onChange={async e => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (backendMode === 'supabase') {
+                              setUploadingSermonThumb(true);
+                              try {
+                                const { url } = await uploadChurchMedia(file, 'media');
+                                setSermonForm(f => ({ ...f, thumbnail: url }));
+                                notify(`Uploaded sermon thumbnail "${file.name}"`);
+                              } catch (err) {
+                                notify(
+                                  `Upload failed: ${err instanceof Error ? err.message : 'Unknown error'}`
+                                );
+                              } finally {
+                                setUploadingSermonThumb(false);
+                              }
+                            } else {
+                              const resized = await resizePortraitFile(file);
+                              setSermonForm(f => ({ ...f, thumbnail: resized }));
+                            }
+                          }}
+                          className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer disabled:opacity-60"
+                        />
+                      </div>
+                      <DrawnSelect
+                        id="srm-lib-img"
+                        label="Pick from Media Library"
+                        value=""
+                        className="lg:min-h-[34px] py-1 text-xs"
+                        onChange={e => {
+                          if (e.target.value) {
+                            setSermonForm(f => ({ ...f, thumbnail: e.target.value }));
+                          }
+                        }}
+                      >
+                        <option value="">Choose library image…</option>
+                        {images.map(img => (
+                          <option key={img.id} value={img.url}>
+                            {img.title}
+                          </option>
+                        ))}
+                      </DrawnSelect>
+                      <DrawnInput
+                        id="srm-thumb-url"
+                        label="Thumbnail URL"
+                        placeholder="/images/worship-service.jpg"
+                        value={sermonForm.thumbnail.startsWith('data:') ? '' : sermonForm.thumbnail}
+                        onChange={e => setSermonForm(f => ({ ...f, thumbnail: e.target.value }))}
+                        className="lg:min-h-[34px] py-1 text-xs"
                       />
                     </div>
                     <ResizingTextarea
@@ -2193,6 +2464,66 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                         onChange={e => setEventForm(f => ({ ...f, capacity: e.target.value }))}
                       />
                     </div>
+                    <div className="p-3 rounded-lg bg-cream-50 border border-cream-200 grid grid-cols-1 md:grid-cols-3 gap-2.5 items-end">
+                      <div>
+                        <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                          Event Banner Image
+                        </label>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          disabled={uploadingEventImg}
+                          onChange={async e => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            if (backendMode === 'supabase') {
+                              setUploadingEventImg(true);
+                              try {
+                                const { url } = await uploadChurchMedia(file, 'media');
+                                setEventForm(f => ({ ...f, image: url }));
+                                notify(`Uploaded event image "${file.name}"`);
+                              } catch (err) {
+                                notify(
+                                  `Upload failed: ${err instanceof Error ? err.message : 'Unknown error'}`
+                                );
+                              } finally {
+                                setUploadingEventImg(false);
+                              }
+                            } else {
+                              const resized = await resizePortraitFile(file);
+                              setEventForm(f => ({ ...f, image: resized }));
+                            }
+                          }}
+                          className="w-full text-[11px] text-slate-600 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:bg-alliance-600 file:text-white file:font-semibold hover:file:bg-alliance-700 cursor-pointer disabled:opacity-60"
+                        />
+                      </div>
+                      <DrawnSelect
+                        id="evt-lib-img"
+                        label="Pick from Media Library"
+                        value=""
+                        className="lg:min-h-[34px] py-1 text-xs"
+                        onChange={e => {
+                          if (e.target.value) {
+                            setEventForm(f => ({ ...f, image: e.target.value }));
+                          }
+                        }}
+                      >
+                        <option value="">Choose library image…</option>
+                        {images.map(img => (
+                          <option key={img.id} value={img.url}>
+                            {img.title}
+                          </option>
+                        ))}
+                      </DrawnSelect>
+                      <DrawnInput
+                        id="evt-img-url"
+                        label="Image URL"
+                        placeholder="/images/community-fellowship.jpg"
+                        value={eventForm.image.startsWith('data:') ? '' : eventForm.image}
+                        onChange={e => setEventForm(f => ({ ...f, image: e.target.value }))}
+                        className="lg:min-h-[34px] py-1 text-xs"
+                      />
+                    </div>
                     <ResizingTextarea
                       id="evt-summary"
                       label="Summary"
@@ -2346,9 +2677,66 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
             />
           )}
 
-          {/* PANEL 5: STAFF & LEADERS (NEW FULL CRUD) */}
+          {/* PANEL 5: STAFF, ELDERS & MINISTRY LEADERS (FULL CRUD) */}
           {activeTab === 'staff' && (
             <div className="space-y-3">
+              {/* Sub-tab Switcher */}
+              <div className="bg-white rounded-xl p-1.5 border border-slate-200/80 shadow-soft flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-1">
+                  {(
+                    [
+                      { id: 'staff', label: `Pastors & Staff (${staff.length})` },
+                      { id: 'elders', label: `Elders (${elders.length})` },
+                      { id: 'ministries', label: `Ministry Leaders (${ministryLeaders.length})` }
+                    ] as const
+                  ).map(t => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      aria-pressed={leadershipSubTab === t.id}
+                      onClick={() => setLeadershipSubTab(t.id)}
+                      className={`h-8 px-3 rounded-lg text-xs font-semibold transition-all ${
+                        leadershipSubTab === t.id
+                          ? 'bg-alliance-600 text-white shadow-sm'
+                          : 'text-slate-600 hover:bg-cream-50'
+                      }`}
+                    >
+                      {t.label}
+                    </button>
+                  ))}
+                </div>
+                {hasPermission('manage_staff') && leadershipSubTab === 'elders' && (
+                  <DirectionalButton
+                    variant="crimson"
+                    size="sm"
+                    className="h-8 px-3 text-xs"
+                    onClick={() => {
+                      setEditingElderId(null);
+                      setElderForm(EMPTY_ELDER_FORM);
+                      setShowElderForm(v => !v);
+                    }}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{showElderForm ? 'Close' : 'Add Elder'}</span>
+                  </DirectionalButton>
+                )}
+                {hasPermission('manage_staff') && leadershipSubTab === 'ministries' && (
+                  <DirectionalButton
+                    variant="crimson"
+                    size="sm"
+                    className="h-8 px-3 text-xs"
+                    onClick={() => {
+                      setEditingMinistryId(null);
+                      setMinistryForm(EMPTY_MINISTRY_LEADER_FORM);
+                      setShowMinistryForm(v => !v);
+                    }}
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>{showMinistryForm ? 'Close' : 'Add Ministry'}</span>
+                  </DirectionalButton>
+                )}
+              </div>
+
               {!hasPermission('manage_staff') && (
                 <div className="px-3.5 py-2.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 flex items-center gap-2 text-xs">
                   <Lock className="w-4 h-4 flex-shrink-0" />
@@ -2356,7 +2744,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                 </div>
               )}
 
-              {hasPermission('manage_staff') && (
+              {leadershipSubTab === 'staff' && hasPermission('manage_staff') && (
                 <ExpandableSurface open={showStaffForm}>
                   <form
                     onSubmit={handleSaveStaff}
@@ -2596,7 +2984,8 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                 </ExpandableSurface>
               )}
 
-              <section className="bg-white rounded-xl border border-slate-200/80 shadow-soft overflow-hidden">
+              {leadershipSubTab === 'staff' && (
+                <section className="bg-white rounded-xl border border-slate-200/80 shadow-soft overflow-hidden">
                 <div className="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-alliance-900">
                     {filteredStaff.length} Leaders
@@ -2718,6 +3107,242 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                   </table>
                 </div>
               </section>
+              )}
+
+              {/* ELDERS SUB-TAB */}
+              {leadershipSubTab === 'elders' && (
+                <div className="space-y-3">
+                  {hasPermission('manage_staff') && (
+                    <ExpandableSurface open={showElderForm}>
+                      <form
+                        onSubmit={handleSaveElder}
+                        className="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft space-y-3"
+                      >
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-alliance-900">
+                          {editingElderId ? 'Edit Elder' : 'Add Elder'}
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          <DrawnInput
+                            id="eld-name"
+                            label="Full Name *"
+                            required
+                            value={elderForm.name}
+                            onChange={e => setElderForm(f => ({ ...f, name: e.target.value }))}
+                          />
+                          <DrawnInput
+                            id="eld-title"
+                            label="Title"
+                            value={elderForm.title}
+                            onChange={e => setElderForm(f => ({ ...f, title: e.target.value }))}
+                          />
+                        </div>
+                        <ResizingTextarea
+                          id="eld-bio"
+                          label="Short Bio"
+                          minRows={2}
+                          value={elderForm.bio}
+                          onChange={e => setElderForm(f => ({ ...f, bio: e.target.value }))}
+                        />
+                        <div className="flex justify-end gap-2">
+                          <DirectionalButton
+                            type="button"
+                            variant="outline-alliance"
+                            size="sm"
+                            className="h-9 px-3 text-xs"
+                            onClick={() => {
+                              setShowElderForm(false);
+                              setEditingElderId(null);
+                              setElderForm(EMPTY_ELDER_FORM);
+                            }}
+                          >
+                            Cancel
+                          </DirectionalButton>
+                          <DirectionalButton type="submit" variant="crimson" size="sm" className="h-9 px-4 text-xs">
+                            <Save className="w-3.5 h-3.5" />
+                            <span>{editingElderId ? 'Save Elder' : 'Add Elder'}</span>
+                          </DirectionalButton>
+                        </div>
+                      </form>
+                    </ExpandableSurface>
+                  )}
+
+                  <section className="bg-white rounded-xl border border-slate-200/80 shadow-soft overflow-hidden">
+                    <div className="divide-y divide-slate-100">
+                      {elders.map(el => (
+                        <div key={el.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-cream-50/60">
+                          <div className="min-w-0 space-y-0.5">
+                            <p className="font-bold text-alliance-900 text-xs">{el.name}</p>
+                            <p className="text-[11px] font-semibold text-alliance-700">{el.title}</p>
+                            <p className="text-[11px] text-slate-600">{el.bio}</p>
+                          </div>
+                          {hasPermission('manage_staff') && (
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button
+                                type="button"
+                                aria-label={`Edit elder ${el.name}`}
+                                onClick={() => {
+                                  setEditingElderId(el.id);
+                                  setElderForm({ name: el.name, title: el.title, bio: el.bio });
+                                  setShowElderForm(true);
+                                }}
+                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-alliance-700 hover:bg-alliance-50"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Delete elder ${el.name}`}
+                                onClick={() => {
+                                  deleteElder(el.id);
+                                  notify(`Removed elder "${el.name}"`);
+                                }}
+                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-crimson-600 hover:bg-crimson-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
+
+              {/* MINISTRY LEADERS SUB-TAB */}
+              {leadershipSubTab === 'ministries' && (
+                <div className="space-y-3">
+                  {hasPermission('manage_staff') && (
+                    <ExpandableSurface open={showMinistryForm}>
+                      <form
+                        onSubmit={handleSaveMinistryLeader}
+                        className="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft space-y-3"
+                      >
+                        <h3 className="text-xs font-bold uppercase tracking-wider text-alliance-900">
+                          {editingMinistryId ? 'Edit Ministry Leader' : 'Add Ministry Leader'}
+                        </h3>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                          <DrawnInput
+                            id="ml-ministry"
+                            label="Ministry Name *"
+                            required
+                            value={ministryForm.ministry}
+                            onChange={e =>
+                              setMinistryForm(f => ({ ...f, ministry: e.target.value }))
+                            }
+                          />
+                          <DrawnInput
+                            id="ml-leader"
+                            label="Leader Name(s) *"
+                            required
+                            value={ministryForm.leader}
+                            onChange={e =>
+                              setMinistryForm(f => ({ ...f, leader: e.target.value }))
+                            }
+                          />
+                          <DrawnSelect
+                            id="ml-icon"
+                            label="Icon"
+                            value={ministryForm.iconName}
+                            onChange={e =>
+                              setMinistryForm(f => ({
+                                ...f,
+                                iconName: e.target.value as MinistryLeaderItem['iconName']
+                              }))
+                            }
+                          >
+                            {(['Music', 'Users', 'Layers', 'Heart', 'Sparkles', 'Handshake'] as const).map(
+                              ic => (
+                                <option key={ic} value={ic}>
+                                  {ic}
+                                </option>
+                              )
+                            )}
+                          </DrawnSelect>
+                        </div>
+                        <ResizingTextarea
+                          id="ml-desc"
+                          label="Description"
+                          minRows={2}
+                          value={ministryForm.description}
+                          onChange={e =>
+                            setMinistryForm(f => ({ ...f, description: e.target.value }))
+                          }
+                        />
+                        <div className="flex justify-end gap-2">
+                          <DirectionalButton
+                            type="button"
+                            variant="outline-alliance"
+                            size="sm"
+                            className="h-9 px-3 text-xs"
+                            onClick={() => {
+                              setShowMinistryForm(false);
+                              setEditingMinistryId(null);
+                              setMinistryForm(EMPTY_MINISTRY_LEADER_FORM);
+                            }}
+                          >
+                            Cancel
+                          </DirectionalButton>
+                          <DirectionalButton type="submit" variant="crimson" size="sm" className="h-9 px-4 text-xs">
+                            <Save className="w-3.5 h-3.5" />
+                            <span>{editingMinistryId ? 'Save Ministry' : 'Add Ministry'}</span>
+                          </DirectionalButton>
+                        </div>
+                      </form>
+                    </ExpandableSurface>
+                  )}
+
+                  <section className="bg-white rounded-xl border border-slate-200/80 shadow-soft overflow-hidden">
+                    <div className="divide-y divide-slate-100">
+                      {ministryLeaders.map(ml => (
+                        <div key={ml.id} className="p-3.5 flex items-start justify-between gap-3 hover:bg-cream-50/60">
+                          <div className="min-w-0 space-y-0.5">
+                            <div className="flex items-center gap-2">
+                              <p className="font-bold text-alliance-900 text-xs">{ml.ministry}</p>
+                              <span className="px-1.5 py-0.2 rounded bg-alliance-50 text-alliance-700 text-[10px] font-semibold">
+                                {ml.leader}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-600">{ml.description}</p>
+                          </div>
+                          {hasPermission('manage_staff') && (
+                            <div className="flex items-center gap-1 flex-shrink-0">
+                              <button
+                                type="button"
+                                aria-label={`Edit ${ml.ministry}`}
+                                onClick={() => {
+                                  setEditingMinistryId(ml.id);
+                                  setMinistryForm({
+                                    ministry: ml.ministry,
+                                    leader: ml.leader,
+                                    iconName: ml.iconName,
+                                    description: ml.description
+                                  });
+                                  setShowMinistryForm(true);
+                                }}
+                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-alliance-700 hover:bg-alliance-50"
+                              >
+                                <Pencil className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Delete ${ml.ministry}`}
+                                onClick={() => {
+                                  deleteMinistryLeader(ml.id);
+                                  notify(`Removed "${ml.ministry}"`);
+                                }}
+                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-crimson-600 hover:bg-crimson-50"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+              )}
             </div>
           )}
 
@@ -2747,9 +3372,22 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                       </button>
                     ))}
                   </div>
-                  <span className="text-[11px] font-semibold text-slate-500">
-                    {filteredPrayers.length} shown · {newPrayerCount} new
-                  </span>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[11px] font-semibold text-slate-500">
+                      {filteredPrayers.length} shown · {newPrayerCount} new
+                    </span>
+                    {backendMode === 'supabase' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRefreshInbox()}
+                        disabled={refreshingInbox}
+                        className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-alliance-50 text-alliance-700 text-[11px] font-semibold inline-flex items-center gap-1"
+                      >
+                        <RefreshCw className={`w-3 h-3 ${refreshingInbox ? 'animate-spin' : ''}`} />
+                        <span>Refresh</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
 
                 <div className="divide-y divide-slate-100">
@@ -2825,6 +3463,30 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                               <MessageSquarePlus className="w-3.5 h-3.5" />
                               <span>Note</span>
                             </button>
+                            <button
+                              type="button"
+                              aria-label={`Delete prayer request from ${pr.requesterName}`}
+                              onClick={() => {
+                                if (confirmPrayerDeleteId === pr.id) {
+                                  deletePrayerRequest(pr.id);
+                                  setConfirmPrayerDeleteId(null);
+                                  notify(`Deleted prayer request from ${pr.requesterName}`);
+                                } else {
+                                  setConfirmPrayerDeleteId(pr.id);
+                                }
+                              }}
+                              className={`h-8 px-2 rounded-md text-[10px] font-bold inline-flex items-center gap-1 transition-colors ${
+                                confirmPrayerDeleteId === pr.id
+                                  ? 'bg-[#b91c1c] text-white'
+                                  : 'bg-crimson-50 text-[#b91c1c] hover:bg-crimson-100'
+                              }`}
+                            >
+                              {confirmPrayerDeleteId === pr.id ? (
+                                <span>Sure?</span>
+                              ) : (
+                                <Trash2 className="w-3.5 h-3.5" />
+                              )}
+                            </button>
                           </div>
                         </div>
 
@@ -2875,16 +3537,36 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
               </div>
             ))}
 
-          {/* PANEL 7: INBOX MESSAGES (NEW — EXPOSES contactMessages) */}
+          {/* PANEL 7: INBOX MESSAGES */}
           {activeTab === 'messages' && (
             <section className="bg-white rounded-xl border border-slate-200/80 shadow-soft overflow-hidden">
-              <div className="px-4 py-2.5 border-b border-slate-100 flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-alliance-900">
-                  Contact Form Inbox ({contactMessages.length})
-                </span>
-                <span className="text-[11px] text-slate-500">
-                  Messages submitted via #contact
-                </span>
+              <div className="px-4 py-2.5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-alliance-900">
+                    Contact &amp; Visit Inbox ({contactMessages.length})
+                  </span>
+                  {unreadMessageCount > 0 && (
+                    <span className="px-1.5 py-0.5 rounded-full bg-crimson-50 text-crimson-700 text-[10px] font-bold">
+                      {unreadMessageCount} unread
+                    </span>
+                  )}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-[11px] text-slate-500 hidden sm:inline">
+                    Contact Form &amp; Plan Your Visit
+                  </span>
+                  {backendMode === 'supabase' && (
+                    <button
+                      type="button"
+                      onClick={() => void handleRefreshInbox()}
+                      disabled={refreshingInbox}
+                      className="h-7 px-2.5 rounded-md border border-slate-200 bg-white hover:bg-alliance-50 text-alliance-700 text-[11px] font-semibold inline-flex items-center gap-1"
+                    >
+                      <RefreshCw className={`w-3 h-3 ${refreshingInbox ? 'animate-spin' : ''}`} />
+                      <span>Refresh</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {contactMessages.length === 0 ? (
@@ -2892,7 +3574,7 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                   <Mail className="w-7 h-7 text-slate-300 mx-auto" />
                   <p className="text-xs font-semibold text-slate-600">Inbox is empty</p>
                   <p className="text-[11px] text-slate-400">
-                    Submissions from the Contact page will appear here immediately.
+                    Submissions from the Contact page &amp; Plan Your Visit will appear here immediately.
                   </p>
                 </div>
               ) : (
@@ -2904,14 +3586,25 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                         <th className="py-2.5 px-3">Subject</th>
                         <th className="py-2.5 px-3">Message</th>
                         <th className="py-2.5 px-3 whitespace-nowrap">Submitted</th>
+                        <th className="py-2.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       {contactMessages.map(msg => (
-                        <tr key={msg.id} className="hover:bg-cream-50/70 align-top">
+                        <tr
+                          key={msg.id}
+                          className={`hover:bg-cream-50/70 align-top ${
+                            !msg.isRead ? 'bg-alliance-50/25' : ''
+                          }`}
+                        >
                           <td className="py-2.5 px-3 whitespace-nowrap">
-                            <p className="font-bold text-alliance-900">
-                              {msg.firstName} {msg.lastName}
+                            <p className="font-bold text-alliance-900 flex items-center gap-1.5">
+                              {!msg.isRead && (
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#b91c1c] flex-shrink-0" />
+                              )}
+                              <span>
+                                {msg.firstName} {msg.lastName}
+                              </span>
                             </p>
                             <p className="text-[11px] text-slate-500">{msg.email}</p>
                             {msg.phone && (
@@ -2933,6 +3626,46 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                           </td>
                           <td className="py-2.5 px-3 whitespace-nowrap text-[11px] text-slate-400">
                             {msg.submittedAt}
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center gap-1">
+                              <button
+                                type="button"
+                                title={msg.isRead ? 'Mark as unread' : 'Mark as read'}
+                                onClick={() => toggleContactMessageRead(msg.id)}
+                                className="w-8 h-8 inline-flex items-center justify-center rounded-lg text-alliance-700 hover:bg-alliance-50 transition-colors"
+                              >
+                                {msg.isRead ? (
+                                  <Mail className="w-3.5 h-3.5" />
+                                ) : (
+                                  <MailOpen className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={`Delete message from ${msg.email}`}
+                                onClick={() => {
+                                  if (confirmMessageDeleteId === msg.id) {
+                                    deleteContactMessage(msg.id);
+                                    setConfirmMessageDeleteId(null);
+                                    notify(`Deleted message from ${msg.firstName || msg.email}`);
+                                  } else {
+                                    setConfirmMessageDeleteId(msg.id);
+                                  }
+                                }}
+                                className={`h-8 px-2 rounded-lg text-[10px] font-bold inline-flex items-center transition-colors ${
+                                  confirmMessageDeleteId === msg.id
+                                    ? 'bg-[#b91c1c] text-white'
+                                    : 'text-crimson-600 hover:bg-crimson-50'
+                                }`}
+                              >
+                                {confirmMessageDeleteId === msg.id ? (
+                                  'Sure?'
+                                ) : (
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                )}
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))}
@@ -2981,52 +3714,90 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                 <ExpandableSurface open={showUserForm}>
                   <form
                     onSubmit={handleCreateUser}
-                    className="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft grid grid-cols-1 md:grid-cols-5 gap-3 items-end"
+                    className="bg-white rounded-xl p-4 border border-slate-200/80 shadow-soft space-y-3"
                   >
-                    <DrawnInput
-                      id="rbac-name"
-                      label="Full Name *"
-                      required
-                      placeholder="Leader name"
-                      value={newUserName}
-                      onChange={e => setNewUserName(e.target.value)}
-                    />
-                    <DrawnInput
-                      id="rbac-email"
-                      label="Email *"
-                      type="email"
-                      required
-                      placeholder="name@church.org"
-                      value={newUserEmail}
-                      onChange={e => setNewUserEmail(e.target.value)}
-                    />
-                    <DrawnInput
-                      id="rbac-title"
-                      label="Title"
-                      placeholder="Church Leader"
-                      value={newUserTitle}
-                      onChange={e => setNewUserTitle(e.target.value)}
-                    />
-                    <DrawnSelect
-                      id="rbac-role"
-                      label="Role"
-                      value={newUserRole}
-                      onChange={e => setNewUserRole(e.target.value as Role)}
-                    >
-                      <option value="super_admin">Super Admin</option>
-                      <option value="pastor_editor">Pastor / Editor</option>
-                      <option value="media_manager">Media Manager</option>
-                      <option value="ministry_leader">Ministry Leader</option>
-                    </DrawnSelect>
-                    <DirectionalButton
-                      type="submit"
-                      variant="crimson"
-                      size="sm"
-                      className="h-11 w-full text-xs"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Create User</span>
-                    </DirectionalButton>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-xs font-bold uppercase tracking-wider text-alliance-900">
+                        Create Admin / Leader Account
+                      </span>
+                      {backendMode === 'supabase' && (
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold border ${
+                            authApiConfigured
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-amber-50 border-amber-200 text-amber-800'
+                          }`}
+                        >
+                          {authApiConfigured
+                            ? 'Live Auth API Ready (creates real login)'
+                            : 'Profile-only (set SUPABASE_SECRET_KEY on Render for 1-click logins)'}
+                        </span>
+                      )}
+                    </div>
+                    <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-3 items-end">
+                      <DrawnInput
+                        id="rbac-name"
+                        label="Full Name *"
+                        required
+                        placeholder="Leader name"
+                        value={newUserName}
+                        onChange={e => setNewUserName(e.target.value)}
+                      />
+                      <DrawnInput
+                        id="rbac-email"
+                        label="Email *"
+                        type="email"
+                        required
+                        placeholder="name@church.org"
+                        value={newUserEmail}
+                        onChange={e => setNewUserEmail(e.target.value)}
+                      />
+                      <DrawnInput
+                        id="rbac-password"
+                        label={
+                          backendMode === 'supabase' && authApiConfigured
+                            ? 'Temp Password *'
+                            : 'Temp Password'
+                        }
+                        type="password"
+                        required={backendMode === 'supabase' && authApiConfigured}
+                        placeholder="Min 8 chars"
+                        value={newUserPassword}
+                        onChange={e => setNewUserPassword(e.target.value)}
+                      />
+                      <DrawnInput
+                        id="rbac-title"
+                        label="Title"
+                        placeholder="Church Leader"
+                        value={newUserTitle}
+                        onChange={e => setNewUserTitle(e.target.value)}
+                      />
+                      <DrawnSelect
+                        id="rbac-role"
+                        label="Role"
+                        value={newUserRole}
+                        onChange={e => setNewUserRole(e.target.value as Role)}
+                      >
+                        <option value="super_admin">Super Admin</option>
+                        <option value="pastor_editor">Pastor / Editor</option>
+                        <option value="media_manager">Media Manager</option>
+                        <option value="ministry_leader">Ministry Leader</option>
+                      </DrawnSelect>
+                      <DirectionalButton
+                        type="submit"
+                        variant="crimson"
+                        size="sm"
+                        disabled={creatingUser}
+                        className="h-11 w-full text-xs"
+                      >
+                        {creatingUser ? (
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        ) : (
+                          <Plus className="w-3.5 h-3.5" />
+                        )}
+                        <span>{creatingUser ? 'Creating...' : 'Create User'}</span>
+                      </DirectionalButton>
+                    </div>
                   </form>
                 </ExpandableSurface>
               )}
@@ -3107,25 +3878,60 @@ export const AdminPage: React.FC<AdminPageProps> = ({ onNavigateHome }) => {
                               {u.lastLogin}
                             </td>
                             {hasPermission('manage_users') && (
-                              <td className="py-2 px-3 text-right min-w-[155px]">
-                                <DrawnSelect
-                                  aria-label={`Change role for ${u.name}`}
-                                  value={u.role}
-                                  onChange={e => {
-                                    updateUserRole(u.id, e.target.value as Role);
-                                    notify(
-                                      `Updated ${u.name} to ${
-                                        ROLE_LABELS[e.target.value as Role]
-                                      }`
-                                    );
-                                  }}
-                                  className="text-xs py-1 lg:min-h-[34px] min-h-[38px]"
-                                >
-                                  <option value="super_admin">Super Admin</option>
-                                  <option value="pastor_editor">Pastor / Editor</option>
-                                  <option value="media_manager">Media Manager</option>
-                                  <option value="ministry_leader">Ministry Leader</option>
-                                </DrawnSelect>
+                              <td className="py-2 px-3 text-right min-w-[200px]">
+                                <div className="inline-flex items-center justify-end gap-1.5">
+                                  <DrawnSelect
+                                    aria-label={`Change role for ${u.name}`}
+                                    value={u.role}
+                                    onChange={e => {
+                                      updateUserRole(u.id, e.target.value as Role);
+                                      notify(
+                                        `Updated ${u.name} to ${
+                                          ROLE_LABELS[e.target.value as Role]
+                                        }`
+                                      );
+                                    }}
+                                    className="text-xs py-1 lg:min-h-[34px] min-h-[38px]"
+                                  >
+                                    <option value="super_admin">Super Admin</option>
+                                    <option value="pastor_editor">Pastor / Editor</option>
+                                    <option value="media_manager">Media Manager</option>
+                                    <option value="ministry_leader">Ministry Leader</option>
+                                  </DrawnSelect>
+                                  {!isSelf && (
+                                    <button
+                                      type="button"
+                                      aria-label={`Delete user ${u.name}`}
+                                      onClick={async () => {
+                                        if (confirmUserDeleteId === u.id) {
+                                          const { error } = await deleteUser(
+                                            u.id,
+                                            authApiConfigured
+                                          );
+                                          setConfirmUserDeleteId(null);
+                                          notify(
+                                            error
+                                              ? `Delete failed: ${error}`
+                                              : `Deleted ${u.name}`
+                                          );
+                                        } else {
+                                          setConfirmUserDeleteId(u.id);
+                                        }
+                                      }}
+                                      className={`h-8 px-2 rounded-lg text-[10px] font-bold inline-flex items-center transition-colors flex-shrink-0 ${
+                                        confirmUserDeleteId === u.id
+                                          ? 'bg-[#b91c1c] text-white'
+                                          : 'text-crimson-600 hover:bg-crimson-50'
+                                      }`}
+                                    >
+                                      {confirmUserDeleteId === u.id ? (
+                                        'Sure?'
+                                      ) : (
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                      )}
+                                    </button>
+                                  )}
+                                </div>
                               </td>
                             )}
                           </tr>

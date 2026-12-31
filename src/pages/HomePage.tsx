@@ -382,13 +382,17 @@ export const HomePage: React.FC<HomePageProps> = ({ onNavigate }) => {
                 tone: 'alliance',
                 action: () => onNavigate('services')
               },
-              {
-                label: 'Pray',
-                desc: 'Share a prayer request',
-                icon: <Sparkles className="w-5 h-5" />,
-                tone: 'alliance',
-                action: openPrayer
-              },
+              ...(featureFlags.enablePublicPrayerForm
+                ? [
+                    {
+                      label: 'Pray',
+                      desc: 'Share a prayer request',
+                      icon: <Sparkles className="w-5 h-5" />,
+                      tone: 'alliance',
+                      action: openPrayer
+                    }
+                  ]
+                : []),
               {
                 label: 'Contact',
                 desc: 'Reach our church office',
