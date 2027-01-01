@@ -29,6 +29,7 @@ interface OptimizedImageProps
   className?: string;
   sizes?: string;
   priority?: boolean;
+  lazy?: boolean;
 }
 
 interface WebpSource {
@@ -70,6 +71,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
   className = '',
   sizes,
   priority = false,
+  lazy = true,
   width,
   height,
   onLoad,
@@ -121,7 +123,7 @@ export const OptimizedImage: React.FC<OptimizedImageProps> = ({
       alt={alt}
       width={width}
       height={height}
-      loading={priority ? 'eager' : 'lazy'}
+      loading={priority || !lazy ? 'eager' : 'lazy'}
       decoding={priority ? 'sync' : 'async'}
       onLoad={handleLoad}
       onError={handleError}
