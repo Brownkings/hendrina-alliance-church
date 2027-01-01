@@ -2,6 +2,8 @@ import React, { forwardRef, useEffect, useImperativeHandle, useRef, useState } f
 
 export interface RubberBandStripHandle {
   scrollBy: (options: ScrollToOptions) => void;
+  scrollTo: (options: ScrollToOptions) => void;
+  getElement: () => HTMLDivElement | null;
   nudgeEdge: (direction: 'left' | 'right') => void;
   isAtStart: () => boolean;
   isAtEnd: () => boolean;
@@ -11,6 +13,7 @@ interface RubberBandStripProps {
   children: React.ReactNode;
   className?: string;
   innerClassName?: string;
+  onScroll?: (el: HTMLDivElement) => void;
 }
 
 function prefersReducedMotion(): boolean {
@@ -23,7 +26,7 @@ function dampOffset(delta: number): number {
 }
 
 export const RubberBandStrip = forwardRef<RubberBandStripHandle, RubberBandStripProps>(
-  ({ children, className = '', innerClassName = '' }, ref) => {
+  ({ children, className = '', innerClassName = '', onScroll }, ref) => {
     const scrollerRef = useRef<HTMLDivElement | null>(null);
     const [offset, setOffset] = useState(0);
     const [dragging, setDragging] = useState(false);
@@ -77,6 +80,12 @@ export const RubberBandStrip = forwardRef<RubberBandStripHandle, RubberBandStrip
         }
         el.scrollBy(options);
       },
+      scrollTo: (options: ScrollToOptions) => {
+        const el = scrollerRef.current;
+        if (!el) return;
+        el.scrollTo(options);
+      },
+      getElement: () => scrollerRef.current,
       nudgeEdge: (direction: 'left' | 'right') => {
         if (prefersReducedMotion()) return;
         setDragging(false);
@@ -191,6 +200,7 @@ export const RubberBandStrip = forwardRef<RubberBandStripHandle, RubberBandStrip
         onPointerUp={endDrag}
         onPointerLeave={endDrag}
         onWheel={handleWheel}
+        onScroll={e => onScroll?.(e.currentTarget)}
         className={`overflow-x-auto no-scrollbar ${className}`}
       >
         <div

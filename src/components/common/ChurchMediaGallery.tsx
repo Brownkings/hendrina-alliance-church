@@ -1,14 +1,15 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Camera,
   ChevronLeft,
   ChevronRight,
   Maximize2,
+  Pause,
+  Play,
   X
 } from 'lucide-react';
 import { OptimizedImage } from '../ui/OptimizedImage';
 import { ViewfinderFrame } from '../ui/ViewfinderFrame';
-import { RevealCard } from '../ui/RevealCard';
 import { RubberBandStrip, RubberBandStripHandle } from '../ui/RubberBandStrip';
 import { assetUrl } from '../../utils/assetUrl';
 
@@ -23,11 +24,10 @@ interface GalleryPhoto {
   tag: string;
   orientation: 'landscape' | 'portrait';
   focalClass?: string;
-  featured?: boolean;
 }
 
 const GALLERY_PHOTOS: GalleryPhoto[] = [
-  // Landscape (8) — Top 2 featured spotlights + 6 balanced 3x2 grid
+  // Landscape (8) — Track 1: Gatherings & Fellowships editorial carousel
   {
     id: 'youth-great',
     src: '/images/youth-fellowship.jpg',
@@ -36,8 +36,7 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'kids-youth',
     tag: 'Youth Fellowship',
     orientation: 'landscape',
-    focalClass: 'object-[50%_35%]',
-    featured: true
+    focalClass: 'object-[50%_35%]'
   },
   {
     id: 'kids-exterior',
@@ -47,8 +46,7 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
     category: 'kids-youth',
     tag: 'Kids Ministry',
     orientation: 'landscape',
-    focalClass: 'object-[50%_45%]',
-    featured: true
+    focalClass: 'object-[50%_45%]'
   },
   {
     id: 'mens-fellowship',
@@ -111,7 +109,7 @@ const GALLERY_PHOTOS: GalleryPhoto[] = [
     focalClass: 'object-[50%_32%]'
   },
 
-  // Portrait (5) — Matched 3:4 frames so zero heads or expressions are clipped
+  // Portrait (5) — Track 2: Moments in Focus (3:4 frames, zero clipped heads)
   {
     id: 'family-fun-sack-race',
     src: '/images/family-fun-sack-race.jpg',
@@ -171,12 +169,57 @@ const FILTERS: { id: GalleryCategory; label: string }[] = [
   { id: 'outreach', label: 'Outreach & Fun Day' }
 ];
 
+function detectActiveSlide(el: HTMLDivElement, slideCount: number): number {
+  if (slideCount <= 1) return 0;
+  const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+  if (maxScroll > 0 && el.scrollLeft >= maxScroll - 8) {
+    return slideCount - 1;
+  }
+  const slides = el.querySelectorAll<HTMLElement>('[data-slide-idx]');
+  let closestIdx = 0;
+  let closestDist = Infinity;
+  slides.forEach(slide => {
+    const dist = Math.abs(slide.offsetLeft - el.scrollLeft);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestIdx = Number(slide.dataset.slideIdx || 0);
+    }
+  });
+  return Math.max(0, Math.min(slideCount - 1, closestIdx));
+}
+
+function scrollStripToSlide(strip: RubberBandStripHandle | null, idx: number) {
+  const el = strip?.getElement();
+  if (!el) return;
+  const slide = el.querySelector<HTMLElement>(`[data-slide-idx="${idx}"]`);
+  if (!slide) return;
+  el.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+}
+
 export const ChurchMediaGallery: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<GalleryCategory>('all');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [activeLandscapeIdx, setActiveLandscapeIdx] = useState(0);
+  const [activePortraitIdx, setActivePortraitIdx] = useState(0);
+  const [autoPlay, setAutoPlay] = useState(true);
+  const [isHoveringLandscape, setIsHoveringLandscape] = useState(false);
+  const [isTouchingLandscape, setIsTouchingLandscape] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(false);
+
   const touchStartXRef = useRef<number | null>(null);
+  const pointerDownXRef = useRef<number | null>(null);
+  const didDragRef = useRef(false);
   const landscapeStripRef = useRef<RubberBandStripHandle>(null);
   const portraitStripRef = useRef<RubberBandStripHandle>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setReducedMotion(mq.matches);
+    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
+    mq.addEventListener?.('change', onChange);
+    return () => mq.removeEventListener?.('change', onChange);
+  }, []);
 
   const filteredPhotos = useMemo(() => {
     if (activeFilter === 'all') return GALLERY_PHOTOS;
@@ -193,16 +236,6 @@ export const ChurchMediaGallery: React.FC = () => {
     [filteredPhotos]
   );
 
-  const featuredSpotlights = useMemo(
-    () => (activeFilter === 'all' ? landscapePhotos.filter(p => p.featured) : []),
-    [activeFilter, landscapePhotos]
-  );
-
-  const standardLandscape = useMemo(
-    () => (activeFilter === 'all' ? landscapePhotos.filter(p => !p.featured) : landscapePhotos),
-    [activeFilter, landscapePhotos]
-  );
-
   const filterCounts = useMemo(
     () => ({
       all: GALLERY_PHOTOS.length,
@@ -213,7 +246,76 @@ export const ChurchMediaGallery: React.FC = () => {
     []
   );
 
+  const goLandscape = useCallback(
+    (targetIdx: number) => {
+      if (landscapePhotos.length === 0) return;
+      const wrapped = (targetIdx + landscapePhotos.length) % landscapePhotos.length;
+      setActiveLandscapeIdx(wrapped);
+      scrollStripToSlide(landscapeStripRef.current, wrapped);
+    },
+    [landscapePhotos.length]
+  );
+
+  const goPortrait = useCallback(
+    (targetIdx: number) => {
+      if (portraitPhotos.length === 0) return;
+      const wrapped = (targetIdx + portraitPhotos.length) % portraitPhotos.length;
+      setActivePortraitIdx(wrapped);
+      scrollStripToSlide(portraitStripRef.current, wrapped);
+    },
+    [portraitPhotos.length]
+  );
+
+  // Gentle auto-slide on Track 1 (pauses on hover, drag/touch, pause button, lightbox, or reduced motion)
+  useEffect(() => {
+    if (
+      !autoPlay ||
+      reducedMotion ||
+      isHoveringLandscape ||
+      isTouchingLandscape ||
+      lightboxIndex !== null ||
+      landscapePhotos.length <= 1
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      setActiveLandscapeIdx(prev => {
+        const next = (prev + 1) % landscapePhotos.length;
+        scrollStripToSlide(landscapeStripRef.current, next);
+        return next;
+      });
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [
+    autoPlay,
+    reducedMotion,
+    isHoveringLandscape,
+    isTouchingLandscape,
+    lightboxIndex,
+    landscapePhotos.length
+  ]);
+
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    pointerDownXRef.current = e.clientX;
+    didDragRef.current = false;
+  };
+
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointerDownXRef.current === null) return;
+    if (Math.abs(e.clientX - pointerDownXRef.current) > 8) {
+      didDragRef.current = true;
+    }
+  };
+
+  const handleTrackPointerEnd = () => {
+    pointerDownXRef.current = null;
+  };
+
   const openLightbox = (photoId: string) => {
+    if (didDragRef.current) {
+      didDragRef.current = false;
+      return;
+    }
     const idx = filteredPhotos.findIndex(p => p.id === photoId);
     if (idx >= 0) setLightboxIndex(idx);
   };
@@ -253,62 +355,55 @@ export const ChurchMediaGallery: React.FC = () => {
     photo: GalleryPhoto,
     aspectClass: string,
     sizes: string,
-    isSpotlight = false,
-    delayMs = 0,
     compact = false
   ) => (
-    <RevealCard key={photo.id} delayMs={delayMs} className="focus-stage-item h-full">
-      <ViewfinderFrame
-        label="VIEW"
-        onClick={() => openLightbox(photo.id)}
-        className={`h-full rounded-2xl border border-slate-200/80 shadow-soft hover:shadow-card transition-all duration-300 bg-alliance-950 cursor-pointer ${aspectClass}`}
+    <ViewfinderFrame
+      label="VIEW"
+      onClick={() => openLightbox(photo.id)}
+      className={`h-full rounded-2xl border border-slate-200/80 shadow-soft hover:shadow-card transition-all duration-300 bg-alliance-950 cursor-pointer ${aspectClass}`}
+    >
+      <OptimizedImage
+        src={assetUrl(photo.src)}
+        alt={`${photo.title} — ${photo.subtitle}`}
+        sizes={sizes}
+        draggable={false}
+        className={`w-full h-full object-cover select-none ${photo.focalClass || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.04]`}
+      />
+
+      {/* Subtle top-right zoom affordance */}
+      <div className="pointer-events-none absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-alliance-950/45 backdrop-blur-sm border border-white/20 text-white/90 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
+        <Maximize2 className="w-3.5 h-3.5" />
+      </div>
+
+      {/* Clean editorial caption pinned to bottom edge */}
+      <div
+        className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-alliance-950/90 via-alliance-950/45 to-transparent ${
+          compact ? 'pt-10 pb-3 px-3.5' : 'pt-14 pb-4 px-5'
+        }`}
       >
-        <OptimizedImage
-          src={assetUrl(photo.src)}
-          alt={`${photo.title} — ${photo.subtitle}`}
-          sizes={sizes}
-          className={`w-full h-full object-cover ${photo.focalClass || 'object-center'} transition-transform duration-500 ease-out group-hover:scale-[1.04]`}
-        />
-
-        {/* Subtle top-right zoom affordance */}
-        <div className="pointer-events-none absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-alliance-950/45 backdrop-blur-sm border border-white/20 text-white/90 flex items-center justify-center opacity-80 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-300">
-          <Maximize2 className="w-3.5 h-3.5" />
-        </div>
-
-        {/* Clean editorial caption pinned to bottom edge */}
-        <div
-          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-alliance-950/90 via-alliance-950/45 to-transparent ${
-            isSpotlight ? 'pt-14 pb-4 px-5' : compact ? 'pt-10 pb-3 px-3.5' : 'pt-12 pb-3.5 px-4'
+        <span
+          className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 backdrop-blur-sm ${
+            photo.category === 'outreach'
+              ? 'bg-crimson-600/90 text-white'
+              : 'bg-alliance-600/90 text-white'
           }`}
         >
-          <span
-            className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider mb-1.5 backdrop-blur-sm ${
-              photo.category === 'outreach'
-                ? 'bg-crimson-600/90 text-white'
-                : 'bg-alliance-600/90 text-white'
-            }`}
-          >
-            {photo.tag}
-          </span>
-          <h3
-            className={`font-bold text-white leading-snug drop-shadow-sm ${
-              isSpotlight ? 'text-lg sm:text-xl' : compact ? 'text-sm' : 'text-base'
-            }`}
-          >
-            {photo.title}
-          </h3>
-          {!compact && (
-            <p
-              className={`text-white/80 leading-relaxed mt-0.5 line-clamp-2 ${
-                isSpotlight ? 'text-xs sm:text-sm max-w-[46ch]' : 'text-xs'
-              }`}
-            >
-              {photo.subtitle}
-            </p>
-          )}
-        </div>
-      </ViewfinderFrame>
-    </RevealCard>
+          {photo.tag}
+        </span>
+        <h3
+          className={`font-bold text-white leading-snug drop-shadow-sm ${
+            compact ? 'text-sm' : 'text-base sm:text-lg'
+          }`}
+        >
+          {photo.title}
+        </h3>
+        {!compact && (
+          <p className="text-white/80 text-xs sm:text-sm leading-relaxed mt-0.5 line-clamp-2 max-w-[46ch]">
+            {photo.subtitle}
+          </p>
+        )}
+      </div>
+    </ViewfinderFrame>
   );
 
   return (
@@ -328,7 +423,7 @@ export const ChurchMediaGallery: React.FC = () => {
               Moments From Our Church Family
             </h2>
             <p className="text-slate-600 text-sm sm:text-base mt-2 leading-relaxed">
-              Real worship, fellowship, next-generation joy, and community outreach across Hendrina &amp; KwaZamokuhle.
+              Swipe, drag, or use the arrows to browse real worship, fellowship, next-generation joy, and outreach across Hendrina &amp; KwaZamokuhle.
             </p>
           </div>
 
@@ -348,8 +443,10 @@ export const ChurchMediaGallery: React.FC = () => {
                   aria-selected={isActive}
                   onClick={() => {
                     setActiveFilter(f.id);
-                    landscapeStripRef.current?.scrollBy({ left: -9999, behavior: 'smooth' });
-                    portraitStripRef.current?.scrollBy({ left: -9999, behavior: 'smooth' });
+                    setActiveLandscapeIdx(0);
+                    setActivePortraitIdx(0);
+                    landscapeStripRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
+                    portraitStripRef.current?.scrollTo({ left: 0, behavior: 'smooth' });
                   }}
                   className={`flex-shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold transition-all duration-200 border ${
                     isActive
@@ -372,134 +469,228 @@ export const ChurchMediaGallery: React.FC = () => {
         </div>
 
         {/* ================================================================= */}
-        {/* DESKTOP / TABLET EDITORIAL GRID (md+)                             */}
+        {/* TRACK 1: LANDSCAPE CAROUSEL ("Gatherings & Fellowships")          */}
         {/* ================================================================= */}
-        <div className="hidden md:block space-y-8">
-          {/* Top 2 Featured Editorial Spotlights (All view only) */}
-          {featuredSpotlights.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 focus-stage">
-              {featuredSpotlights.map((photo, idx) =>
-                renderCard(
-                  photo,
-                  'aspect-[16/10]',
-                  '(max-width: 1280px) 50vw, 620px',
-                  true,
-                  idx * 70
-                )
+        {landscapePhotos.length > 0 && (
+          <div
+            className="space-y-4"
+            onMouseEnter={() => setIsHoveringLandscape(true)}
+            onMouseLeave={() => setIsHoveringLandscape(false)}
+          >
+            {/* Header & Controls */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-alliance-700 whitespace-nowrap">
+                  <span className="sm:hidden">Gatherings</span>
+                  <span className="hidden sm:inline">Gatherings &amp; Fellowships</span>
+                </span>
+                <span className="flex-shrink-0 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 tabular-nums">
+                  {Math.min(activeLandscapeIdx + 1, landscapePhotos.length)} / {landscapePhotos.length}
+                </span>
+              </div>
+
+              {landscapePhotos.length > 1 && (
+                <div className="flex items-center gap-2 flex-shrink-0">
+                  {!reducedMotion && (
+                    <button
+                      type="button"
+                      onClick={() => setAutoPlay(prev => !prev)}
+                      aria-label={autoPlay ? 'Pause auto-slide' : 'Resume auto-slide'}
+                      className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold border transition-all duration-200 ${
+                        autoPlay
+                          ? 'bg-alliance-50 border-alliance-200 text-alliance-700 hover:bg-alliance-100'
+                          : 'bg-white border-slate-200 text-slate-600 hover:border-alliance-300 hover:text-alliance-700'
+                      }`}
+                    >
+                      {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                      <span className="hidden sm:inline">{autoPlay ? 'Auto' : 'Paused'}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    aria-label="Previous gathering slide"
+                    onClick={() => goLandscape(activeLandscapeIdx - 1)}
+                    className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-alliance-600 hover:text-white hover:border-alliance-600 active:scale-95 transition-all flex items-center justify-center shadow-sm"
+                  >
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next gathering slide"
+                    onClick={() => goLandscape(activeLandscapeIdx + 1)}
+                    className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-alliance-600 hover:text-white hover:border-alliance-600 active:scale-95 transition-all flex items-center justify-center shadow-sm"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
               )}
             </div>
-          )}
 
-          {/* Balanced Landscape Grid (6 items = 3x2 exact in All view) */}
-          {standardLandscape.length > 0 && (
-            <div className="grid grid-cols-2 lg:grid-cols-3 gap-5 focus-stage">
-              {standardLandscape.map((photo, idx) =>
-                renderCard(
-                  photo,
-                  'aspect-[4/3]',
-                  '(max-width: 1024px) 50vw, 33vw',
-                  false,
-                  idx * 55
-                )
-              )}
+            {/* Sliding Track */}
+            <div
+              onTouchStart={() => setIsTouchingLandscape(true)}
+              onTouchEnd={() => setIsTouchingLandscape(false)}
+              onTouchCancel={() => setIsTouchingLandscape(false)}
+              onPointerDown={handleTrackPointerDown}
+              onPointerMove={handleTrackPointerMove}
+              onPointerUp={handleTrackPointerEnd}
+              onPointerLeave={handleTrackPointerEnd}
+              className="relative"
+            >
+              <RubberBandStrip
+                ref={landscapeStripRef}
+                onScroll={el => setActiveLandscapeIdx(detectActiveSlide(el, landscapePhotos.length))}
+                className="pb-2 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth cursor-grab active:cursor-grabbing"
+                innerClassName="relative flex gap-4 sm:gap-6 focus-stage"
+              >
+                {landscapePhotos.map((photo, idx) => (
+                  <div
+                    key={photo.id}
+                    data-slide-idx={idx}
+                    className="focus-stage-item flex-shrink-0 snap-start w-[86vw] max-w-[360px] sm:max-w-none sm:w-[62%] lg:w-[calc(50%-12px)] xl:w-[calc(44%-12px)]"
+                  >
+                    {renderCard(
+                      photo,
+                      'aspect-[4/3] lg:aspect-[16/10]',
+                      '(max-width: 640px) 86vw, (max-width: 1024px) 62vw, 45vw',
+                      false
+                    )}
+                  </div>
+                ))}
+              </RubberBandStrip>
             </div>
-          )}
 
-          {/* Dedicated Portrait Row ("Moments in Focus") — 3:4 ratios match source photos */}
-          {portraitPhotos.length > 0 && (
-            <div className="pt-2">
-              <div className="flex items-center gap-4 mb-4">
+            {/* Progress Dots */}
+            {landscapePhotos.length > 1 && (
+              <div
+                aria-label="Gatherings slide pagination"
+                className="flex items-center justify-center gap-0.5 pt-1"
+              >
+                {landscapePhotos.map((photo, idx) => {
+                  const isActive = idx === activeLandscapeIdx;
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      aria-label={`Go to slide ${idx + 1}: ${photo.title}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => goLandscape(idx)}
+                      className="p-1.5 group/dot focus:outline-none"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? 'w-7 bg-alliance-600'
+                            : 'w-2 bg-slate-300 group-hover/dot:bg-alliance-300'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ================================================================= */}
+        {/* TRACK 2: PORTRAIT CAROUSEL ("Moments in Focus")                   */}
+        {/* ================================================================= */}
+        {portraitPhotos.length > 0 && (
+          <div className={landscapePhotos.length > 0 ? 'mt-10 sm:mt-12 space-y-4' : 'space-y-4'}>
+            {/* Header & Controls */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-3 flex-shrink-0">
                 <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-alliance-700 whitespace-nowrap">
                   Moments in Focus
                 </span>
-                <div className="h-px flex-1 bg-cream-200" />
-                <span className="text-xs text-slate-500 whitespace-nowrap">
-                  Click any photo to zoom
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600 tabular-nums">
+                  {Math.min(activePortraitIdx + 1, portraitPhotos.length)} / {portraitPhotos.length}
                 </span>
               </div>
-
-              <div
-                className={`grid gap-4 focus-stage ${
-                  activeFilter === 'all'
-                    ? 'grid-cols-3 lg:grid-cols-5'
-                    : portraitPhotos.length === 1
-                    ? 'grid-cols-2 lg:grid-cols-3'
-                    : 'grid-cols-2 lg:grid-cols-4'
-                }`}
-              >
-                {portraitPhotos.map((photo, idx) =>
-                  renderCard(
-                    photo,
-                    'aspect-[3/4]',
-                    '(max-width: 1024px) 33vw, 20vw',
-                    false,
-                    idx * 45,
-                    true
-                  )
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* ================================================================= */}
-        {/* MOBILE SWIPE DECKS (< md) — Compact, zero chopped heads           */}
-        {/* ================================================================= */}
-        <div className="md:hidden space-y-6">
-          {landscapePhotos.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-alliance-700">
-                  Gatherings &amp; Fellowships ({landscapePhotos.length})
-                </span>
-                <span className="text-[11px] font-medium text-slate-500">
-                  Swipe • Tap to zoom
-                </span>
-              </div>
-              <RubberBandStrip
-                ref={landscapeStripRef}
-                className="pb-2 snap-x snap-mandatory -mx-4 px-4"
-                innerClassName="flex gap-3.5"
-              >
-                {landscapePhotos.map(photo => (
-                  <div
-                    key={photo.id}
-                    className="w-[84vw] max-w-[340px] flex-shrink-0 snap-center"
+              <div className="hidden sm:block h-px flex-1 bg-cream-200" />
+              {portraitPhotos.length > 1 && (
+                <div className="flex items-center gap-2 ml-auto flex-shrink-0">
+                  <button
+                    type="button"
+                    aria-label="Previous portrait slide"
+                    onClick={() => goPortrait(activePortraitIdx - 1)}
+                    className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-[#b91c1c] hover:text-white hover:border-[#b91c1c] active:scale-95 transition-all flex items-center justify-center shadow-sm"
                   >
-                    {renderCard(photo, 'aspect-[4/3]', '85vw', false, 0)}
-                  </div>
-                ))}
-              </RubberBandStrip>
+                    <ChevronLeft className="w-5 h-5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next portrait slide"
+                    onClick={() => goPortrait(activePortraitIdx + 1)}
+                    className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-[#b91c1c] hover:text-white hover:border-[#b91c1c] active:scale-95 transition-all flex items-center justify-center shadow-sm"
+                  >
+                    <ChevronRight className="w-5 h-5" />
+                  </button>
+                </div>
+              )}
             </div>
-          )}
 
-          {portraitPhotos.length > 0 && (
-            <div>
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-alliance-700">
-                  Moments in Focus ({portraitPhotos.length})
-                </span>
-                <span className="text-[11px] font-medium text-slate-500">
-                  Swipe • Tap to zoom
-                </span>
-              </div>
+            {/* Sliding Track */}
+            <div
+              onPointerDown={handleTrackPointerDown}
+              onPointerMove={handleTrackPointerMove}
+              onPointerUp={handleTrackPointerEnd}
+              onPointerLeave={handleTrackPointerEnd}
+            >
               <RubberBandStrip
                 ref={portraitStripRef}
-                className="pb-2 snap-x snap-mandatory -mx-4 px-4"
-                innerClassName="flex gap-3"
+                onScroll={el => setActivePortraitIdx(detectActiveSlide(el, portraitPhotos.length))}
+                className="pb-2 snap-x snap-mandatory -mx-4 px-4 sm:mx-0 sm:px-0 scroll-smooth cursor-grab active:cursor-grabbing"
+                innerClassName="relative flex gap-3.5 sm:gap-4 focus-stage"
               >
-                {portraitPhotos.map(photo => (
+                {portraitPhotos.map((photo, idx) => (
                   <div
                     key={photo.id}
-                    className="w-[64vw] max-w-[260px] flex-shrink-0 snap-center"
+                    data-slide-idx={idx}
+                    className="focus-stage-item flex-shrink-0 snap-start w-[66vw] max-w-[250px] sm:max-w-none sm:w-[245px] lg:w-[265px]"
                   >
-                    {renderCard(photo, 'aspect-[3/4]', '65vw', false, 0, true)}
+                    {renderCard(
+                      photo,
+                      'aspect-[3/4]',
+                      '(max-width: 640px) 66vw, 265px',
+                      true
+                    )}
                   </div>
                 ))}
               </RubberBandStrip>
             </div>
-          )}
-        </div>
+
+            {/* Progress Dots */}
+            {portraitPhotos.length > 1 && (
+              <div
+                aria-label="Moments in Focus slide pagination"
+                className="flex items-center justify-center gap-0.5 pt-1"
+              >
+                {portraitPhotos.map((photo, idx) => {
+                  const isActive = idx === activePortraitIdx;
+                  return (
+                    <button
+                      key={photo.id}
+                      type="button"
+                      aria-label={`Go to portrait slide ${idx + 1}: ${photo.title}`}
+                      aria-current={isActive ? 'true' : undefined}
+                      onClick={() => goPortrait(idx)}
+                      className="p-1.5 group/dot focus:outline-none"
+                    >
+                      <span
+                        className={`block h-2 rounded-full transition-all duration-300 ${
+                          isActive
+                            ? 'w-7 bg-[#b91c1c]'
+                            : 'w-2 bg-slate-300 group-hover/dot:bg-crimson-300'
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* =================================================================== */}
