@@ -188,12 +188,27 @@ function detectActiveSlide(el: HTMLDivElement, slideCount: number): number {
   return Math.max(0, Math.min(slideCount - 1, closestIdx));
 }
 
-function scrollStripToSlide(strip: RubberBandStripHandle | null, idx: number) {
+function scrollStripToSlide(
+  strip: RubberBandStripHandle | null,
+  idx: number,
+  instant = false
+) {
   const el = strip?.getElement();
   if (!el) return;
   const slide = el.querySelector<HTMLElement>(`[data-slide-idx="${idx}"]`);
   if (!slide) return;
-  el.scrollTo({ left: slide.offsetLeft, behavior: 'smooth' });
+  const padLeft = parseFloat(window.getComputedStyle(el).paddingLeft || '0') || 0;
+  const targetLeft =
+    idx === 0
+      ? 0
+      : Math.max(
+          0,
+          slide.getBoundingClientRect().left -
+            el.getBoundingClientRect().left +
+            el.scrollLeft -
+            padLeft
+        );
+  el.scrollTo({ left: targetLeft, behavior: instant ? 'auto' : 'smooth' });
 }
 
 export const ChurchMediaGallery: React.FC = () => {
@@ -203,14 +218,17 @@ export const ChurchMediaGallery: React.FC = () => {
   const [activePortraitIdx, setActivePortraitIdx] = useState(0);
   const [autoPlay, setAutoPlay] = useState(true);
   const [isHoveringLandscape, setIsHoveringLandscape] = useState(false);
-  const [isTouchingLandscape, setIsTouchingLandscape] = useState(false);
+  const [isHoveringPortrait, setIsHoveringPortrait] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const [isPageVisible, setIsPageVisible] = useState(true);
 
   const touchStartXRef = useRef<number | null>(null);
   const pointerDownXRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
   const landscapeStripRef = useRef<RubberBandStripHandle>(null);
   const portraitStripRef = useRef<RubberBandStripHandle>(null);
+  const landscapePauseUntilRef = useRef(0);
+  const portraitPauseUntilRef = useRef(0);
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return;
@@ -219,6 +237,14 @@ export const ChurchMediaGallery: React.FC = () => {
     const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
     mq.addEventListener?.('change', onChange);
     return () => mq.removeEventListener?.('change', onChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const onVis = () => setIsPageVisible(document.visibilityState !== 'hidden');
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
   }, []);
 
   const filteredPhotos = useMemo(() => {
@@ -251,9 +277,9 @@ export const ChurchMediaGallery: React.FC = () => {
       if (landscapePhotos.length === 0) return;
       const wrapped = (targetIdx + landscapePhotos.length) % landscapePhotos.length;
       setActiveLandscapeIdx(wrapped);
-      scrollStripToSlide(landscapeStripRef.current, wrapped);
+      scrollStripToSlide(landscapeStripRef.current, wrapped, reducedMotion);
     },
-    [landscapePhotos.length]
+    [landscapePhotos.length, reducedMotion]
   );
 
   const goPortrait = useCallback(
@@ -261,38 +287,71 @@ export const ChurchMediaGallery: React.FC = () => {
       if (portraitPhotos.length === 0) return;
       const wrapped = (targetIdx + portraitPhotos.length) % portraitPhotos.length;
       setActivePortraitIdx(wrapped);
-      scrollStripToSlide(portraitStripRef.current, wrapped);
+      scrollStripToSlide(portraitStripRef.current, wrapped, reducedMotion);
     },
-    [portraitPhotos.length]
+    [portraitPhotos.length, reducedMotion]
   );
 
-  // Gentle auto-slide on Track 1 (pauses on hover, drag/touch, pause button, lightbox, or reduced motion)
+  // Track 1 gentle auto-slide (3500ms). Immune to Android synthetic mouseenter lock.
   useEffect(() => {
     if (
       !autoPlay ||
-      reducedMotion ||
+      !isPageVisible ||
       isHoveringLandscape ||
-      isTouchingLandscape ||
       lightboxIndex !== null ||
       landscapePhotos.length <= 1
     ) {
       return;
     }
     const timer = window.setInterval(() => {
+      if (Date.now() < landscapePauseUntilRef.current) return;
+      const el = landscapeStripRef.current?.getElement();
+      if (!el || el.scrollWidth <= el.clientWidth + 4) return;
       setActiveLandscapeIdx(prev => {
         const next = (prev + 1) % landscapePhotos.length;
-        scrollStripToSlide(landscapeStripRef.current, next);
+        scrollStripToSlide(landscapeStripRef.current, next, reducedMotion);
         return next;
       });
-    }, 5000);
+    }, 3500);
     return () => window.clearInterval(timer);
   }, [
     autoPlay,
-    reducedMotion,
+    isPageVisible,
     isHoveringLandscape,
-    isTouchingLandscape,
     lightboxIndex,
-    landscapePhotos.length
+    landscapePhotos.length,
+    reducedMotion
+  ]);
+
+  // Track 2 staggered gentle auto-slide (4200ms) when track overflows horizontally.
+  useEffect(() => {
+    if (
+      !autoPlay ||
+      !isPageVisible ||
+      isHoveringPortrait ||
+      lightboxIndex !== null ||
+      portraitPhotos.length <= 1
+    ) {
+      return;
+    }
+    const timer = window.setInterval(() => {
+      if (Date.now() < portraitPauseUntilRef.current) return;
+      const el = portraitStripRef.current?.getElement();
+      if (!el || el.scrollWidth <= el.clientWidth + 4) return;
+      setActivePortraitIdx(prev => {
+        const next = (prev + 1) % portraitPhotos.length;
+        scrollStripToSlide(portraitStripRef.current, next, reducedMotion);
+        return next;
+      });
+    }, 4200);
+    return () => window.clearInterval(timer);
+  }, [
+    autoPlay,
+    isPageVisible,
+    isHoveringPortrait,
+    lightboxIndex,
+    portraitPhotos.length,
+    reducedMotion
   ]);
 
   const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -474,8 +533,12 @@ export const ChurchMediaGallery: React.FC = () => {
         {landscapePhotos.length > 0 && (
           <div
             className="space-y-4"
-            onMouseEnter={() => setIsHoveringLandscape(true)}
-            onMouseLeave={() => setIsHoveringLandscape(false)}
+            onPointerEnter={e => {
+              if (e.pointerType === 'mouse') setIsHoveringLandscape(true);
+            }}
+            onPointerLeave={e => {
+              if (e.pointerType === 'mouse') setIsHoveringLandscape(false);
+            }}
           >
             {/* Header & Controls */}
             <div className="flex items-center justify-between gap-4">
@@ -491,25 +554,26 @@ export const ChurchMediaGallery: React.FC = () => {
 
               {landscapePhotos.length > 1 && (
                 <div className="flex items-center gap-2 flex-shrink-0">
-                  {!reducedMotion && (
-                    <button
-                      type="button"
-                      onClick={() => setAutoPlay(prev => !prev)}
-                      aria-label={autoPlay ? 'Pause auto-slide' : 'Resume auto-slide'}
-                      className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold border transition-all duration-200 ${
-                        autoPlay
-                          ? 'bg-alliance-50 border-alliance-200 text-alliance-700 hover:bg-alliance-100'
-                          : 'bg-white border-slate-200 text-slate-600 hover:border-alliance-300 hover:text-alliance-700'
-                      }`}
-                    >
-                      {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-                      <span className="hidden sm:inline">{autoPlay ? 'Auto' : 'Paused'}</span>
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setAutoPlay(prev => !prev)}
+                    aria-label={autoPlay ? 'Pause auto-slide' : 'Resume auto-slide'}
+                    className={`inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold border transition-all duration-200 ${
+                      autoPlay
+                        ? 'bg-alliance-50 border-alliance-200 text-alliance-700 hover:bg-alliance-100'
+                        : 'bg-white border-slate-200 text-slate-600 hover:border-alliance-300 hover:text-alliance-700'
+                    }`}
+                  >
+                    {autoPlay ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+                    <span className="hidden sm:inline">{autoPlay ? 'Auto' : 'Paused'}</span>
+                  </button>
                   <button
                     type="button"
                     aria-label="Previous gathering slide"
-                    onClick={() => goLandscape(activeLandscapeIdx - 1)}
+                    onClick={() => {
+                      landscapePauseUntilRef.current = Date.now() + 2800;
+                      goLandscape(activeLandscapeIdx - 1);
+                    }}
                     className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-alliance-600 hover:text-white hover:border-alliance-600 active:scale-95 transition-all flex items-center justify-center shadow-sm"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -517,7 +581,10 @@ export const ChurchMediaGallery: React.FC = () => {
                   <button
                     type="button"
                     aria-label="Next gathering slide"
-                    onClick={() => goLandscape(activeLandscapeIdx + 1)}
+                    onClick={() => {
+                      landscapePauseUntilRef.current = Date.now() + 2800;
+                      goLandscape(activeLandscapeIdx + 1);
+                    }}
                     className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-alliance-600 hover:text-white hover:border-alliance-600 active:scale-95 transition-all flex items-center justify-center shadow-sm"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -528,9 +595,16 @@ export const ChurchMediaGallery: React.FC = () => {
 
             {/* Sliding Track */}
             <div
-              onTouchStart={() => setIsTouchingLandscape(true)}
-              onTouchEnd={() => setIsTouchingLandscape(false)}
-              onTouchCancel={() => setIsTouchingLandscape(false)}
+              onTouchStart={() => {
+                // Bounded 6s cap so swallowed touchend during vertical scroll can never lock auto-slide
+                landscapePauseUntilRef.current = Date.now() + 6000;
+              }}
+              onTouchEnd={() => {
+                landscapePauseUntilRef.current = Date.now() + 2800;
+              }}
+              onTouchCancel={() => {
+                landscapePauseUntilRef.current = Date.now() + 2800;
+              }}
               onPointerDown={handleTrackPointerDown}
               onPointerMove={handleTrackPointerMove}
               onPointerUp={handleTrackPointerEnd}
@@ -596,7 +670,15 @@ export const ChurchMediaGallery: React.FC = () => {
         {/* TRACK 2: PORTRAIT CAROUSEL ("Moments in Focus")                   */}
         {/* ================================================================= */}
         {portraitPhotos.length > 0 && (
-          <div className={landscapePhotos.length > 0 ? 'mt-10 sm:mt-12 space-y-4' : 'space-y-4'}>
+          <div
+            className={landscapePhotos.length > 0 ? 'mt-10 sm:mt-12 space-y-4' : 'space-y-4'}
+            onPointerEnter={e => {
+              if (e.pointerType === 'mouse') setIsHoveringPortrait(true);
+            }}
+            onPointerLeave={e => {
+              if (e.pointerType === 'mouse') setIsHoveringPortrait(false);
+            }}
+          >
             {/* Header & Controls */}
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-3 flex-shrink-0">
@@ -613,7 +695,10 @@ export const ChurchMediaGallery: React.FC = () => {
                   <button
                     type="button"
                     aria-label="Previous portrait slide"
-                    onClick={() => goPortrait(activePortraitIdx - 1)}
+                    onClick={() => {
+                      portraitPauseUntilRef.current = Date.now() + 2800;
+                      goPortrait(activePortraitIdx - 1);
+                    }}
                     className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-[#b91c1c] hover:text-white hover:border-[#b91c1c] active:scale-95 transition-all flex items-center justify-center shadow-sm"
                   >
                     <ChevronLeft className="w-5 h-5" />
@@ -621,7 +706,10 @@ export const ChurchMediaGallery: React.FC = () => {
                   <button
                     type="button"
                     aria-label="Next portrait slide"
-                    onClick={() => goPortrait(activePortraitIdx + 1)}
+                    onClick={() => {
+                      portraitPauseUntilRef.current = Date.now() + 2800;
+                      goPortrait(activePortraitIdx + 1);
+                    }}
                     className="w-10 h-10 rounded-full bg-white border border-slate-200 text-alliance-800 hover:bg-[#b91c1c] hover:text-white hover:border-[#b91c1c] active:scale-95 transition-all flex items-center justify-center shadow-sm"
                   >
                     <ChevronRight className="w-5 h-5" />
@@ -632,6 +720,15 @@ export const ChurchMediaGallery: React.FC = () => {
 
             {/* Sliding Track */}
             <div
+              onTouchStart={() => {
+                portraitPauseUntilRef.current = Date.now() + 6000;
+              }}
+              onTouchEnd={() => {
+                portraitPauseUntilRef.current = Date.now() + 2800;
+              }}
+              onTouchCancel={() => {
+                portraitPauseUntilRef.current = Date.now() + 2800;
+              }}
               onPointerDown={handleTrackPointerDown}
               onPointerMove={handleTrackPointerMove}
               onPointerUp={handleTrackPointerEnd}
